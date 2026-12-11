@@ -11,7 +11,7 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:1
 body{padding:30px 24px 56px}
 main{width:min(100%,960px);margin:0 auto}
 .topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-.eyebrow{font-size:9px;letter-spacing:.16em;font-weight:700;color:#8c8c8c;margin-bottom:8px}
+.eyebrow{font-size:9px;letter-spacing:.16em;font-weight:700;color:#929292;margin-bottom:8px}
 h1{font-size:22px;line-height:1.2;margin:0;font-weight:650}
 h2{font-size:13px;font-weight:600;margin:0 0 6px}
 .sub{font-size:11px;color:var(--muted);margin:4px 0 14px}
@@ -26,8 +26,8 @@ button:hover{background:#303030;border-color:#3a3a3a}
 .performance-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(230px,.95fr);gap:10px;margin-bottom:22px}
 .panel{padding:14px 15px}
 .equity-panel{min-height:238px}
-.chart-heading{display:flex;justify-content:space-between;align-items:center;color:#999;font-size:9px;letter-spacing:.04em;margin-bottom:4px}
-.chart-heading strong{font-size:12px;color:#eee;letter-spacing:0}
+.chart-heading{display:flex;justify-content:space-between;align-items:center;color:#929292;font-size:9px;letter-spacing:.04em;margin-bottom:4px}
+.chart-heading strong{font-size:12px;color:#e5e5e5;letter-spacing:0}
 canvas{width:100%;height:190px;display:block}
 .side-stack{display:grid;grid-template-rows:repeat(3,minmax(66px,1fr));gap:9px}
 .side-stat{padding:12px 14px}
@@ -35,8 +35,8 @@ canvas{width:100%;height:190px;display:block}
 .details-label{margin:0 0 10px}
 .details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .results-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
-.metric-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid #292929;font-size:10px}
-.metric-row span{color:#929292}.metric-row b{font-weight:600;color:#ddd;text-align:right}
+.metric-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid #303030;font-size:10px}
+.metric-row span{color:#929292}.metric-row b{font-weight:600;color:#e5e5e5;text-align:right}
 .up{color:var(--green)!important}.dn{color:var(--red)!important}
 .daily-panel canvas{height:190px}
 .lower-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
@@ -44,9 +44,9 @@ canvas{width:100%;height:190px;display:block}
 .lower-grid canvas{height:150px}
 .scroller{max-height:420px;overflow:auto}
 table{width:100%;border-collapse:collapse;font-size:10px;margin-top:8px}
-th,td{padding:7px 8px;text-align:right;border-bottom:1px solid #292929;white-space:nowrap}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid #303030;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-th{color:#888;font-weight:500;position:sticky;top:0;background:var(--panel)}
+th{color:#929292;font-weight:500;position:sticky;top:0;background:var(--panel)}
 .trade-panel{margin-top:10px}
 .calendar-panel{margin:0 0 16px}
 .calendar-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
@@ -54,15 +54,15 @@ th{color:#888;font-weight:500;position:sticky;top:0;background:var(--panel)}
 .calendar-controls{display:flex;align-items:center;gap:10px}
 .calendar-controls strong{font-size:12px;min-width:112px;text-align:center}
 .calendar-controls button{width:30px;height:28px;padding:0;font-size:18px;line-height:1}
-.calendar-summary{display:flex;gap:18px;flex-wrap:wrap;padding:8px 0 12px;color:#999;font-size:10px}
+.calendar-summary{display:flex;gap:18px;flex-wrap:wrap;padding:8px 0 12px;color:#929292;font-size:10px}
 .calendar-summary b{color:#e5e5e5;font-weight:600;margin-left:4px}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(92px,.9fr);gap:4px}
-.calendar-weekday{color:#858585;text-align:center;font-size:9px;padding:5px 0}.calendar-week-total-head{color:var(--muted)}.calendar-week-total{min-height:65px;border:1px solid var(--border);border-radius:5px;background:#282828;padding:7px 8px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end}.calendar-week-total span{font-size:9px;color:#858585}.calendar-week-total strong{font-size:11px;margin-top:5px;color:#e5e5e5}.calendar-week-total strong.up{color:var(--green)}.calendar-week-total strong.dn{color:var(--red)}
-.calendar-day{min-height:65px;border:1px solid #292929;border-radius:5px;background:#1f1f1f;padding:7px 6px;min-width:0}
+.calendar-weekday{color:#929292;text-align:center;font-size:9px;padding:5px 0}.calendar-week-total-head{color:var(--muted)}.calendar-week-total{min-height:65px;border:1px solid var(--border);border-radius:5px;background:#282828;padding:7px 8px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end}.calendar-week-total span{font-size:9px;color:#929292}.calendar-week-total strong{font-size:11px;margin-top:5px;color:#e5e5e5}.calendar-week-total strong.up{color:var(--green)}.calendar-week-total strong.dn{color:var(--red)}
+.calendar-day{min-height:65px;border:1px solid #303030;border-radius:5px;background:#1f1f1f;padding:7px 6px;min-width:0}
 .calendar-day.empty{background:transparent;border-color:transparent}
-.calendar-day .day-number{font-size:10px;color:#aaa}
+.calendar-day .day-number{font-size:10px;color:#929292}
 .calendar-day .day-pnl{display:block;font-size:10px;font-weight:600;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.calendar-day .day-count{display:block;font-size:9px;color:#858585;margin-top:2px}
+.calendar-day .day-count{display:block;font-size:9px;color:#929292;margin-top:2px}
 .calendar-day.profit{background:rgba(57,189,145,.10);border-color:rgba(57,189,145,.24)}
 .calendar-day.loss{background:rgba(228,78,101,.10);border-color:rgba(228,78,101,.24)}
 .calendar-day.profit .day-pnl{color:var(--green)}
@@ -172,7 +172,7 @@ $('#cumTotal').textContent=signed(net);
 setHTML('#sideMetrics',
  '<div class="side-stat"><span>Expectancy / trade</span><strong>'+signed(net/trades.length)+'</strong><small>Average result of one trade</small></div>'+
  '<div class="side-stat"><span>Max drawdown</span><strong style="color:var(--red)">'+Math.abs(maxDDPct).toFixed(2)+'%</strong><small>Deepest fall from a peak · '+fmt(Math.abs(maxDD))+'</small><small>Elapsed · '+ddElapsedText+'</small></div>'+
- '<div class="side-stat"><span>Closed trades</span><strong style="color:#eee">'+trades.length+'</strong><small>'+trades.filter(function(t){return t.side==='BUY';}).length+' long · '+trades.filter(function(t){return t.side==='SELL';}).length+' short</small></div>');
+ '<div class="side-stat"><span>Closed trades</span><strong style="color:#e5e5e5">'+trades.length+'</strong><small>'+trades.filter(function(t){return t.side==='BUY';}).length+' long · '+trades.filter(function(t){return t.side==='SELL';}).length+' short</small></div>');
 var byDate={};
 trades.forEach(function(t){var k=dateText(t.t1).slice(0,10);byDate[k]=(byDate[k]||0)+num(t.pnl);});
 var daily=Object.keys(byDate).sort().map(function(k){return {date:k,value:byDate[k]};});
@@ -251,9 +251,9 @@ function drawArea(canvas,values,color,base,labels){
  var range=hi-lo;
  var X=function(i){return padL+(w-padL-padR)*i/Math.max(1,values.length-1);};
  var Y=function(v){return padT+(h-padT-padB)*(hi-v)/range;};
- ctx.font='10px sans-serif';ctx.fillStyle='#858585';ctx.strokeStyle='#292929';ctx.textAlign='right';
+ ctx.font='10px sans-serif';ctx.fillStyle='#929292';ctx.strokeStyle='#303030';ctx.textAlign='right';
  for(var i=0;i<=4;i++){var v=lo+range*i/4,y=Y(v);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillText(Math.abs(v)>=10000?Math.round(v).toLocaleString('en-US'):v.toFixed(0),padL-7,y+3);}
- ctx.setLineDash([4,4]);ctx.strokeStyle='#777';ctx.beginPath();ctx.moveTo(padL,Y(base));ctx.lineTo(w-padR,Y(base));ctx.stroke();ctx.setLineDash([]);
+ ctx.setLineDash([4,4]);ctx.strokeStyle='#929292';ctx.beginPath();ctx.moveTo(padL,Y(base));ctx.lineTo(w-padR,Y(base));ctx.stroke();ctx.setLineDash([]);
  var points=values.map(function(v,i){return {x:X(i),y:Y(v)};});
  function traceSmooth(){
   ctx.moveTo(points[0].x,points[0].y);
@@ -265,14 +265,14 @@ function drawArea(canvas,values,color,base,labels){
  }
  ctx.beginPath();traceSmooth();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
  ctx.lineTo(X(values.length-1),Y(base));ctx.lineTo(X(0),Y(base));ctx.closePath();var fill=ctx.createLinearGradient(0,padT,0,h-padB);fill.addColorStop(0,'rgba(67,189,150,0.30)');fill.addColorStop(1,'rgba(67,189,150,0.00)');ctx.fillStyle=fill;ctx.fill();
- ctx.textAlign='center';[0,Math.floor((values.length-1)/2),values.length-1].forEach(function(i){var label=labels&&labels[i]?labels[i]:'#'+(i+1);ctx.fillStyle='#858585';ctx.fillText(label,X(i),h-7);});
+ ctx.textAlign='center';[0,Math.floor((values.length-1)/2),values.length-1].forEach(function(i){var label=labels&&labels[i]?labels[i]:'#'+(i+1);ctx.fillStyle='#929292';ctx.fillText(label,X(i),h-7);});
 }
 function drawBars(canvas,labels,values){
  if(!canvas||!values.length)return;
  var p=prep(canvas),ctx=p.ctx,w=p.w,h=p.h,padT=18,padB=27,lo=Math.min(0,Math.min.apply(null,values)),hi=Math.max(0,Math.max.apply(null,values));
  if(lo===hi){lo=-1;hi=1;}var Y=function(v){return padT+(h-padT-padB)*(hi-v)/(hi-lo);},zero=Y(0),slot=(w-20)/values.length;
- ctx.strokeStyle='#333';ctx.beginPath();ctx.moveTo(8,zero);ctx.lineTo(w-8,zero);ctx.stroke();
- values.forEach(function(v,i){var cx=10+slot*(i+.5),bw=Math.max(2,Math.min(42,slot*.62)),top=Math.min(Y(v),zero),height=Math.max(1,Math.abs(Y(v)-zero));ctx.fillStyle=v>=0?'var(--green)':'var(--red)';ctx.fillRect(cx-bw/2,top,bw,height);ctx.fillStyle='#858585';ctx.font='10px sans-serif';ctx.textAlign='center';if(values.length<=18)ctx.fillText(labels[i],cx,h-7);});
+ ctx.strokeStyle='#303030';ctx.beginPath();ctx.moveTo(8,zero);ctx.lineTo(w-8,zero);ctx.stroke();
+ values.forEach(function(v,i){var cx=10+slot*(i+.5),bw=Math.max(2,Math.min(42,slot*.62)),top=Math.min(Y(v),zero),height=Math.max(1,Math.abs(Y(v)-zero));ctx.fillStyle=v>=0?'#2fb78a':'#df5965';ctx.fillRect(cx-bw/2,top,bw,height);ctx.fillStyle='#929292';ctx.font='10px sans-serif';ctx.textAlign='center';if(values.length<=18)ctx.fillText(labels[i],cx,h-7);});
 }
 var equityPnl=equity.map(function(v){return v-initial;});
 var equityLabels=trades.map(function(t){return dateText(t.t1).slice(5,10);});
@@ -308,7 +308,7 @@ $('#ex').addEventListener('click',function(){
  var csv=rows.map(function(row){return row.map(function(v){var s=String(v==null?'':v);return '"'+s.replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
  var url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='trades.csv';a.click();URL.revokeObjectURL(url);
 });
-window.addEventListener('resize',function(){drawArea($('#eq'),equityPnl,'#43bd96',0,equityLabels);drawBars($('#daily'),daily.map(function(x){return x.date.slice(5);}),daily.map(function(x){return x.value;}));});
+window.addEventListener('resize',function(){drawArea($('#eq'),equityPnl,'#2fb78a',0,equityLabels);drawBars($('#daily'),daily.map(function(x){return x.date.slice(5);}),daily.map(function(x){return x.value;}));});
 })();
 </script>
 </body>
