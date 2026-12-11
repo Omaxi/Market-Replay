@@ -96,6 +96,19 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 #dsBody .dsrow{display:flex;gap:6px;margin-top:10px}
 #dsBody .dsrow button{flex:1;justify-content:center;border:1px solid var(--bd)}
 #cv{touch-action:none}
+/* Theme-aware TradingView-style text editor */
+.mr-text-overlay{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;background:rgba(15,23,42,.28);padding:16px}
+.mr-text-dialog{width:min(420px,calc(100vw - 32px));background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:12px;box-shadow:0 16px 44px #0003;overflow:hidden;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.mr-text-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--bd);font-size:14px;font-weight:650}
+.mr-text-head button{font-size:20px;color:var(--mu);padding:2px 6px}
+.mr-text-body{padding:16px}
+.mr-text-body label{display:block;color:var(--mu);font-size:12px;margin-bottom:7px}
+.mr-text-body textarea{display:block;width:100%;min-height:96px;resize:vertical;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:10px 11px;font:14px/1.5 inherit;outline:none}
+.mr-text-body textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+.mr-text-actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--bd)}
+.mr-text-actions button{min-width:82px;padding:8px 13px;border:1px solid var(--bd);border-radius:8px;background:var(--pn);color:var(--tx)}
+.mr-text-actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
+.mr-text-actions button:hover{filter:brightness(.97)}
 
 /* New Backtest workflow */
 #brp{display:none!important}
@@ -603,7 +616,7 @@ function hit(x,y){for(let j=dr.length-1;j>=0;j--){const d=dr[j],near=(a,b,r=7)=>
   if(d.k=='h'){if(Math.abs(py(d.a.p)-y)<6)return{d,m:'m'}}
   else if(d.k=='hray'){if(x>=fx(d.a.t)-6&&Math.abs(py(d.a.p)-y)<6)return{d,m:'m'};if(Math.abs(fx(d.a.t)-x)<7&&Math.abs(py(d.a.p)-y)<10)return{d,m:'m'}}
   else if(d.k=='vline'){if(Math.abs(fx(d.a.t)-x)<6)return{d,m:'m'}}
-  else if(d.k=='text'){if(near(fx(d.a.t)+20,py(d.a.p),30))return{d,m:'m'}}
+  else if(d.k=='text'){const tx=fx(d.a.t),ty=py(d.a.p);cx.save();cx.font='14px sans-serif';const tw=Math.max(18,cx.measureText(d.txt||'').width);cx.restore();if(x>=tx-5&&x<=tx+tw+7&&Math.abs(y-ty)<=12)return{d,m:'m'}}
   else if(d.k=='pos'){const x1=fx(d.t1),x2=fx(d.t2),cxm=(x1+x2)/2,ye=py(d.e),ys=py(d.s),yg=py(d.g);
    if(near(x2,ye))return{d,m:'w'};if(near(cxm,ys,9))return{d,m:'s'};if(near(cxm,yg,9))return{d,m:'g'};
    if(x>=x1&&x<=x2&&y>=Math.min(ys,yg)&&y<=Math.max(ys,yg))return{d,m:'m'}}
@@ -615,6 +628,13 @@ function undo(){if(hist.length){rdo.push(JSON.stringify(dr));dr=JSON.parse(hist.
 function redo(){if(rdo.length){hist.push(JSON.stringify(dr));dr=JSON.parse(rdo.pop());sel=null;draw()}}
 // ---------- drawing style editor
 let settingsDrawing=null,dsMove=null;
+function editDrawingText(d,isNew=false){
+ const old=d.txt||'',overlay=document.createElement('div');overlay.className='mr-text-overlay';overlay.innerHTML=`<section class="mr-text-dialog" role="dialog" aria-modal="true" aria-labelledby="mr-text-title"><header class="mr-text-head"><span id="mr-text-title">${isNew?'Add text':'Edit text'}</span><button type="button" class="mr-text-close" aria-label="Close">×</button></header><div class="mr-text-body"><label for="mr-text-value">Text</label><textarea id="mr-text-value" maxlength="500">${old.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</textarea></div><footer class="mr-text-actions"><button type="button" class="mr-text-cancel">Cancel</button><button type="button" class="primary mr-text-save">Apply</button></footer></section>`;
+ document.body.appendChild(overlay);const input=overlay.querySelector('textarea');const close=()=>overlay.remove();const cancel=()=>{if(isNew){dr=dr.filter(x=>x!==d);if(hist.length)hist.pop();sel=null;draw()}close()};
+ overlay.querySelector('.mr-text-close').onclick=cancel;overlay.querySelector('.mr-text-cancel').onclick=cancel;
+ overlay.querySelector('.mr-text-save').onclick=()=>{const value=input.value.trim();if(!value){input.focus();return}d.txt=value;sel=d;draw();close()};
+ overlay.addEventListener('pointerdown',e=>{if(e.target===overlay)cancel()});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();overlay.querySelector('.mr-text-save').click()}if(e.key==='Escape'){e.preventDefault();cancel()}});requestAnimationFrame(()=>{input.focus();input.select()});
+}
 function openDrawingSettings(d,x,y){settingsDrawing=d;if(!d.style)d.style={color:'#3489c8',opacity:1,width:1.6,outline:'#3489c8',outlineWidth:1.6,fill:'#3489c8',fillOpacity:.15};
  const st=d.style,body=$('#dsBody');body.innerHTML=`
  <label>Line color <input type="color" data-style="color" value="${st.color||'#3489c8'}"></label>
@@ -711,7 +731,7 @@ cv.addEventListener('pointerdown',e=>{if(!N)return;const m=gp(e);mouse=m;const p
  const ih=indHitRects.find(r=>r.visible&&m.x>=r.bx-10&&m.x<=r.bx+10&&m.y>=r.by-10&&m.y<=r.by+10);if(ih){ind[ih.key]=0;if((ih.key==='st'||ih.key==='macd')&&window.MRIndicators){window.MRIndicators.active[ih.key]=false;window.MRIndicators.persist()}im();draw();return}
  if(pick){if(m.x<PW&&m.i>=0)startReplay(m.i);return}
  if(tool!='cur'){const t=ft(m.x),p=snap(m);snapH();
-  if(tool=='h'||tool=='hray'||tool=='vline'||tool=='text'){const d=mkD(tool,{t,p});if(tool=='text'){d.txt=prompt('Text:')||'';if(!d.txt){hist.pop();return}}dr.push(d);sel=d;if(!keep)tool='cur'}
+  if(tool=='h'||tool=='hray'||tool=='vline'||tool=='text'){const d=mkD(tool,{t,p});if(tool=='text'){d.txt='Text'}dr.push(d);sel=d;if(tool==='text'){if(!keep)tool='cur';tb();draw();editDrawingText(d,true);return}if(!keep)tool='cur'}
   else if(tool=='long'||tool=='short'){const d=newPos(t,p,tool=='long');dr.push(d);sel=d;if(!keep)tool='cur'}
   else if(TWO.includes(tool)){if(!pend){hist.pop();pend={k:tool,a:{t,p},x:m.x,y:m.y}}else{const d=mkD(tool,pend.a,{t,p});dr.push(d);sel=d;pend=null;if(!keep)tool='cur'}}
   tb();draw();return}
@@ -730,7 +750,7 @@ cv.addEventListener('pointermove',e=>{const m=gp(e);mouse=m;
  draw()});
 cv.addEventListener('pointerup',e=>{const m=gp(e);if(pend&&Math.hypot(m.x-pend.x,m.y-pend.y)>8){const d=mkD(pend.k,pend.a,{t:ft(m.x),p:snap(m)});snapH();dr.push(d);sel=d;pend=null;if(!keep)tool='cur';tb()}
  if(drag&&drag.ord){rl();save()}drag=null;draw()});
-cv.addEventListener('pointerleave',()=>{mouse=null;draw()});cv.addEventListener('dblclick',e=>{if(!N)return;const m=gp(e);if(m.x>=PW){yView=null;yAutoFollow=true;draw();return;}if(tool!='cur')return;const h=hit(m.x,m.y);if(!h)return;e.preventDefault();sel=h.d;openDrawingSettings(h.d,m.x+12,m.y+12);draw()});
+cv.addEventListener('pointerleave',()=>{mouse=null;draw()});cv.addEventListener('dblclick',e=>{if(!N)return;const m=gp(e);if(m.x>=PW){yView=null;yAutoFollow=true;draw();return;}if(tool!='cur')return;const h=hit(m.x,m.y);if(!h)return;e.preventDefault();sel=h.d;if(h.d.k==='text')editDrawingText(h.d,false);else openDrawingSettings(h.d,m.x+12,m.y+12);draw()});
 cv.addEventListener('wheel',e=>{
  e.preventDefault();e.stopPropagation();if(!N||!M)return;
  const m=gp(e),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?cv.clientHeight:1),factor=Math.exp(Math.max(-20,Math.min(20,delta*.0015)));
@@ -749,7 +769,7 @@ document.addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();
  if((key==='r')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&rep&&raw.length&&typeof window.resetChartToContext==='function'){e.preventDefault();e.stopPropagation();window.resetChartToContext(raw[Math.max(0,Rr-1)].t)}
  if(e.key==='Delete'&&sel){e.preventDefault();snapH();dr=dr.filter(d=>d!=sel);sel=null;draw()}
- if(e.key==='Escape'){pend=null;pick=0;$('#pk').style.display='none';tool='cur';tb();draw()}
+ if(e.key==='Escape'){if(document.querySelector('.mr-text-overlay'))return;pend=null;pick=0;$('#pk').style.display='none';tool='cur';tb();draw()}
  if((e.code==='Space'||e.key===' ')&&rep&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();if(typeof window.toggleReplay==='function')window.toggleReplay()}
  if(e.code==='ArrowRight'&&rep&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();if(typeof window.advanceOneBar==='function')window.advanceOneBar()}
  if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
