@@ -7,7 +7,7 @@
 (() => {
   'use strict';
   const DEFINITIONS = [
-    ['ma','Moving Average'],['bb','Bollinger Bands'],['rsi','RSI'],
+    ['st','Supertrend'],['macd','MACD'],['ma','Moving Average'],['bb','Bollinger Bands'],['rsi','RSI'],
     ['atr','ATR'],['adx','ADX'],['vwap','VWAP'],['fractals','Fractals'],
     ['sessions','Sessions'],['sessionBias','Session Bias (TradeSharpe)'],
     ['fvg','Fair Value Gaps'],['htfCandleViewer','HTF Candle Viewer'],
@@ -28,6 +28,8 @@
   };
   const safeLoad=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')||fallback}catch{return fallback}};
   const active=safeLoad('mr-indicator-active',{});
+  if(!Object.prototype.hasOwnProperty.call(active,'st'))active.st=false;
+  if(!Object.prototype.hasOwnProperty.call(active,'macd'))active.macd=false;
   // Session ranges are a core chart overlay. One-time migration turns them on
   // for existing users so configured times are actually visible; the normal
   // toolbar toggle can still turn them off and that choice persists.
