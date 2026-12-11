@@ -575,134 +575,129 @@ $('#s-b').value=acct.init;$('#s-c').value=acct.cs;$('#s-c').oninput=e=>{acct.cs=
 $('#rstb').onclick=()=>{acct.init=+$('#s-b').value||10000;acct.bal=acct.init;TR=[];OP=[];PO=[];save();rl();draw()};
 tb();im();rl();dp=devicePixelRatio||1;draw();
 
-// ---------- New Backtest wizard and risk controls
-(()=>{
- const q=id=>document.getElementById(id),modal=q('newBacktestModal'),riskModal=q('riskStopModal');
- const oldLoad=load;let staged=null,stagedName='',validation=null,sessionCfg=null,riskStopped=false,peakEquity=0,dayKey='',dayStartEquity=0,lastRisk={daily:0,max:0,equity:0};
- const fmtPct=v=>(v*100).toFixed(2)+'%';
- const open=m=>{m.classList.add('open');m.setAttribute('aria-hidden','false')};
- const close=m=>{m.classList.remove('open');m.setAttribute('aria-hidden','true')};
- q('brp').remove();
- q('bim').textContent='+ New Backtest';
- q('bim').onclick=()=>{showStep(1);q('nbNext').onclick=nextStep;staged=null;stagedName='';validation=null;q('nbFileLabel').textContent='Drag & drop your CSV file here';q('nbValidation').className='nb-validation';q('nbValidation').innerHTML='<strong>Waiting for CSV file</strong>Select a file to validate its data integrity.';q('nbNext').disabled=true;q('nbNext').textContent='Validate CSV first';q('nbStartSection').style.display='none';q('nbStart').value='';q('nbEnd').value='';open(modal)};
- const accountCard=[...document.querySelectorAll('#tp .bx')].find(x=>x.textContent.includes('Account settings'));
- if(accountCard)accountCard.remove();
- q('nbClose').onclick=q('nbCancel').onclick=()=>close(modal);
- modal.addEventListener('click',e=>{if(e.target===modal)close(modal)});
- q('nbDrop').onclick=()=>q('nbFile').click();
- q('nbFile').onchange=e=>{const f=e.target.files[0];if(f){readForValidation(f);e.target.value=''}};
- q('nbDrop').addEventListener('dragover',e=>{e.preventDefault();q('nbDrop').classList.add('drag')});
- q('nbDrop').addEventListener('dragleave',()=>q('nbDrop').classList.remove('drag'));
- q('nbDrop').addEventListener('drop',e=>{e.preventDefault();q('nbDrop').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)readForValidation(f)});
- function splitRow(line,delimiter){const out=[];let v='',quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&quoted){v+='"';i++}else if(c==='"')quoted=!quoted;else if(c===delimiter&&!quoted){out.push(v.trim());v=''}else v+=c}out.push(v.trim());return out}
- function validateCSV(txt,name){
-  const lines=txt.split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)throw Error('The file does not contain enough rows.');
-  const delim=[',',';','\t'].map(d=>({d,n:splitRow(lines[0],d).length})).sort((a,b)=>b.n-a.n)[0].d;
-  let heads=splitRow(lines[0],delim).map(x=>x.toLowerCase().replace(/[^a-z]/g,''));
-  const hasHeader=heads.some(x=>['date','datetime','timestamp','time','open','high','low','close'].includes(x));
-  if(!hasHeader)throw Error('A header row is required. Include date/time and open, high, low, close columns.');
-  const ix=(...names)=>heads.findIndex(x=>names.includes(x));
-  const di=ix('date','datetime','timestamp','dt'),ti=ix('time'),oi=ix('open','o'),hi=ix('high','h'),li=ix('low','l'),ci=ix('close','c');
-  if(di<0||oi<0||hi<0||li<0||ci<0)throw Error('Required columns: date/time, open, high, low and close. Volume is optional.');
-  let valid=0,invalid=0,duplicates=0,ohlcErrors=0,missing=0,prev=null,minT=Infinity,maxT=-Infinity,minStep=Infinity;
-  const seen=new Set(),samples=[];
-  for(let i=1;i<lines.length;i++){
-   const p=splitRow(lines[i],delim),dt=p[di]||'',tm=ti>=0?p[ti]:'';
-   const stamp=pdt(dt,tm,'dmy');const vals=[+p[oi],+p[hi],+p[li],+p[ci]];
-   if(!Number.isFinite(stamp)||vals.some(v=>!Number.isFinite(v))){invalid++;continue}
-   const [o,h,l,c]=vals;if(h<Math.max(o,c,l)||l>Math.min(o,c,h)||h<l){ohlcErrors++;continue}
-   const key=String(stamp);if(seen.has(key)){duplicates++;continue}seen.add(key);
-   valid++;minT=Math.min(minT,stamp);maxT=Math.max(maxT,stamp);
-   if(prev!==null){const delta=stamp-prev;if(delta>0){minStep=Math.min(minStep,delta);if(delta>Math.max(60,minStep)*1.5)missing+=Math.max(1,Math.round(delta/Math.max(60,minStep))-1)}}prev=stamp;
-   if(samples.length<4)samples.push(stamp);
+
+// ---------- New Backtest wizard
+(function(){
+ var byId=function(id){return document.getElementById(id)};
+ var modal=byId('newBacktestModal'),riskModal=byId('riskStopModal');
+ var stagedText=null,stagedName='',validInfo=null,config=null,stopped=false,peak=0,dayStart=0,dayStamp='',riskNow={daily:0,max:0,equity:0};
+ var originalLoad=load,originalStart=startReplay,originalStep=step;
+ function show(el){el.classList.add('open');el.setAttribute('aria-hidden','false')}
+ function hide(el){el.classList.remove('open');el.setAttribute('aria-hidden','true')}
+ byId('brp').style.display='none';
+ byId('bim').textContent='+ New Backtest';
+ var cards=document.querySelectorAll('#tp .bx');
+ for(var ci=0;ci<cards.length;ci++){if(cards[ci].textContent.indexOf('Account settings')>=0){cards[ci].remove();break}}
+ function resetWizard(){
+  stagedText=null;stagedName='';validInfo=null;
+  byId('nbFileLabel').textContent='Drag & drop your CSV file here';
+  byId('nbValidation').className='nb-validation';
+  byId('nbValidation').innerHTML='<strong>Waiting for CSV file</strong>Select a file to validate its data integrity.';
+  byId('nbNext').disabled=true;byId('nbNext').textContent='Choose a CSV file';
+  byId('nbImport').style.display='block';byId('nbSettings').style.display='none';byId('nbStartSection').style.display='none';
+  byId('nbStep1').classList.add('active');byId('nbStep2').classList.remove('active');byId('nbStep3').classList.remove('active');
+  byId('nbNext').onclick=nextStep;
+ }
+ byId('bim').onclick=function(){resetWizard();show(modal)};
+ byId('nbClose').onclick=function(){hide(modal)};
+ byId('nbCancel').onclick=function(){hide(modal)};
+ modal.addEventListener('click',function(e){if(e.target===modal)hide(modal)});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'){hide(modal)}});
+ byId('nbDrop').onclick=function(){byId('nbFile').click()};
+ byId('nbFile').onchange=function(e){if(e.target.files&&e.target.files[0])readFile(e.target.files[0]);e.target.value=''};
+ byId('nbDrop').addEventListener('dragover',function(e){e.preventDefault();byId('nbDrop').classList.add('drag')});
+ byId('nbDrop').addEventListener('dragleave',function(){byId('nbDrop').classList.remove('drag')});
+ byId('nbDrop').addEventListener('drop',function(e){e.preventDefault();byId('nbDrop').classList.remove('drag');if(e.dataTransfer.files[0])readFile(e.dataTransfer.files[0])});
+ function split(line,delimiter){var out=[],v='',quoted=false;for(var i=0;i<line.length;i++){var c=line.charAt(i);if(c==='"'){if(quoted&&line.charAt(i+1)==='"'){v+='"';i++}else{quoted=!quoted}}else if(c===delimiter&&!quoted){out.push(v.trim());v=''}else{v+=c}}out.push(v.trim());return out}
+ function validate(text){
+  var lines=text.split(/\r?\n/).filter(function(x){return x.trim().length>0});
+  if(lines.length<2)throw new Error('The file must contain a header and at least one data row.');
+  var ds=[',',';','\t'],delimiter=',',best=0;
+  for(var d=0;d<ds.length;d++){var count=split(lines[0],ds[d]).length;if(count>best){best=count;delimiter=ds[d]}}
+  var headers=split(lines[0],delimiter).map(function(x){return x.toLowerCase().replace(/[^a-z]/g,'')});
+  function ix(names){for(var j=0;j<headers.length;j++){if(names.indexOf(headers[j])>=0)return j}return -1}
+  var dateCol=ix(['date','datetime','timestamp','dt']),timeCol=ix(['time']),oCol=ix(['open','o']),hCol=ix(['high','h']),lCol=ix(['low','l']),cCol=ix(['close','c']);
+  if(dateCol<0||oCol<0||hCol<0||lCol<0||cCol<0)throw new Error('Required columns: date/time, open, high, low and close.');
+  var seen={},valid=0,invalid=0,duplicates=0,ohlc=0,minTime=Infinity,maxTime=-Infinity,missing=0,previous=null;
+  for(var row=1;row<lines.length;row++){
+   var p=split(lines[row],delimiter),stamp=pdt(p[dateCol],timeCol>=0?p[timeCol]:'','dmy'),o=Number(p[oCol]),h=Number(p[hCol]),l=Number(p[lCol]),c=Number(p[cCol]);
+   if(!isFinite(stamp)||!isFinite(o)||!isFinite(h)||!isFinite(l)||!isFinite(c)){invalid++;continue}
+   if(h<Math.max(o,c,l)||l>Math.min(o,c,h)){ohlc++;continue}
+   if(seen[stamp]){duplicates++;continue}seen[stamp]=true;valid++;
+   if(stamp<minTime)minTime=stamp;if(stamp>maxTime)maxTime=stamp;
+   if(previous!==null&&stamp>previous+90)missing+=Math.max(1,Math.round((stamp-previous)/60)-1);
+   previous=stamp;
   }
-  if(!valid)throw Error('No valid OHLC rows found. Check the date/time and price columns.');
-  const dates={start:new Date(minT*1000).toISOString().slice(0,10),end:new Date(maxT*1000).toISOString().slice(0,10)};
-  return {name,valid,invalid,duplicates,ohlcErrors,missing,dates,delimiter:delim,errors:invalid+ohlcErrors};
+  if(!valid)throw new Error('No valid OHLC rows were found. Check the date and price columns.');
+  return {valid:valid,invalid:invalid,duplicates:duplicates,ohlc:ohlc,missing:missing,start:new Date(minTime*1000).toISOString().slice(0,10),end:new Date(maxTime*1000).toISOString().slice(0,10)};
  }
- function readForValidation(f){
-  if(!/\.(csv|txt)$/i.test(f.name)){showValidationError('Please choose a .csv or .txt file.');return}
-  const reader=new FileReader();q('nbFileLabel').textContent=f.name+' · '+(f.size/1048576).toFixed(2)+' MB';
-  q('nbValidation').className='nb-validation';q('nbValidation').innerHTML='<strong>Validating file…</strong>Reading and checking OHLC data.';
-  reader.onload=()=>{try{staged=reader.result;stagedName=f.name;validation=validateCSV(staged,stagedName);const v=validation;
-   q('nbValidation').className='nb-validation '+(v.errors?'bad':'ok');
-   q('nbValidation').innerHTML='<strong>'+(v.errors?'⚠ CSV needs attention':'✓ CSV file validated')+'</strong>'+
-    'Symbol: <b>'+escapeHTML(f.name.replace(/\.[^.]+$/,'').split(/[_\s-]/)[0].toUpperCase())+'</b><br>'+
-    'Valid bars: '+v.valid.toLocaleString()+'<br>Date range: '+v.dates.start+' → '+v.dates.end+'<br>'+
-    'Duplicates: '+v.duplicates+' · Missing intervals: '+v.missing+'<br>Invalid rows: '+v.invalid+' · OHLC errors: '+v.ohlcErrors;
-   q('nbStart').value=v.dates.start;q('nbEnd').value=v.dates.end;
-   q('nbNext').disabled=!!v.errors;q('nbNext').textContent=v.errors?'Fix CSV errors before continuing':'Continue to Account Settings';
-  }catch(err){staged=null;validation=null;showValidationError(err.message)}};
-  reader.onerror=()=>showValidationError('The selected file could not be read.');reader.readAsText(f);
+ function readFile(file){
+  if(!/\.(csv|txt)$/i.test(file.name)){showError('Please select a CSV or TXT file.');return}
+  byId('nbFileLabel').textContent=file.name;
+  byId('nbValidation').className='nb-validation';
+  byId('nbValidation').innerHTML='<strong>Validating CSV…</strong>Checking dates and OHLC integrity.';
+  var reader=new FileReader();
+  reader.onload=function(){
+   try{
+    stagedText=String(reader.result);stagedName=file.name;validInfo=validate(stagedText);
+    var v=validInfo,hasErrors=v.invalid+v.ohlc;
+    byId('nbValidation').className='nb-validation '+(hasErrors?'bad':'ok');
+    byId('nbValidation').innerHTML='<strong>'+(hasErrors?'CSV contains invalid rows':'✓ CSV integrity check passed')+'</strong>Valid candles: '+v.valid.toLocaleString()+'<br>Date range: '+v.start+' → '+v.end+'<br>Duplicates: '+v.duplicates+' · Missing intervals: '+v.missing+'<br>Invalid rows: '+v.invalid+' · OHLC errors: '+v.ohlc;
+    byId('nbStart').value=v.start;byId('nbEnd').value=v.end;
+    byId('nbNext').disabled=hasErrors>0;byId('nbNext').textContent=hasErrors?'Correct CSV errors first':'Continue to Account Settings';
+   }catch(err){showError(err.message)}
+  };
+  reader.onerror=function(){showError('The selected file could not be read.')};
+  reader.readAsText(file);
  }
- function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
- function showValidationError(msg){q('nbValidation').className='nb-validation bad';q('nbValidation').innerHTML='<strong>CSV validation failed</strong>'+escapeHTML(msg);q('nbNext').disabled=true}
- function showStep(n){['nbImport','nbSettings','nbStartSection'].forEach((id,i)=>q(id).style.display=(i+1===n?'block':'none'));[1,2,3].forEach(i=>{q('nbStep'+i).classList.toggle('active',i===n)});q('nbNext').textContent=n===1?'Continue to Account Settings':n===2?'Start Backtest':'Start Backtest';if(n===3){q('nbSummary').textContent=validation.dates.start+' to '+validation.dates.end+' · '+validation.valid.toLocaleString()+' candles · Initial capital '+(+q('nbCapital').value).toLocaleString()+' · Daily DD '+q('nbDaily').value+'% · Max DD '+q('nbMax').value+'%'}}
+ function showError(message){stagedText=null;validInfo=null;byId('nbValidation').className='nb-validation bad';byId('nbValidation').innerHTML='<strong>CSV validation failed</strong>'+String(message);byId('nbNext').disabled=true}
  function nextStep(){
-  if(!validation||!staged)return;
-  if(q('nbImport').style.display!=='none'){showStep(2);return}
-  const a=q('nbStart').value,b=q('nbEnd').value,capital=+q('nbCapital').value,daily=+q('nbDaily').value,max=+q('nbMax').value;
-  if(!a||!b||a>b||a<validation.dates.start||b>validation.dates.end||!(capital>0)||!(daily>0&&daily<=100)||!(max>0&&max<=100)){alert('Please check the date range, initial capital and drawdown percentages.');return}
-  sessionCfg={start:a,end:b,capital,daily,max,symbol:stagedName.replace(/\.[^.]+$/,'').split(/[_\s-]/)[0].toUpperCase()};
-  showStep(3);q('nbNext').textContent='▶ Start Backtest';
-  q('nbNext').onclick=startNewBacktest;
+  if(!validInfo||!stagedText)return;
+  var a=byId('nbStart').value,b=byId('nbEnd').value,capital=Number(byId('nbCapital').value),daily=Number(byId('nbDaily').value),max=Number(byId('nbMax').value);
+  if(!a||!b||a>b||a<validInfo.start||b>validInfo.end||capital<=0||daily<=0||daily>100||max<=0||max>100){alert('Please check the date range, capital and drawdown limits.');return}
+  config={start:a,end:b,capital:capital,daily:daily,max:max,symbol:stagedName.replace(/\.[^.]+$/,'').split(/[_\s-]/)[0].toUpperCase()};
+  byId('nbImport').style.display='none';byId('nbSettings').style.display='block';byId('nbStartSection').style.display='block';
+  byId('nbStep1').classList.remove('active');byId('nbStep2').classList.add('active');byId('nbStep3').classList.add('active');
+  byId('nbSummary').textContent=a+' to '+b+' · '+validInfo.valid.toLocaleString()+' valid candles · Initial capital '+capital.toLocaleString()+' · Daily drawdown '+daily+'% · Maximum drawdown '+max+'%';
+  byId('nbNext').disabled=false;byId('nbNext').textContent='Start Backtest';byId('nbNext').onclick=startBacktest;
  }
- q('nbNext').onclick=nextStep;
- function startNewBacktest(){
-  if(!staged||!sessionCfg)return;
-  close(modal);
+ function startBacktest(){
   try{
-   oldLoad(staged,stagedName);
-   const from=Date.parse(sessionCfg.start+'T00:00:00Z')/1000,to=Date.parse(sessionCfg.end+'T23:59:59Z')/1000;
-   raw=raw.filter(b=>b.t>=from&&b.t<=to);
-   if(!raw.length)throw Error('No candles exist inside the selected date range.');
-   acct.init=sessionCfg.capital;acct.bal=sessionCfg.capital;acct.cs=acct.cs||100;
-   TR=[];OP=[];PO=[];tid=1;rep=0;playing=0;Rr=0;pick=0;riskStopped=false;
-   base=Math.max(1,base);setTF(tf);D=rs(tf);N=D.length;
-   peakEquity=sessionCfg.capital;dayKey='';dayStartEquity=sessionCfg.capital;lastRisk={daily:0,max:0,equity:sessionCfg.capital};
-   vw.right=Math.min(N,Math.max(80,Math.ceil(PW/Math.max(4,vw.bw))))+6;
-   save();rl();draw();pick=1;q('pk').style.display='block';q('pk').textContent='Select a candle to begin the backtest. Full historical day data remains loaded for chart context.';
-   staged=null;validation=null;
-  }catch(err){alert('Could not start backtest: '+err.message)}
+   hide(modal);originalLoad(stagedText,stagedName);
+   if(!raw||!raw.length)throw new Error('No candles were loaded.');
+   acct.init=config.capital;acct.bal=config.capital;TR=[];OP=[];PO=[];tid=1;rep=0;playing=0;Rr=0;pick=1;
+   setTF(tf);D=rs(tf);N=D.length;vw.right=N+6;
+   peak=config.capital;dayStart=config.capital;dayStamp='';riskNow={daily:0,max:0,equity:config.capital};stopped=false;
+   save();rl();draw();byId('pk').style.display='block';byId('pk').textContent='Select a candle to start. Full loaded chart data is available for context; replay reveals candles progressively.';
+   stagedText=null;
+  }catch(err){alert('Unable to start backtest: '+err.message)}
  }
- // The chart continues to hold the complete selected CSV day/range; replay execution only consumes bars as they advance.
- const originalStartReplay=startReplay;
- startReplay=function(i){riskStopped=false;playing=0;originalStartReplay(i);const b=raw[Rr-1];dayKey=new Date(b.t*1000).toISOString().slice(0,10);dayStartEquity=acct.bal+floatingAt(b.c);peakEquity=Math.max(peakEquity,dayStartEquity);lastRisk={daily:0,max:0,equity:dayStartEquity}};
+ function equityAt(price){var floating=0;for(var i=0;i<OP.length;i++)floating+=fl(OP[i],price);return acct.bal+floating}
+ startReplay=function(i){
+  stopped=false;playing=0;originalStart(i);
+  var bar=raw[Rr-1];dayStamp=new Date(bar.t*1000).toISOString().slice(0,10);dayStart=equityAt(bar.c);peak=Math.max(peak,dayStart);
  };
- function floatingAt(price){return OP.reduce((sum,p)=>sum+fl(p,price),0)}
- function checkRisk(b){
-  if(!sessionCfg||riskStopped)return;
-  const key=new Date(b.t*1000).toISOString().slice(0,10),equity=acct.bal+floatingAt(b.c);
-  if(key!==dayKey){dayKey=key;dayStartEquity=equity}
-  peakEquity=Math.max(peakEquity,equity);
-  const dailyLoss=dayStartEquity>0?Math.max(0,(dayStartEquity-equity)/dayStartEquity):0;
-  const maxLoss=peakEquity>0?Math.max(0,(peakEquity-equity)/peakEquity):0;
-  lastRisk={daily:dailyLoss,max:maxLoss,equity};
-  if(dailyLoss+1e-9>=sessionCfg.daily/100||maxLoss+1e-9>=sessionCfg.max/100){
-   riskStopped=true;playing=0;q('rpl').textContent='▶';
-   const which=dailyLoss>=sessionCfg.daily/100?'Daily drawdown limit':'Maximum drawdown limit';
-   q('riskMessage').textContent=which+' exceeded. Trading has been stopped and no further candles will be processed.';
-   q('riskDaily').textContent=fmtPct(dailyLoss)+' / '+sessionCfg.daily+'%';
-   q('riskMax').textContent=fmtPct(maxLoss)+' / '+sessionCfg.max+'%';
-   q('riskEquity').textContent=fmt(equity);q('riskCapital').textContent=fmt(sessionCfg.capital);
-   open(riskModal);
+ step=function(){
+  if(stopped)return false;
+  if(config&&rep&&Rr>0){var current=raw[Rr-1],endTime=Date.parse(config.end+'T23:59:59Z')/1000;if(current&&current.t>=endTime){playing=0;byId('rpl').textContent='▶';return false}}
+  var ok=originalStep();
+  if(!ok||!config||!rep||Rr<=0)return ok;
+  var bar=raw[Rr-1],stamp=new Date(bar.t*1000).toISOString().slice(0,10),equity=equityAt(bar.c);
+  if(stamp!==dayStamp){dayStamp=stamp;dayStart=equity}
+  if(equity>peak)peak=equity;
+  var daily=dayStart>0?Math.max(0,(dayStart-equity)/dayStart):0,maxLoss=peak>0?Math.max(0,(peak-equity)/peak):0;
+  riskNow={daily:daily,max:maxLoss,equity:equity};
+  if(daily>=config.daily/100||maxLoss>=config.max/100){
+   stopped=true;playing=0;byId('rpl').textContent='▶';
+   byId('riskMessage').textContent=(daily>=config.daily/100?'Daily':'Maximum')+' drawdown limit breached. Backtest execution has stopped.';
+   byId('riskDaily').textContent=(daily*100).toFixed(2)+'% / '+config.daily+'%';
+   byId('riskMax').textContent=(maxLoss*100).toFixed(2)+'% / '+config.max+'%';
+   byId('riskEquity').textContent=fmt(equity);byId('riskCapital').textContent=fmt(config.capital);show(riskModal);
   }
- }
- const oldStep=step;
- step=function(){if(riskStopped)return false;const ok=oldStep();if(ok&&rep&&Rr>0)checkRisk(raw[Rr-1]);return ok};
- q('riskSave').onclick=()=>{
-  save();localStorage.setItem('cl_last_risk_report',JSON.stringify({config:sessionCfg,risk:lastRisk,trades:TR,init:acct.init,symbol:sessionCfg.symbol,stoppedAt:raw[Rr-1]?.t||null}));
-  const d={trades:TR,init:acct.init,symbol:sessionCfg.symbol,risk:{...lastRisk},config:sessionCfg};
-  window.open('analytics.html','CL:'+Date.now()+':'+encodeURIComponent(JSON.stringify(d)));
-  close(riskModal);
+  return true;
  };
- q('riskRestart').onclick=()=>{
-  close(riskModal);riskStopped=false;playing=0;TR=[];OP=[];PO=[];acct.bal=acct.init=sessionCfg.capital;tid=1;save();rl();
-  peakEquity=sessionCfg.capital;dayKey='';dayStartEquity=sessionCfg.capital;lastRisk={daily:0,max:0,equity:sessionCfg.capital};
-  const first=raw.length?Math.max(0,lb(D,raw[0].t)):0;if(raw.length)startReplay(first);
- };
- // keep chart replay buttons functional; the top Replay entry point is intentionally removed.
- const oldExit=exitReplay;exitReplay=function(){playing=0;oldExit();riskStopped=false};
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close(modal)});
+ byId('riskSave').onclick=function(){save();localStorage.setItem('cl_last_risk_report',JSON.stringify({config:config,risk:riskNow,trades:TR,init:acct.init,symbol:config.symbol}));window.open('analytics.html','_blank');hide(riskModal)};
+ byId('riskRestart').onclick=function(){hide(riskModal);stopped=false;TR=[];OP=[];PO=[];acct.init=config.capital;acct.bal=config.capital;tid=1;save();rl();draw();pick=1;byId('pk').style.display='block';byId('pk').textContent='Select a candle to start the new backtest.';peak=config.capital;dayStart=config.capital;dayStamp='';riskNow={daily:0,max:0,equity:config.capital}};
+ resetWizard();
 })();
 </script></body></html>
