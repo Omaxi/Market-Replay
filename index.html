@@ -76,7 +76,7 @@ const ico=k=>{
 };
 IC.rp='<path d="M6 7v10M10 12l9-5v10z"/>';for(const k of['s','c','p','cam','set','sun','rp'])$('#i-'+k).outerHTML=ico(k).replace('<svg','<svg id="i-'+k+'"');
 // ---------- state
-let raw=[],D=[],N=0,rep=0,Rr=0,playing=0,speed=5,pick=0,OP=[],PO=[],TR=[],HITS=[],TLs=[],keep=0,tid=1,acct={init:10000,bal:10000,cs:100},tf=1,base=1,dec=2,ctype='candles',vw={bw:8,right:0},tool='cur',dr=[],sel=null,hist=[],rdo=[],mag=0,lock=0,hide=0,grid=1,mouse=null,drag=null,pend=null,alerts=[];
+let indHitRects=[],raw=[],D=[],N=0,rep=0,Rr=0,playing=0,speed=5,pick=0,OP=[],PO=[],TR=[],HITS=[],TLs=[],keep=0,tid=1,acct={init:10000,bal:10000,cs:100},tf=1,base=1,dec=2,ctype='candles',vw={bw:8,right:0},tool='cur',dr=[],sel=null,hist=[],rdo=[],mag=0,lock=0,hide=0,grid=1,mouse=null,drag=null,pend=null,alerts=[];
 const ind={st:1,macd:1,ema:0,rsi:0,vol:0},IN={st:'Supertrend',macd:'MACD',ema:'EMA 20',rsi:'RSI 14',vol:'Volume'},I={};
 // ---------- CSV
 const MON=MN.map(m=>m.toLowerCase());
@@ -126,6 +126,7 @@ function nice(r){const e=Math.pow(10,Math.floor(Math.log10(r))),f=r/e;return(f<1
 function rng(a,b){let lo=Infinity,hi=-Infinity;for(let i=a;i<=b;i++){const k=D[i];if(k.l<lo)lo=k.l;if(k.h>hi)hi=k.h}const p=(hi-lo)*.08||1;return[lo-p,hi+p]}
 function pill(txt,x,y,bg,fg='#fff'){cx.font='600 12px sans-serif';const w=cx.measureText(txt).width+12;cx.fillStyle=bg;cx.beginPath();cx.roundRect(x-w/2,y-11,w,22,4);cx.fill();cx.fillStyle=fg;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,x,y)}
 function axLbl(txt,y,bg,fg='#fff'){cx.fillStyle=bg;cx.fillRect(PW,y-10,AX,20);cx.fillStyle=fg;cx.font='12px sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.fillText(txt,PW+6,y)}
+function drawIndicatorDelete(key,x1,y,x2){const over=!!(mouse&&mouse.x>=x1&&mouse.x<=x2&&Math.abs(mouse.y-y)<=11),r={key,x1,y1:y-11,x2,y2:y+11,bx:x2+15,by:y,visible:over};indHitRects.push(r);if(over){cx.save();cx.strokeStyle='#ef5350';cx.lineWidth=1.5;cx.beginPath();cx.arc(r.bx,r.by,8,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(r.bx-3,r.by-3);cx.lineTo(r.bx+3,r.by+3);cx.moveTo(r.bx+3,r.by-3);cx.lineTo(r.bx-3,r.by+3);cx.stroke();cx.restore()}}
 function line(x1,y1,x2,y2,c,w=1,dash=[]){cx.strokeStyle=c;cx.lineWidth=w;cx.setLineDash(dash);cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();cx.setLineDash([])}
 // ---------- draw
 function draw(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);PW=W-AX;
@@ -162,11 +163,10 @@ function draw(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;
  for(let v=Math.ceil(M.lo/s)*s;v<M.hi;v+=s)cx.fillText(fp(v),PW+8,py(v));
  alerts.forEach(a=>axLbl(fp(a),py(a),'#f5a623'));TLs.forEach(l=>axLbl(fp(l.p),py(l.p),l.c));axLbl(fp(last.c),py(last.c),lc);
  // sub panes
- P.slice(1).forEach(p=>subPane(p,i0,i1,UP,DN,mu,gr));
- // legends
- cx.textAlign='left';cx.font='13px sans-serif';cx.fillStyle=mu;cx.fillText('⌄  Indicators '+(Object.values(ind).filter(Boolean).length),14,22);
- let ly=44;if(ind.st){const v=I.st.l[i1];cx.fillStyle=I.st.d[i1]==1?UP:DN;cx.fillText('●',12,ly);cx.fillStyle=tx;cx.fillText('Supertrend',28,ly);cx.fillStyle=mu;cx.fillText('10 3',104,ly);cx.fillStyle=I.st.d[i1]==1?UP:DN;cx.fillText(fp(v),140,ly);ly+=20}
- if(ind.ema){cx.fillStyle='#ff9800';cx.fillText('● EMA 20  '+fp(I.ema[i1]),12,ly)}
+ indHitRects=[];P.slice(1).forEach(p=>subPane(p,i0,i1,UP,DN,mu,gr));
+ // indicator legends (no group heading/count)
+ cx.textAlign='left';cx.font='13px sans-serif';let ly=44;if(ind.st){const v=I.st.l[i1];cx.fillStyle=I.st.d[i1]==1?UP:DN;cx.fillText('●',12,ly);cx.fillStyle=tx;cx.fillText('Supertrend',28,ly);cx.fillStyle=mu;cx.fillText('10 3',104,ly);cx.fillStyle=I.st.d[i1]==1?UP:DN;cx.fillText(fp(v),140,ly);drawIndicatorDelete('st',8,ly,190);ly+=20}
+ if(ind.ema){cx.fillStyle='#ff9800';cx.fillText('● EMA 20  '+fp(I.ema[i1]),12,ly);drawIndicatorDelete('ema',8,ly,190)}
  const o=mouse&&mouse.i>=0?mouse.i:i1;cx.fillStyle=mu;const b=D[Math.max(0,Math.min(n-1,o))];cx.fillText(`O ${fp(b.o)}  H ${fp(b.h)}  L ${fp(b.l)}  C ${fp(b.c)}`,Math.min(300,PW-400),22);
  // crosshair
  if(mouse&&mouse.x<PW&&mouse.y<H-TX){line(mouse.x,0,mouse.x,H-TX,mu,1,[4,4]);line(0,mouse.y,PW,mouse.y,mu,1,[4,4]);
@@ -184,7 +184,7 @@ function subPane(p,i0,i1,UP,DN,mu,gr){const k=p.k,get=i=>k=='macd'?I.macd.h[i]:k
  cx.restore();cx.globalAlpha=1;cx.fillStyle=css('--pn');cx.fillRect(PW,p.y+1,AX,p.h);cx.fillStyle=mu;cx.font='12px sans-serif';cx.textAlign='left';cx.textBaseline='middle';
  [hi,(hi+lo)/2,lo].forEach(v=>cx.fillText(Math.abs(v)>999?v.toFixed(0):v.toFixed(2),PW+8,y(v)));
  const o=Math.min(i1,mouse&&mouse.i>=0?mouse.i:i1),f=v=>v.toFixed(2);cx.fillStyle=mu;cx.fillText('●',12,p.y+16);cx.fillStyle=css('--tx');
- cx.fillText(k=='macd'?'MACD  12 26 9 close':k=='rsi'?'RSI  14':'Volume',28,p.y+16);const x0=k=='macd'?170:k=='rsi'?95:90;
+ cx.fillText(k=='macd'?'MACD  12 26 9 close':k=='rsi'?'RSI  14':'Volume',28,p.y+16);drawIndicatorDelete(k,8,p.y+16,k=='macd'?205:125);const x0=k=='macd'?170:k=='rsi'?95:90;
  if(k=='macd'){cx.fillStyle=I.macd.h[o]>=0?UP:DN;cx.fillText(f(I.macd.h[o]),x0,p.y+16);cx.fillStyle='#2962ff';cx.fillText(f(I.macd.m[o]),x0+55,p.y+16);cx.fillStyle='#ff9800';cx.fillText(f(I.macd.s[o]),x0+115,p.y+16)}else{cx.fillStyle='#9c6ade';cx.fillText(f(get(o)),x0,p.y+16)}}
 // ---------- drawings
 const snap=m=>{let p=yp(m.y);if(mag&&m.i>=0&&m.i<N){const b=D[m.i];p=[b.o,b.h,b.l,b.c].reduce((a,c)=>Math.abs(c-p)<Math.abs(a-p)?c:a)}return p};
@@ -270,6 +270,7 @@ try{const o=JSON.parse(localStorage.getItem('cl_data'));if(o){TR=o.trades||[];ac
 // ---------- events
 const gp=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return{x,y,i:Math.max(-1,Math.min(N-1,Math.round(vw.right-(PW-x)/vw.bw)))}};
 cv.addEventListener('pointerdown',e=>{if(!N)return;cv.setPointerCapture(e.pointerId);const m=gp(e);mouse=m;
+ const ih=indHitRects.find(r=>r.visible&&m.x>=r.bx-10&&m.x<=r.bx+10&&m.y>=r.by-10&&m.y<=r.by+10);if(ih){ind[ih.key]=0;im();draw();return}
  if(pick){if(m.x<PW&&m.i>=0)startReplay(m.i);return}
  if(tool!='cur'){const t=ft(m.x),p=snap(m);snapH();
   if(tool=='h'||tool=='hray'||tool=='vline'||tool=='text'){const d=mkD(tool,{t,p});if(tool=='text'){d.txt=prompt('Text:')||'';if(!d.txt){hist.pop();return}}dr.push(d);sel=d;if(!keep)tool='cur'}
