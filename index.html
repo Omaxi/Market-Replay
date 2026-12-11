@@ -329,7 +329,7 @@ function setTF(n){tf=n;D=rs(n);calc();N=D.length;yView=null;if(rep)syncReplay();
 // ---------- canvas & helpers
 const cv=$('canvas'),cx=cv.getContext('2d');let W,H,PW,TX=26,AX=66,P=[],M,dp=1;
 const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim(),iv=()=>Math.max(tf,base)*60;
-let replayAnchorX=null;const replayCenterX=()=>Math.max(40,Math.min(PW-40,PW*.5));const replayIndex=()=>{if(!rep||!raw.length||!Rr)return N-1;const t=raw[Math.max(0,Math.min(raw.length-1,Rr-1))].t,bucket=Math.floor(t/iv())*iv(),i=iv()<=base*60?Rr-1:lb(D,bucket);return Math.max(0,Math.min(N-1,i))};const setViewRight=v=>{vw.right=Number.isFinite(v)?Math.max(-1e12,Math.min(1e12,v)):(N+6)};const xOf=i=>rep&&Number.isFinite(replayAnchorX)?replayAnchorX+(i-replayIndex())*vw.bw:PW-(vw.right-i)*vw.bw;
+let replayAnchorX=null;const replayCenterX=()=>Math.max(40,Math.min(PW-40,PW*.5));const replayIndex=()=>Math.max(0,N-1);const setViewRight=v=>{vw.right=Number.isFinite(v)?Math.max(-1e12,Math.min(1e12,v)):(N+6)};const xOf=i=>rep&&Number.isFinite(replayAnchorX)?replayAnchorX+(i-replayIndex())*vw.bw:PW-(vw.right-i)*vw.bw;
 function fx(t){const n=N;if(t>=D[n-1].t)return xOf(n-1+(t-D[n-1].t)/iv());if(t<=D[0].t)return xOf((t-D[0].t)/iv());let lo=0,hi=n-1;while(hi-lo>1){const m=lo+hi>>1;D[m].t<=t?lo=m:hi=m}return xOf(lo+(t-D[lo].t)/(D[hi].t-D[lo].t))}
 function ft(x){const f=rep&&Number.isFinite(replayAnchorX)?replayIndex()+(x-replayAnchorX)/vw.bw:vw.right-(PW-x)/vw.bw,n=N;if(f<=0)return D[0].t+f*iv();if(f>=n-1)return D[n-1].t+(f-n+1)*iv();const i=Math.floor(f);return D[i].t+(f-i)*(D[i+1].t-D[i].t)}
 const py=p=>M.y+10+(M.h-20)*(M.hi-p)/(M.hi-M.lo),yp=y=>M.hi-(y-M.y-10)/(M.h-20)*(M.hi-M.lo),fp=p=>p.toFixed(dec);
