@@ -545,7 +545,7 @@ cv.addEventListener('pointerdown',e=>{if(!N)return;const m=gp(e);mouse=m;const p
 cv.addEventListener('pointermove',e=>{const m=gp(e);mouse=m;
  if(drag&&drag.axisY){const span=(drag.hi-drag.lo)*Math.exp((m.y-drag.y)*.012),mid=(drag.hi+drag.lo)/2;yView=[mid-span/2,mid+span/2]}
  else if(drag&&drag.axisX){vw.bw=Math.max(1.5,Math.min(60,drag.bw*Math.exp(-(m.x-drag.x)*.012)));vw.right=drag.anchor+(PW-m.x)/vw.bw}
- else if(drag&&drag.pan){vw.right=Math.max(2,Math.min(N+200,drag.r-(m.x-drag.x)/vw.bw));const shift=(m.y-drag.y)*(drag.hi-drag.lo)/(M.h-20);yView=[drag.lo+shift,drag.hi+shift]}
+ else if(drag&&drag.pan){vw.right=drag.r-(m.x-drag.x)/vw.bw;const shift=(m.y-drag.y)*(drag.hi-drag.lo)/(M.h-20);yView=[drag.lo+shift,drag.hi+shift]}
  else if(drag&&drag.ord){drag.ord[drag.f]=+yp(m.y).toFixed(dec)}
  else if(drag){const d=drag.d,o=drag.o,dt=ft(m.x)-drag.t,dp=yp(m.y)-drag.p;
   if(d.k=='pos'){if(drag.m=='m'){d.t1=o.t1+dt;d.t2=o.t2+dt;d.e=o.e+dp;d.s=o.s+dp;d.g=o.g+dp}else if(drag.m=='w')d.t2=Math.max(d.t1+iv(),o.t2+dt);else d[drag.m]=o[drag.m]+dp}
@@ -567,15 +567,15 @@ cv.addEventListener('wheel',e=>{
  }
  draw();
 },{passive:false});
-addEventListener('keydown',e=>{
+document.addEventListener('keydown',e=>{
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;
  if(e.key==='r'||e.key==='R'){if(rep&&raw.length){e.preventDefault();resetChartToContext(raw[Math.max(0,Rr-1)].t)}}
- if(e.key==='Delete'&&sel){snapH();dr=dr.filter(d=>d!=sel);sel=null;draw()}
+ if(e.key==='Delete'&&sel){e.preventDefault();snapH();dr=dr.filter(d=>d!=sel);sel=null;draw()}
  if(e.key==='Escape'){pend=null;pick=0;$('#pk').style.display='none';tool='cur';tb();draw()}
- if(e.key===' '&&rep){e.preventDefault();$('#rpl').click()}
- if(e.key==='ArrowRight'&&rep){e.preventDefault();advanceOneBar()}
- if(e.ctrlKey&&e.key==='z'){e.preventDefault();undo()}
- if(e.ctrlKey&&e.key==='y'){e.preventDefault();redo()}
+ if((e.key===' '||e.code==='Space')&&rep){e.preventDefault();if(window.toggleReplay)window.toggleReplay()}
+ if(e.key==='ArrowRight'&&rep){e.preventDefault();if(window.advanceOneBar)window.advanceOneBar()}
+ if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
+ if(e.ctrlKey&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}
 });
 addEventListener('resize',()=>{dp=devicePixelRatio||1;draw()});new ResizeObserver(()=>draw()).observe($('#cv'));
 // ---------- UI
@@ -785,10 +785,12 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   if(Rr>=raw.length){playing=0;byId('rpl').textContent='▶';return false}
   var bar=raw[Rr++];
   var stamp=new Date(bar.t*1000).toISOString().slice(0,10);
-  if(stamp!==dayStamp){
-   dayStamp=stamp;dayStart=equityAt(bar.o);
-   resetChartToContext(bar.t);
-  }
+  var newDay=stamp!==dayStamp;
+  if(newDay){dayStamp=stamp;dayStart=equityAt(bar.o)}
+  // Rebuild the visible replay candle from completed 1-minute bars only.
+  // The initial day remains fully populated until the first replay advance.
+  syncReplay();
+  if(newDay)resetChartToContext(bar.t);
   engine(bar);
   var equity=equityAt(bar.c);
   if(equity>peak)peak=equity;
@@ -804,18 +806,19 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   }
   return true;
  };
- function advanceOneBar(){
+ window.advanceOneBar=function(){
   if(!rep||stopped)return;
   playing=0;byId('rpl').textContent='▶';
   try{var advanced=step();if(advanced){rl();draw()}else{upd();draw()}}
   catch(err){playing=0;byId('rpl').textContent='▶';console.error('Next bar failed:',err);alert('Could not advance the replay: '+err.message)}
- }
- byId('rpl').onclick=function(){
+ };
+ window.toggleReplay=function(){
   if(!rep||stopped)return;
   playing=playing?0:1;lt=performance.now();acc=0;
   byId('rpl').textContent=playing?'❚❚':'▶';
  };
- byId('rst1').onclick=advanceOneBar;
+ byId('rpl').onclick=window.toggleReplay;
+ byId('rst1').onclick=window.advanceOneBar;
  byId('riskClose').onclick=function(){hide(riskModal)};
  byId('riskSave').onclick=function(){save();localStorage.setItem('cl_last_risk_report',JSON.stringify({config:config,risk:riskNow,trades:TR,init:acct.init,symbol:config.symbol}));window.open('analytics.html','_blank');hide(riskModal)};
  byId('riskRestart').onclick=function(){hide(riskModal);stopped=false;TR=[];OP=[];PO=[];acct.init=config.capital;acct.bal=config.capital;tid=1;rep=0;Rr=0;save();rl();peak=config.capital;dayStart=config.capital;dayStamp='';riskNow={daily:0,max:0,equity:config.capital};startReplay(0)};
