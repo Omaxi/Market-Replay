@@ -353,9 +353,91 @@ input[type="number"]::-webkit-outer-spin-button{
 #rb .rstep-mode:focus-visible{outline:none!important;box-shadow:none!important}
 
 .mr-ind-overlay{position:fixed;inset:0;z-index:1000000;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}.mr-ind-dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:12px;box-shadow:0 18px 50px #0005}.mr-ind-dialog header,.mr-ind-dialog footer{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bd)}.mr-ind-dialog header strong{font-size:15px}.mr-ind-dialog header button{font-size:22px;color:var(--mu)}.mr-ind-dialog footer{border-top:1px solid var(--bd);border-bottom:0;justify-content:flex-end;gap:8px}.mr-ind-dialog footer button{border:1px solid var(--bd);border-radius:7px;padding:8px 12px}.mr-ind-dialog footer #mr-ind-save{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}.mr-ind-content{padding:12px 16px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}.mr-ind-section{border:1px solid var(--bd);border-radius:8px;padding:9px;min-width:0}.mr-ind-section h3{font-size:11px;margin:0 0 8px;color:var(--tx);font-weight:700}.mr-ind-field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-size:11px;color:var(--mu)}.mr-ind-field input,.mr-ind-field select{width:112px;min-width:0;padding:5px 6px;font-size:11px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:5px}.mr-ind-field input[type=color]{height:26px;padding:2px}.mr-ind-check{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--mu);margin:8px 0}.mr-ind-check input{accent-color:var(--accent)}.mr-ind-help{font-size:11px;line-height:1.5;color:var(--mu)}@media(max-width:560px){.mr-ind-content{grid-template-columns:1fr}}
+</style><style>
+/* Market Replay welcome / marketing screen */
+.mr-brand-mark{width:30px;height:30px;flex:0 0 30px;display:block;stroke:none}
+#app-name{display:flex;align-items:center;gap:9px}
+#landing{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;overflow:auto;padding:0 clamp(22px,6vw,100px);background:radial-gradient(ellipse at 78% 38%,rgba(52,137,200,.10),transparent 36%),var(--bg);color:var(--tx)}
+body:not(.has) #landing{display:flex}
+body:not(.has) #top,body:not(.has) #main,body:not(.has) #bottom-bar{display:none!important}
+body.has #landing{display:none}
+.landing-nav{height:82px;min-height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd)}
+.landing-brand{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:760;letter-spacing:-.45px}
+.landing-brand .mr-brand-mark{width:36px;height:36px;flex-basis:36px}
+.landing-nav-note{font-size:12px;color:var(--mu);letter-spacing:.2px}
+.landing-hero{width:min(1160px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,.92fr);gap:clamp(36px,6vw,90px);align-items:center;padding:65px 0 58px}
+.landing-copy{max-width:570px}
+.landing-eyebrow{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:750;letter-spacing:1.65px;color:var(--accent);margin-bottom:22px}
+.landing-pulse{width:7px;height:7px;border-radius:50%;background:#2fb78a;box-shadow:0 0 0 4px rgba(47,183,138,.12)}
+.landing-copy h1{font-size:clamp(40px,5.2vw,66px);line-height:1.06;letter-spacing:-2.7px;margin:0 0 22px;font-weight:780}
+.landing-copy h1 span{color:var(--accent)}
+.landing-lead{max-width:525px;font-size:16px;line-height:1.75;color:var(--mu);margin:0 0 29px}
+.landing-cta{height:50px;padding:0 23px;border-radius:9px;background:#3489c8;color:#fff;font-size:15px;font-weight:700;box-shadow:0 8px 22px rgba(52,137,200,.2);transition:transform .16s,background .16s}
+.landing-cta:hover{background:#2876ad;transform:translateY(-1px)}
+.landing-cta span{font-size:20px;margin-left:12px}
+.landing-trust{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:22px;color:var(--mu);font-size:11px}
+.landing-trust span{color:#2fb78a;font-weight:800}.landing-trust i{width:3px;height:3px;border-radius:50%;background:var(--bd);margin:0 3px}
+.landing-visual{position:relative;min-width:0;border:1px solid var(--bd);border-radius:16px;padding:17px 18px 14px;background:var(--pn);box-shadow:0 22px 70px rgba(30,60,90,.10);overflow:hidden}
+.visual-top,.visual-bottom{display:flex;align-items:center;justify-content:space-between;color:var(--mu);font-size:9px;font-weight:700;letter-spacing:1px}
+.visual-top span:first-child{display:flex;align-items:center;gap:7px;color:var(--tx)}
+.visual-top b{width:6px;height:6px;border-radius:50%;background:#2fb78a}
+.visual-top span:last-child{font-size:8px}
+.visual-chart{height:250px;position:relative;margin:20px 0 16px;overflow:hidden;border-radius:8px;background:linear-gradient(180deg,rgba(52,137,200,.035),transparent)}
+.visual-grid{position:absolute;inset:0;background-image:linear-gradient(to right,var(--bd) 1px,transparent 1px),linear-gradient(to bottom,var(--bd) 1px,transparent 1px);background-size:20% 25%;opacity:.6}
+.visual-chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.visual-price{position:absolute;right:8px;top:13px;background:#2fb78a;color:#fff;padding:6px 9px;border-radius:4px;font-size:11px;font-weight:700}
+.visual-price span{opacity:.8;margin-left:5px}
+.visual-crosshair{position:absolute;left:62%;top:0;bottom:0;border-left:1px dashed var(--mu);opacity:.5}
+.visual-bottom{padding-top:13px;border-top:1px solid var(--bd);letter-spacing:.2px;font-size:10px}
+.visual-bottom b{color:var(--accent);margin-right:6px}
+.visual-glow{position:absolute;width:190px;height:190px;right:-110px;bottom:-120px;border-radius:50%;background:rgba(52,137,200,.12);filter:blur(30px);pointer-events:none}
+.landing-features{width:min(1160px,100%);margin:0 auto 40px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.landing-features article{display:flex;gap:14px;align-items:flex-start;padding:19px 18px;border:1px solid var(--bd);border-radius:11px;background:var(--pn)}
+.feature-icon{width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:rgba(52,137,200,.11);color:var(--accent);display:grid;place-items:center;font-size:20px;font-weight:700}
+.landing-features strong{font-size:13px;font-weight:700}
+.landing-features p{margin:7px 0 0;color:var(--mu);font-size:11px;line-height:1.55}
+.landing-footer{width:min(1160px,100%);margin:0 auto;padding:18px 0 23px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;color:var(--mu);font-size:10px;letter-spacing:.2px}
+.landing-footer span:first-child{font-weight:700;color:var(--tx)}
+@media(max-width:850px){#landing{padding:0 24px}.landing-hero{grid-template-columns:1fr;gap:35px;padding:52px 0 40px}.landing-copy{max-width:680px}.landing-visual{max-width:620px;width:100%;margin:auto}.landing-features{grid-template-columns:1fr;gap:10px}.landing-features article{padding:15px}.landing-nav{height:70px;min-height:70px}}
+@media(max-width:520px){#landing{padding:0 17px}.landing-nav-note{display:none}.landing-copy h1{font-size:43px;letter-spacing:-1.8px}.landing-lead{font-size:14px}.landing-hero{padding:40px 0 30px}.visual-chart{height:190px}.landing-trust{gap:6px;font-size:10px}.landing-footer{gap:10px;flex-direction:column}}
+body:not(.light) #landing{background:radial-gradient(ellipse at 78% 38%,rgba(52,137,200,.14),transparent 36%),var(--bg)}
 </style></head><body class="light">
+<main id="landing" aria-label="Market Replay home">
+ <nav class="landing-nav"><div class="landing-brand"><svg class="mr-brand-mark" viewBox="0 0 36 36" role="img" aria-label="Market Replay logo"><defs><linearGradient id="mrLogoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55b5ed"/><stop offset="1" stop-color="#2878bd"/></linearGradient></defs><rect x="1" y="1" width="34" height="34" rx="10" fill="url(#mrLogoGrad)"/><path d="M9 22V14M9 17h4v9H9zM18 11v14M18 15h4v7h-4zM27 7v18M27 11h4v10h-4z" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m8 28 8-6 6 1 7-9" fill="none" stroke="#dff4ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Market Replay</span></div><div class="landing-nav-note">A focused workspace for historical market practice</div></nav>
+ <section class="landing-hero">
+  <div class="landing-copy">
+   <div class="landing-eyebrow"><span class="landing-pulse"></span> YOUR MARKET. YOUR PACE. YOUR PROCESS.</div>
+   <h1>Replay the market.<br><span>Sharpen your edge.</span></h1>
+   <p class="landing-lead">Practice your trading decisions on historical price data. Import your own candles, move through the market one bar at a time, and review every decision without risking real capital.</p>
+   <button id="landingStart" class="landing-cta" type="button">Start backtesting <span aria-hidden="true">→</span></button>
+   <div class="landing-trust"><span>✓</span> Use your own CSV data <i></i><span>✓</span> Practice at your pace <i></i><span>✓</span> No live-market pressure</div>
+  </div>
+  <div class="landing-visual" aria-hidden="true">
+   <div class="visual-top"><span><b></b> MARKET REPLAY</span><span>HISTORICAL SESSION</span></div>
+   <div class="visual-chart">
+    <div class="visual-grid"></div>
+    <svg viewBox="0 0 560 250" preserveAspectRatio="none">
+     <defs><linearGradient id="mrArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3489c8" stop-opacity=".22"/><stop offset="1" stop-color="#3489c8" stop-opacity="0"/></linearGradient></defs>
+     <path d="M0 197 C32 185 38 172 62 179 S101 204 127 166 S165 142 184 151 S219 180 242 138 S282 120 301 133 S329 104 353 113 S388 80 409 92 S449 72 468 83 S514 43 560 31 L560 250 L0 250Z" fill="url(#mrArea)"/>
+     <path d="M0 197 C32 185 38 172 62 179 S101 204 127 166 S165 142 184 151 S219 180 242 138 S282 120 301 133 S329 104 353 113 S388 80 409 92 S449 72 468 83 S514 43 560 31" fill="none" stroke="#3489c8" stroke-width="3" stroke-linecap="round"/>
+     <g stroke-linecap="round" stroke-width="2"><path d="M48 145v43m-6-30h12" stroke="#df5965"/><path d="M88 157v39m-6-23h12" stroke="#2fb78a"/><path d="M128 133v48m-6-29h12" stroke="#2fb78a"/><path d="M168 112v51m-6-32h12" stroke="#df5965"/><path d="M208 126v43m-6-27h12" stroke="#2fb78a"/><path d="M248 101v50m-6-31h12" stroke="#2fb78a"/><path d="M288 88v46m-6-30h12" stroke="#df5965"/><path d="M328 72v54m-6-34h12" stroke="#2fb78a"/><path d="M368 61v45m-6-27h12" stroke="#2fb78a"/><path d="M408 42v53m-6-32h12" stroke="#2fb78a"/><path d="M448 33v43m-6-27h12" stroke="#df5965"/><path d="M488 18v48m-6-31h12" stroke="#2fb78a"/></g>
+    </svg>
+    <div class="visual-price">4,373.42 <span>+0.84%</span></div>
+    <div class="visual-crosshair"></div>
+   </div>
+   <div class="visual-bottom"><span><b>01</b> Replay candle by candle</span><span><b>02</b> Review your execution</span></div>
+   <div class="visual-glow"></div>
+  </div>
+ </section>
+ <section class="landing-features" aria-label="How it works">
+  <article><div class="feature-icon">↥</div><div><strong>Bring your own data</strong><p>Import CSV or TXT OHLCV files and choose the period you want to practice.</p></div></article>
+  <article><div class="feature-icon">Ⅱ</div><div><strong>Control the replay</strong><p>Play, pause, or advance bar by bar while keeping the market context in view.</p></div></article>
+  <article><div class="feature-icon">◎</div><div><strong>Practice with structure</strong><p>Set account limits, place historical trades, and review your decisions.</p></div></article>
+ </section>
+ <footer class="landing-footer"><span>Market Replay</span><span>Historical practice. Clear decisions. Better process.</span></footer>
+</main>
 <div id="top">
-<div id="app-name">Market Replay</div>
+<div id="app-name"><svg class="mr-brand-mark" viewBox="0 0 36 36" role="img" aria-label="Market Replay logo"><defs><linearGradient id="mrLogoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55b5ed"/><stop offset="1" stop-color="#2878bd"/></linearGradient></defs><rect x="1" y="1" width="34" height="34" rx="10" fill="url(#mrLogoGrad)"/><path d="M9 22V14M9 17h4v9H9zM18 11v14M18 15h4v7h-4zM27 7v18M27 11h4v10h-4z" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m8 28 8-6 6 1 7-9" fill="none" stroke="#dff4ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Market Replay</span></div>
 <div id="tfs"></div>
 <div class="dd"><button id="bct"><svg id="i-c"></svg><span id="ctn">Candles</span> ▾</button><div class="menu" id="cm"></div></div>
 <div class="dd"><button id="bin"><svg id="i-p"></svg>Indicators</button><div class="menu" id="im"></div></div>
@@ -1218,6 +1300,12 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   if(state)state.textContent=enabled?'ON':'OFF';
   toggle.title=enabled?'ON: Next Bar completes the current selected-timeframe candle.':'OFF: Next Bar advances one 1-minute candle.';
  });
+})();
+</script>
+<script>
+(function(){
+ const start=document.getElementById('landingStart');
+ if(start)start.addEventListener('click',function(){const trigger=document.getElementById('bim');if(trigger)trigger.click()});
 })();
 </script>
 </body></html>
