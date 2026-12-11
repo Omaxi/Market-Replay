@@ -907,6 +907,8 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   dayStamp=new Date(candle.t*1000).toISOString().slice(0,10);
   dayStart=equityAt(candle.o);peak=Math.max(peak||acct.bal,acct.bal);
   byId('rpl').textContent='▶';
+  // Rebuild timeframe data from the original UTC+3 CSV before moving the replay cursor.
+  D=rs(tf);
   syncReplay();
   // Refresh indicators for the newly selected replay position before drawing.
   calc();
