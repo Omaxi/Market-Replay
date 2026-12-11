@@ -787,6 +787,10 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   document.body.classList.add('rep');
   byId('rpl').textContent='▶';byId('pk').style.display='none';
   resetChartToContext(raw[firstIndex].t);
+  // At the very beginning there is no historical prefix yet: place the
+  // first candle near the left edge so playback visibly builds forward.
+  vw.right=Math.max(0,N-1)+(PW*.92)/vw.bw;
+  draw();
   rl();
  };
  var originalSetTF=setTF;
