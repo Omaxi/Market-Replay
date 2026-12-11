@@ -738,8 +738,7 @@ addEventListener('drop',e=>{
  const input=$('#nbFile');
  if(input&&typeof DataTransfer!=='undefined'){const transfer=new DataTransfer();transfer.items.add(f);input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}))}
 });
-$('#bgo').onclick=()=>{if(!N)return;const s=prompt('Go to date (e.g. 2026-03-15 14:30):');if(!s)return;const t=pdt(s.split(/[ T]/)[0],s.split(/[ T]/)[1]||'','dmy');if(isNaN(t))return alert('Date not recognised');let i=lb(D.slice(0,N),t);if(i>=N)i=N-1;vw.right=i+PW/vw.bw/2;draw()};
-$('#bal').onclick=()=>{if(!N)return;const v=prompt('Alert price (leave empty to clear all):');if(v===null)return;if(v==='')alerts=[];else if(!isNaN(+v))alerts.push(+v);draw()};
+// Go to and Alerts controls were intentionally removed from the redesigned header; do not bind handlers to missing elements.
 $('#bcam').onclick=()=>{const a=document.createElement('a');a.download=$('#symn').textContent+'.png';a.href=cv.toDataURL();a.click()};
 $('#bgr').onclick=()=>{grid^=1;draw()};
 $('#brp').onclick=()=>{if(!N)return alert('Import a CSV first');if(rep)return;pick=1;$('#pk').style.display='block'};
