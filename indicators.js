@@ -60,7 +60,7 @@
     // Read its UTC fields directly; adding 10800 here double-shifts sessions.
     const d=new Date(t*1000),minute=d.getUTCHours()*60+d.getUTCMinutes();
     const dateKey=x=>[x.getUTCFullYear(),String(x.getUTCMonth()+1).padStart(2,'0'),String(x.getUTCDate()).padStart(2,'0')].join('-');
-    const toMin=v=>{const m=/^(\\d{2}):(\\d{2})$/.exec(String(v||''));if(!m)return null;const h=Number(m[1]),n=Number(m[2]);return h<24&&n<60?h*60+n:null};
+    const toMin=v=>{const m=/^(\d{2}):(\d{2})$/.exec(String(v||''));if(!m)return null;const h=Number(m[1]),n=Number(m[2]);return h<24&&n<60?h*60+n:null};
     for(const key of ['asia','london','newyork']){
       const range=config.sessions?.[key]||DEFAULTS.sessions[key],start=toMin(range.start),end=toMin(range.end);
       if(start==null||end==null||start===end)continue;
