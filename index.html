@@ -25,6 +25,25 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 #rb{display:none;position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:4px 8px;gap:4px;z-index:5;align-items:center}body.rep #rb{display:flex}
 #lt{overflow:auto}#lt svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}#lt .oac-tool-icon{width:20px;height:20px;stroke-width:1.6}#lt .oac-chrome-icon{width:16px;height:16px;stroke-width:1.3}
 
+/* Unified dropdown appearance: match the chart-type and indicator menus */
+.menu{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:7px;min-width:180px;box-shadow:0 10px 30px #0003;max-height: min(360px,70vh);overflow:auto}
+.menu button{border-radius:7px;padding:9px 10px;text-align:left;white-space:nowrap}
+.menu button:hover,.menu button:focus-visible{background:var(--hv);outline:none}
+.select-wrap{position:relative;display:inline-flex;min-width:112px;max-width:100%;vertical-align:middle}
+.select-wrap>.native-select-source{display:none!important}
+.select-trigger{width:100%;min-height:32px;justify-content:space-between;gap:12px;padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--pn);color:var(--tx);font:inherit;text-align:left;white-space:nowrap}
+.select-trigger:hover,.select-trigger[aria-expanded="true"]{background:var(--hv);border-color:var(--bd)}
+.select-trigger .select-chevron{font-size:11px;color:var(--mu);margin-left:auto}
+.select-popup{display:none;position:absolute;z-index:80;top:calc(100% + 5px);right:0;min-width:100%;width:max-content;max-width:240px;max-height:min(300px,65vh);overflow:auto;padding:7px;background:var(--pn);border:1px solid var(--bd);border-radius:12px;box-shadow:0 10px 30px #0004}
+.select-wrap.open .select-popup{display:block}
+.select-option{display:block;width:100%;padding:8px 10px;border-radius:7px;text-align:left;white-space:nowrap;color:var(--tx);font:inherit}
+.select-option:hover,.select-option:focus-visible{background:var(--hv);outline:none}
+.select-option[aria-selected="true"]{background:var(--hv);color:var(--tx);font-weight:600}
+#drawSettings{border-radius:12px;overflow:visible;box-shadow:0 10px 30px #0004}
+#dsHead{border-radius:11px 11px 0 0;padding:0 12px}
+#dsBody{padding:12px}
+#dsBody select{width:112px}
+#rb .select-wrap{min-width:64px}
 #drawSettings{display:none;position:absolute;z-index:30;top:90px;left:120px;width:252px;background:var(--pn);border:1px solid var(--bd);box-shadow:0 8px 28px #0007;color:var(--tx);font:13px/1.35 -apple-system,"Segoe UI",sans-serif}
 #drawSettings.open{display:block}
 #dsHead{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:var(--hv);border-bottom:1px solid var(--bd);cursor:move;user-select:none;font-weight:600}
@@ -326,7 +345,7 @@ cv.addEventListener('pointerdown',e=>{if(!N)return;const m=gp(e);mouse=m;
 cv.addEventListener('pointermove',e=>{const m=gp(e);mouse=m;
  if(drag&&drag.axisY){const span=(drag.hi-drag.lo)*Math.exp((m.y-drag.y)*.012),mid=(drag.hi+drag.lo)/2;yView=[mid-span/2,mid+span/2]}
  else if(drag&&drag.axisX){vw.bw=Math.max(1.5,Math.min(60,drag.bw*Math.exp(-(m.x-drag.x)*.012)));vw.right=drag.anchor+(PW-m.x)/vw.bw}
- else if(drag&&drag.pan){vw.right=Math.max(2,Math.min(N+200,drag.r-(m.x-drag.x)/vw.bw));const shift=(m.y-drag.y)*(drag.hi-drag.lo)/(M.h-20);yView=[drag.lo-shift,drag.hi-shift]}
+ else if(drag&&drag.pan){vw.right=Math.max(2,Math.min(N+200,drag.r-(m.x-drag.x)/vw.bw));const shift=(m.y-drag.y)*(drag.hi-drag.lo)/(M.h-20);yView=[drag.lo+shift,drag.hi+shift]}
  else if(drag&&drag.ord){drag.ord[drag.f]=+yp(m.y).toFixed(dec)}
  else if(drag){const d=drag.d,o=drag.o,dt=ft(m.x)-drag.t,dp=yp(m.y)-drag.p;
   if(d.k=='pos'){if(drag.m=='m'){d.t1=o.t1+dt;d.t2=o.t2+dt;d.e=o.e+dp;d.s=o.s+dp;d.g=o.g+dp}else if(drag.m=='w')d.t2=Math.max(d.t1+iv(),o.t2+dt);else d[drag.m]=o[drag.m]+dp}
@@ -355,6 +374,25 @@ document.querySelectorAll('#cm button').forEach(b=>b.onclick=()=>{ctype=b.datase
 function im(){$('#im').innerHTML=Object.keys(IN).map(k=>`<button data-i="${k}">${ind[k]?'✔':'&nbsp;&nbsp;'} ${IN[k]}</button>`).join('');
  document.querySelectorAll('#im button').forEach(b=>b.onclick=e=>{e.stopPropagation();ind[b.dataset.i]^=1;im();draw()})}
 const menus=o=>document.querySelectorAll('.menu').forEach(m=>m.classList.toggle('open',m==o&&!m.classList.contains('open')));
+// Replace browser-native select popups with the same polished menu used by chart/indicator dropdowns.
+function enhanceSelect(sel){
+ if(sel.dataset.menuEnhanced)return;
+ sel.dataset.menuEnhanced='1';
+ const wrap=document.createElement('div');wrap.className='select-wrap';
+ sel.parentNode.insertBefore(wrap,sel);wrap.appendChild(sel);sel.classList.add('native-select-source');
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='select-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+ const label=document.createElement('span'),chev=document.createElement('span');chev.className='select-chevron';chev.textContent='▾';trigger.append(label,chev);
+ const popup=document.createElement('div');popup.className='select-popup';popup.setAttribute('role','listbox');
+ const refresh=()=>{const opt=sel.options[sel.selectedIndex];label.textContent=opt?opt.textContent:'';popup.querySelectorAll('.select-option').forEach((b,i)=>b.setAttribute('aria-selected',String(i===sel.selectedIndex)))};
+ const build=()=>{popup.innerHTML='';Array.from(sel.options).forEach((opt,i)=>{const b=document.createElement('button');b.type='button';b.className='select-option';b.textContent=opt.textContent;b.disabled=opt.disabled;b.setAttribute('role','option');b.setAttribute('aria-selected',String(i===sel.selectedIndex));b.onclick=e=>{e.stopPropagation();sel.selectedIndex=i;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));refresh();wrap.classList.remove('open');trigger.setAttribute('aria-expanded','false')};popup.appendChild(b)})};
+ build();refresh();wrap.append(trigger,popup);
+ trigger.onclick=e=>{e.stopPropagation();document.querySelectorAll('.select-wrap.open').forEach(w=>{if(w!==wrap){w.classList.remove('open');w.querySelector('.select-trigger')?.setAttribute('aria-expanded','false')}});const open=wrap.classList.toggle('open');trigger.setAttribute('aria-expanded',String(open))};
+ sel.addEventListener('change',refresh);
+}
+function enhanceAllSelects(root=document){if(root.matches?.('select'))enhanceSelect(root);root.querySelectorAll?.('select').forEach(enhanceSelect)}
+enhanceAllSelects();
+new MutationObserver(records=>records.forEach(rec=>rec.addedNodes.forEach(n=>{if(n.nodeType===1)enhanceAllSelects(n)}))).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',()=>document.querySelectorAll('.select-wrap.open').forEach(w=>{w.classList.remove('open');w.querySelector('.select-trigger')?.setAttribute('aria-expanded','false')}));
 $('#bct').onclick=e=>{e.stopPropagation();menus($('#cm'))};$('#bin').onclick=e=>{e.stopPropagation();menus($('#im'))};addEventListener('click',()=>menus());
 $('#bim').onclick=()=>$('#fi').click();
 const rd=f=>{$('#msg').style.display='flex';$('#msg').textContent='Loading '+f.name+' …';const r=new FileReader();r.onload=()=>setTimeout(()=>load(r.result,f.name),40);r.readAsText(f)};
