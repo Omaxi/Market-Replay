@@ -228,7 +228,7 @@ function drawD(d,s){
  if(d.k=='h'||d.k=='hray'){line(d.k=='hray'?fx(d.a.t):0,py(d.a.p),PW,py(d.a.p),color,width);cx.restore();if(s)hnd(d.k=='hray'?fx(d.a.t):0,py(d.a.p));return}
  if(d.k=='vline'){const x=fx(d.a.t);line(x,0,x,H-TX,color,width);cx.restore();if(s)hnd(x,py(d.a.p));return}
  if(d.k=='text'){cx.fillStyle=color;cx.font='14px sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.fillText(d.txt,fx(d.a.t),py(d.a.p));cx.restore();if(s)hnd(fx(d.a.t),py(d.a.p));return}
- if(d.k=='pos'){const x1=fx(d.t1),x2=fx(d.t2),ye=py(d.e),ys=py(d.s),yg=py(d.g),lg=d.g>d.e,rk=Math.abs(d.e-d.s),rr=Math.abs(d.g-d.e)/(rk||1),sz=RISK/(rk||1);
+ if(d.k=='pos'){const x1=fx(d.t1),x2=fx(d.t2),ye=py(d.e),ys=py(d.s),yg=py(d.g),lg=d.g>d.e,rk=Math.abs(d.e-d.s),rr=Math.abs(d.g-d.e)/(rk||1);
   cx.globalAlpha=fillAlpha;cx.fillStyle=lg?'#26a69a':'#ef5350';cx.fillRect(x1,Math.min(ye,yg),x2-x1,Math.abs(yg-ye));cx.fillStyle='#ef5350';cx.fillRect(x1,Math.min(ye,ys),x2-x1,Math.abs(ys-ye));cx.globalAlpha=alpha;
   line(x1,yg,x2,yg,lg?color:'#ef5350',width);line(x1,ys,x2,ys,'#ef5350',width);line(x1,ye,x2,ye,color,width);
   const cxm=(x1+x2)/2,top=Math.min(yg,ys);cx.fillStyle=css('--tx');cx.font='13px sans-serif';cx.textAlign='center';cx.textBaseline='middle';
