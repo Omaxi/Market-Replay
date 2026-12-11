@@ -81,7 +81,7 @@ const K=[['Avg Win / Loss ratio',winLoss?winLoss.toFixed(2):'–','',`Profit fac
 function prep(c){const r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*r;c.height=h*r;const x=c.getContext('2d');x.scale(r,r);return[x,w,h]}
 function area(c,V,col,base){const[x,w,h]=prep(c),P=[54,14,14,26],lo=Math.min(...V,base??Infinity),hi=Math.max(...V,base??-Infinity),r=(hi-lo)||1,X=i=>P[0]+(w-P[0]-P[1])*i/Math.max(1,V.length-1),Y=v=>P[2]+(h-P[2]-P[3])*(hi-v)/r;
  x.font='11px sans-serif';x.fillStyle='#787b86';x.strokeStyle='#1c212d';x.textAlign='right';for(let i=0;i<=4;i++){const v=lo+r*i/4,y=Y(v);x.beginPath();x.moveTo(P[0],y);x.lineTo(w-P[1],y);x.stroke();x.fillText(Math.abs(v)>=1e4?v.toFixed(0):v.toFixed(1),P[0]-6,y+4)}
- x.textAlign='center';[0,Math.floor((V.length-1)/2),V.length-1].forEach(i=>const label=c.id==='eq'&&T.length?ds(i===0?T[0].t0:T[Math.min(T.length-1,i-1)].t1).slice(5,10):'#'+i;x.fillText(label,X(i),h-8));
+ x.textAlign='center';[0,Math.floor((V.length-1)/2),V.length-1].forEach(i=>{const label=c.id==='eq'&&T.length?ds(i===0?T[0].t0:T[Math.min(T.length-1,i-1)].t1).slice(5,10):'#'+i;x.fillText(label,X(i),h-8)});
  if(base!=null){x.setLineDash([5,4]);x.strokeStyle='#787b86';x.beginPath();x.moveTo(P[0],Y(base));x.lineTo(w-P[1],Y(base));x.stroke();x.setLineDash([])}
  x.beginPath();V.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.strokeStyle=col;x.lineWidth=2;x.stroke();x.lineTo(X(V.length-1),Y(Math.min(lo,base??lo)));x.lineTo(X(0),Y(Math.min(lo,base??lo)));x.globalAlpha=.12;x.fillStyle=col;x.fill();x.globalAlpha=1}
 function bars(c,Lb,V){const[x,w,h]=prep(c),lo=Math.min(0,...V),hi=Math.max(0,...V),r=(hi-lo)||1,pt=22,pb=26,Y=v=>pt+(h-pt-pb)*(hi-v)/r,bw=(w-20)/Lb.length;
