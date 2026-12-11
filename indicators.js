@@ -30,6 +30,9 @@
   const active=safeLoad('mr-indicator-active',{});
   const config={...DEFAULTS,...safeLoad('mr-indicator-config',{} )};
   for(const k of Object.keys(DEFAULTS)) config[k]={...DEFAULTS[k],...(config[k]||{})};
+  config.sessions={...DEFAULTS.sessions,...(config.sessions||{})};
+  for(const k of Object.keys(DEFAULTS.sessions))config.sessions[k]={...DEFAULTS.sessions[k],...(config.sessions[k]||{})};
+  config.sessionColors={...DEFAULTS.sessionColors,...(config.sessionColors||{})};
   const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
   const bounded=(v,min,max,fallback)=>Math.max(min,Math.min(max,Number(v)||fallback));
   const integer=(v,min,max,fallback)=>Math.round(bounded(v,min,max,fallback));
@@ -41,17 +44,22 @@
     if(cur)out.push(cur);return out;
   }
   function sessionInfo(t){
-    const d=new Date((t+10800)*1000),minute=d.getUTCHours()*60+d.getUTCMinutes();
+    // The CSV epoch represents the displayed broker wall-clock (UTC+3).
+    // Read its UTC fields directly; adding 10800 here double-shifts sessions.
+    const d=new Date(t*1000),minute=d.getUTCHours()*60+d.getUTCMinutes();
     const dateKey=x=>[x.getUTCFullYear(),String(x.getUTCMonth()+1).padStart(2,'0'),String(x.getUTCDate()).padStart(2,'0')].join('-');
+    const toMin=v=>{const m=/^(\\d{2}):(\\d{2})$/.exec(String(v||''));if(!m)return null;const h=Number(m[1]),n=Number(m[2]);return h<24&&n<60?h*60+n:null};
     for(const key of ['asia','london','newyork']){
-      const range=config.sessions?.[key];if(!range)continue;
-      const toMin=v=>{const m=/^(\d{2}):(\d{2})$/.exec(String(v||''));return m?Number(m[1])*60+Number(m[2]):0};
-      const start=toMin(range.start),end=toMin(range.end);if(start===end)continue;
+      const range=config.sessions?.[key]||DEFAULTS.sessions[key],start=toMin(range.start),end=toMin(range.end);
+      if(start==null||end==null||start===end)continue;
       const overnight=end<start,inside=overnight?(minute>=start||minute<end):(minute>=start&&minute<end);
       if(!inside)continue;
       const sessionDate=new Date(d);
       if(overnight&&minute<end)sessionDate.setUTCDate(sessionDate.getUTCDate()-1);
-      return{key,label:key==='newyork'?'NEW YORK':key.toUpperCase(),date:dateKey(sessionDate)};
+      const endDate=new Date(sessionDate);if(overnight)endDate.setUTCDate(endDate.getUTCDate()+1);
+      const startTime=Date.UTC(sessionDate.getUTCFullYear(),sessionDate.getUTCMonth(),sessionDate.getUTCDate(),Math.floor(start/60),start%60)/1000;
+      const endTime=Date.UTC(endDate.getUTCFullYear(),endDate.getUTCMonth(),endDate.getUTCDate(),Math.floor(end/60),end%60)/1000;
+      return{key,label:key==='newyork'?'NEW YORK':key.toUpperCase(),date:dateKey(sessionDate),startTime,endTime};
     }
     return null;
   }
@@ -104,7 +112,7 @@
       if(active.adx){const p=period('adx');let st=0,sp=0,sm=0,adx=null,dx=[];out.adx=completed.map((b,i)=>{if(i<p)return null;if(i===p){st=tr.slice(1,p+1).reduce((a,v)=>a+v,0);sp=pdm.slice(1,p+1).reduce((a,v)=>a+v,0);sm=mdm.slice(1,p+1).reduce((a,v)=>a+v,0)}else{st-=st/p;st+=tr[i];sp-=sp/p;sp+=pdm[i];sm-=sm/p;sm+=mdm[i]}const plus=st?100*sp/st:0,minus=st?100*sm/st:0,x=plus+minus?100*Math.abs(plus-minus)/(plus+minus):0;dx.push(x);if(dx.length<p)return null;if(adx==null)adx=avg(dx.slice(-p));else adx=(adx*(p-1)+x)/p;return adx})}
     }
     if(active.fractals){const left=integer(config.fractals.leftBars,1,10,2),right=integer(config.fractals.rightBars,1,10,2);out.fractals=[];for(let i=left;i<completed.length-right;i++){const b=completed[i];let hi=true,lo=true;for(let j=1;j<=left;j++){if(completed[i-j].h>=b.h)hi=false;if(completed[i-j].l<=b.l)lo=false}for(let j=1;j<=right;j++){if(completed[i+j].h>=b.h)hi=false;if(completed[i+j].l<=b.l)lo=false}if(hi)out.fractals.push({i,high:true});if(lo)out.fractals.push({i,high:false})}}
-    if(active.sessions){out.sessions=[];const reached=raw.slice(0,cursorIndex+1);const states={};reached.forEach(b=>{const s=sessionInfo(b.t);if(!s)return;const k=s.date+':'+s.key;states[k]??={...s,start:b.t,end:b.t+60,high:b.h,low:b.l};states[k].end=b.t+60;states[k].high=Math.max(states[k].high,b.h);states[k].low=Math.min(states[k].low,b.l)});out.sessions=Object.values(states)}
+    if(active.sessions){out.sessions=[];const reached=raw.slice(0,cursorIndex+1);const states={};reached.forEach(b=>{const s=sessionInfo(b.t);if(!s)return;const k=s.date+':'+s.key;states[k]??={...s,high:b.h,low:b.l};states[k].high=Math.max(states[k].high,b.h);states[k].low=Math.min(states[k].low,b.l)});out.sessions=Object.values(states)}
     if(active.sessionBias){const reached=raw.slice(0,cursorIndex+1),cutoff=reached.length?reached[reached.length-1].t+60:0;const prev=m=>aggregate(reached,m).filter(b=>b.t+m*60<=cutoff).at(-1);const d=prev(1440),h=prev(240);if(d&&h){const bull=d.c>d.o&&h.c>h.o,bear=d.c<d.o&&h.c<h.o;out.sessionBias={text:bull?'BULLISH':bear?'BEARISH':d.c===d.o?'MIXED':'MIXED',color:bull?'#16a34a':bear?'#dc2626':'#808080'}}else out.sessionBias={text:'WAITING',color:'#808080'}}
     if(active.fvg){const cutoff=raw[cursorIndex]?.t+60||0,cf=config.fvg,cur=detectFvg(data,tf).filter(z=>z.startTime+tf*60<=cutoff),higherTf=Number(cf.higherTimeframe)||15,higher=detectFvg(aggregate(raw.slice(0,cursorIndex+1),higherTf),higherTf).filter(z=>z.startTime+higherTf*60<=cutoff);out.fvg=[...(cf.showCurrent?latestGapPair(cur,cutoff):[]),...(cf.showHigher?latestGapPair(higher,cutoff):[])];}
     if(active.htfCandleViewer||active.pdhPdl){const reached=raw.slice(0,cursorIndex+1),htf=Number(config.htfCandleViewer.timeframe)||240,off=Number(config.htfCandleViewer.marketOffsetHours??3),cur=reached.at(-1);if(cur){const start=bucket(cur.t,htf,off),bars=aggregate(reached.filter(b=>b.t>=start),htf,off);out.htf=bars.at(-1)||null;out.htfPrevious=aggregate(reached,htf,off).filter(b=>b.t<start).at(-1)||null}
@@ -149,7 +157,7 @@
       if(q.showCloudOutlines){path(cloudA,'#26a69a',1);path(cloudB,'#ef5350',1)}
     }
     if(active.fractals){(data.fractals||[]).forEach(f=>{if(f.i<i0||f.i>i1)return;const b=D[f.i],x=xOf(f.i),y=py(f.high?b.h:b.l);ctx.fillStyle=f.high?(config.fractals.highColor||'#ef5350'):(config.fractals.lowColor||'#26a69a');ctx.beginPath();ctx.moveTo(x,y+(f.high?-9:9));ctx.lineTo(x-4,y+(f.high?0:0));ctx.lineTo(x+4,y);ctx.closePath();ctx.fill()})}
-    if(active.sessions){const colors=config.sessionColors||{asia:'#64748b',london:'#38bdf8',newyork:'#f97316'};(data.sessions||[]).forEach(s=>{const first=D.findIndex(b=>b.t>=s.start),after=D.findIndex(b=>b.t>=s.end),x1=xOf(Math.max(0,first<0?0:first)),x2=xOf(Math.min(lastIndex,after<0?lastIndex:Math.max(0,after-1)));if(!Number.isFinite(x1)||!Number.isFinite(x2))return;const y1=py(s.high),y2=py(s.low),color=colors[s.key];ctx.save();ctx.globalAlpha=.14;ctx.fillStyle=color;ctx.fillRect(x1,Math.min(y1,y2),Math.max(1,x2-x1),Math.max(1,Math.abs(y2-y1)));ctx.globalAlpha=.85;ctx.strokeStyle=color;ctx.setLineDash([1,3]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);ctx.moveTo(x1,y2);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();if(s.end<=raw[cursorIndex]?.t+60){ctx.fillStyle=color;ctx.font='10px sans-serif';ctx.fillText(s.label,(x1+x2)/2,Math.max(12,Math.min(y1,y2)-5))}})}
+    if(active.sessions){const colors={...DEFAULTS.sessionColors,...(config.sessionColors||{})},cursorEnd=(raw[cursorIndex]?.t||0)+60;(data.sessions||[]).forEach(s=>{const visibleEnd=Math.min(s.endTime,cursorEnd),x1=env.timeX?env.timeX(s.startTime):xOf(Math.max(0,D.findIndex(b=>b.t>=s.startTime))),x2=env.timeX?env.timeX(visibleEnd):xOf(Math.min(lastIndex,Math.max(0,D.findIndex(b=>b.t>=visibleEnd))));if(!Number.isFinite(x1)||!Number.isFinite(x2)||x2<x1)return;const y1=py(s.high),y2=py(s.low),color=colors[s.key]||'#64748b';ctx.save();ctx.globalAlpha=.14;ctx.fillStyle=color;ctx.fillRect(x1,Math.min(y1,y2),Math.max(1,x2-x1),Math.max(1,Math.abs(y2-y1)));ctx.globalAlpha=.85;ctx.strokeStyle=color;ctx.setLineDash([1,3]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);ctx.moveTo(x1,y2);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();if(s.endTime<=cursorEnd){ctx.fillStyle=color;ctx.font='10px sans-serif';ctx.fillText(s.label,(x1+x2)/2,Math.max(12,Math.min(y1,y2)-5))}})}
     if(active.fvg){(data.fvg||[]).forEach(z=>{const start=z.anchorTime||z.startTime,end=raw[cursorIndex]?.t+60||z.startTime+tf*60,x1=env.timeX?env.timeX(start):xOf(Math.max(0,D.findIndex(b=>b.t>=start))),x2=env.timeX?env.timeX(end):xOf(lastIndex);if(!Number.isFinite(x1)||!Number.isFinite(x2))return;const bullish=z.direction==='bullish',color=z.isIFVG?'#9ca3af':bullish?'#22c55e':'#ef4444';ctx.save();ctx.globalAlpha=z.isIFVG?.12:.16;ctx.fillStyle=color;ctx.fillRect(x1,py(z.top),Math.max(2,x2-x1),py(z.bottom)-py(z.top));ctx.globalAlpha=.85;ctx.strokeStyle=color;ctx.setLineDash([3,3]);ctx.strokeRect(x1,py(z.top),Math.max(2,x2-x1),py(z.bottom)-py(z.top));ctx.restore()})}
     if(active.pdhPdl&&data.previous){const q=config.pdhPdl,b=data.previous;[['showHigh','h','Previous High','#3b82f6'],['showLow','l','Previous Low','#3b82f6'],['showOpen','o','Previous Open','#d946ef'],['showClose','c','Previous Close','#f59e0b']].forEach(([flag,k,label,color])=>{if(!q[flag])return;const y=py(b[k]);line(0,y,PW,y,color,1,[5,4]);ctx.fillStyle=color;ctx.font='10px sans-serif';ctx.fillText(label,8,y-3)})}
     if(active.htfCandleViewer&&data.htf){const b=data.htf,prev=data.htfPrevious,spacing=18,x=Math.min(PW-24,xOf(lastIndex)+Math.max(100,spacing*5));const candle=(c,xx)=>{if(!c)return;const col=c.c>=c.o?'#26a69a':'#ef4444',yo=py(c.o),yc=py(c.c),yh=py(c.h),yl=py(c.l);ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.fillRect(xx-7,Math.min(yo,yc),14,Math.max(1.5,Math.abs(yc-yo)));ctx.beginPath();ctx.moveTo(xx,yh);ctx.lineTo(xx,yl);ctx.stroke()};candle(prev,x-26);candle(b,x)}
