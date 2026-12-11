@@ -464,7 +464,7 @@ function pdt(d,t,m){d=(d||'').trim();t=(t||'').trim();
  if(tn.length==1){const x=tn[0];tn=x.length>=6?[x.slice(0,2),x.slice(2,4),x.slice(4,6)]:x.length>=3?[x.slice(0,-2),x.slice(-2)]:[x]}
  let h=+tn[0]||0;const ap=(t+d).toLowerCase();if(/pm/.test(ap)&&h<12)h+=12;if(/am/.test(ap)&&h==12)h=0;
  return Date.UTC(Y,M-1,Dd,h,+tn[1]||0,+tn[2]||0)/1e3}
-function load(txt,name){
+function load(txt,name,rangeStart,rangeEnd){
  const L=txt.split(/\r?\n/).filter(x=>x.trim()),dl=[',',';','\t'].map(d=>[d,L[0].split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
  const H=L[0].split(dl).map(h=>h.toLowerCase().replace(/[^a-z]/g,'')),ix=(...k)=>H.findIndex(h=>k.includes(h));
  const c={d:ix('date','datetime','timestamp','dt'),t:ix('time'),o:ix('open','o'),h:ix('high','h'),l:ix('low','l'),c:ix('close','c'),v:ix('volume','vol','tickvol','tickvolume')};
@@ -473,9 +473,11 @@ function load(txt,name){
  const mode=mdy&&!dmy?'mdy':'dmy',num=x=>+(dl==','?x:(x||'').replace(',','.')),o=[];dec=2;
  for(let i=1;i<L.length;i++){const p=L[i].split(dl),t=pdt(p[c.d],c.t>=0?p[c.t]:'',mode);if(isNaN(t))continue;
   const k=p[c.c]||'',f=(k.split(/[.,]/)[1]||'').length;if(i<200&&f>dec)dec=Math.min(f,6);
-  o.push({t,o:num(p[c.o]),h:num(p[c.h]),l:num(p[c.l]),c:num(p[c.c]),v:c.v>=0?num(p[c.v])||0:0})}
- if(!o.length)return bad('No valid rows found. Check date/time formats.');
- o.sort((a,b)=>a.t-b.t);raw=o.filter((b,i)=>!i||b.t!=o[i-1].t);
+  if((rangeStart==null||t>=rangeStart)&&(rangeEnd==null||t<=rangeEnd))o.push({t,o:num(p[c.o]),h:num(p[c.h]),l:num(p[c.l]),c:num(p[c.c]),v:c.v>=0?num(p[c.v])||0:0})}
+ if(!o.length)return bad('No valid rows found in the selected date range.');
+ let ordered=true;for(let i=1;i<o.length;i++){if(o[i].t<o[i-1].t){ordered=false;break}}
+ if(!ordered)o.sort((a,b)=>a.t-b.t);
+ raw=o.filter((b,i)=>!i||b.t!=o[i-1].t);
  let m=Infinity;for(let i=1;i<Math.min(raw.length,600);i++)m=Math.min(m,raw[i].t-raw[i-1].t);base=Math.max(1,Math.round((m||60)/60));
  $('#symn').textContent=name.replace(/\.[^.]+$/,'').split(/[_\s-]/)[0].toUpperCase();$('#msg').style.display='none';
  dr=[];hist=[];rdo=[];yView=null;rep=0;playing=0;OP=[];PO=[];document.body.classList.add('has');document.body.classList.remove('rep');setTF(Math.max(tf,base));
@@ -948,15 +950,12 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
  }
  function startBacktest(){
   try{
-   originalLoad(stagedText,stagedName);
-   if(!raw||!raw.length)throw new Error('No candles were loaded.');
    var rangeStart=Date.parse(config.start+'T00:00:00Z')/1000,rangeEnd=Date.parse(config.end+'T23:59:59Z')/1000;
-   raw=raw.filter(function(bar){return bar.t>=rangeStart&&bar.t<=rangeEnd});
-   if(!raw.length)throw new Error('No candles fall inside the selected date range.');
+   originalLoad(stagedText,stagedName,rangeStart,rangeEnd);
+   if(!raw||!raw.length)throw new Error('No candles fall inside the selected date range.');
    acct.init=config.capital;acct.bal=config.capital;TR=[];OP=[];PO=[];tid=1;rep=0;playing=0;Rr=0;pick=0;
-   setTF(tf);D=rs(tf);N=D.length;
-   var firstIndex=lb(raw,rangeStart);
-   if(firstIndex>=raw.length)throw new Error('No candle exists on the configured starting date.');
+   // originalLoad already built the selected-range timeframe and calculated its indicators.
+   // Avoid a second aggregation and indicator pass.
    peak=config.capital;dayStart=config.capital;dayStamp='';riskNow={daily:0,max:0,equity:config.capital};stopped=false;
    save();rl();draw();
    startReplay(0);
