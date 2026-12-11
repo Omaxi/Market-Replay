@@ -109,6 +109,7 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 .mr-text-actions button{min-width:82px;padding:8px 13px;border:1px solid var(--bd);border-radius:8px;background:var(--pn);color:var(--tx)}
 .mr-text-actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
 .mr-text-actions button:hover{filter:brightness(.97)}
+.mr-text-format{display:flex;align-items:center;gap:7px;margin:0 0 10px;flex-wrap:wrap}.mr-text-format label{display:flex;align-items:center;gap:6px;margin:0;color:var(--mu);font-size:12px}.mr-text-format input[type=color]{width:34px;height:30px;padding:2px;border:1px solid var(--bd);border-radius:6px;background:var(--bg)}.mr-text-format select{height:30px;padding:4px 7px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}.mr-text-format button{width:32px;height:30px;justify-content:center;padding:0;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)}.mr-text-format button.active{background:var(--hv);border-color:var(--accent);color:var(--accent)}
 
 /* New Backtest workflow */
 #brp{display:none!important}
@@ -427,7 +428,7 @@ const $=s=>document.querySelector(s),pd=n=>String(n).padStart(2,'0'),MN='Jan Feb
 const IC={s:'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',c:'<path d="M8 4v16M16 6v12"/><rect x="6" y="8" width="4" height="7"/><rect x="14" y="9" width="4" height="6"/>',p:'<path d="M12 5v14M5 12h14"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',set:'<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
 cur:'<path d="M14 6v6.5M14 15.5V22M6 14h6.5M15.5 14H22"/>',trend:'<circle cx="8" cy="20" r="2"/><circle cx="20" cy="8" r="2"/><path d="M9.4 18.6l9.2-9.2"/>',h:'<path d="M5 14h6.5M16.5 14H23"/><circle cx="14" cy="14" r="2"/>',hray:'<path d="M5 12H22"/><circle cx="5" cy="12" r="2"/>',vline:'<path d="M12 2.5V21.5"/><circle cx="12" cy="12" r="2"/>',rect:'<path d="M7 8h14v12H7z"/><path d="M5 6h4v4H5zM19 18h4v4h-4z" fill="currentColor" stroke="none" opacity=".0"/>',
 fib:'<path d="M5 8h18M5 14h18M5 20h18M8 5v6M8 11v6M8 17v6" stroke-dasharray="0"/>',long:'<path d="M14 5.5l7 8.5h-4.2V22h-5.6v-8H7z"/>',short:'<path d="M14 22.5L7 14h4.2V6h5.6v8H21z"/>',
-meas:'<path d="M14 5v18M10 9l4-4 4 4M10 19l4 4 4-4M6 14h5M17 14h5"/>',text:'<path d="M7 8h14M14 8v13M11 21h6"/>',
+meas:'<path d="M14 5v18M10 9l4-4 4 4M10 19l4 4 4-4M6 14h5M17 14h5"/>',text:'<path d="M7 8h14M14 8v13M11 21h6"/>',pen:'<path d="M4 20l4.2-1 10.9-10.9a2.1 2.1 0 0 0-3-3L5.2 17zM14.8 6.2l3 3"/>',
 mag:'<path d="M8 6v8a6 6 0 0012 0V6h-3.6v8a2.4 2.4 0 01-4.8 0V6zM8 10h3.6M16.4 10H20"/>',keep:'<path d="M12 16l4-4M10.5 13.5l-2 2a3 3 0 004.2 4.2l2-2M17.5 14.5l2-2a3 3 0 00-4.2-4.2l-2 2"/>',
 lock:'<rect x="8" y="13" width="12" height="9" rx="1.5"/><path d="M11 13v-3a3 3 0 015.8-1"/>',eye:'<circle cx="14" cy="14" r="9"/><path d="M8 14s2.5-4 6-4 6 4 6 4-2.5 4-6 4-6-4-6-4z"/><circle cx="14" cy="14" r="1.6"/>',
 del:'<path d="M7 9h14M11 9V6h6v3M9 9l1 13h8l1-13"/>',undo:'<path d="M11 8L6 13l5 5M6 13h10a5 5 0 010 10h-3"/>',redo:'<path d="M17 8l5 5-5 5M22 13H12a5 5 0 000 10h3"/>'};
@@ -445,6 +446,7 @@ const DRAW_ICONS={
  short:'M5.5 19.5h16M5.5 10.5h16M5.5 4.5h16M13.5 13v4M11 14.5l2.5 2.5 2.5-2.5'+oacRing(4,19.5,1.5)+oacRing(4,10.5,1.5)+oacRing(4,4.5,1.5),
  meas:'M16.6 3.2 20.8 7.4 7.4 20.8 3.2 16.6zM6.55 13.25l1.4 1.4M9.9 9.9l1.8 1.8M13.25 6.55l1.4 1.4',
  text:'M5 7V4.5h14V7M12 4.5v15M9 19.5h6',
+ pen:'M4 20l4.2-1 10.9-10.9a2.1 2.1 0 0 0-3-3L5.2 17zM14.8 6.2l3 3',
  mag:'M5 7.5V12a7 7 0 0 0 14 0V7.5M9 7.5V12a3 3 0 0 0 6 0V7.5M5 3.5h4v4H5zM15 3.5h4v4h-4z'
 };
 const CHROME_ICONS={
@@ -455,7 +457,7 @@ const CHROME_ICONS={
  undo:'M3 6h7a4 4 0 0 1 0 8H6M6 3 3 6l3 3',
  redo:'M13 6H6a4 4 0 0 0 0 8h4M10 3l3 3-3 3'
 };
-const BIG='cur trend h rect fib long short meas text mag keep lock eye del undo redo'.split(' ');
+const BIG='cur trend h rect fib long short meas text pen mag keep lock eye del undo redo'.split(' ');
 const ico=k=>{
  if(DRAW_ICONS[k])return `<svg class="oac-tool-icon" viewBox="0 0 24 24"><path d="${DRAW_ICONS[k]}"/></svg>`;
  if(CHROME_ICONS[k])return `<svg class="oac-chrome-icon" viewBox="0 0 16 16"><path d="${CHROME_ICONS[k]}"/></svg>`;
@@ -558,7 +560,7 @@ function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight
  if(pend)drawD(mkD(pend.k,pend.a,mouse?{t:ft(mouse.x),p:snap(mouse)}:pend.a),1);
  cx.restore();
  // price axis
- cx.fillStyle=css('--pn');cx.fillRect(PW,0,AX,H);cx.fillStyle=mu;cx.textBaseline='middle';cx.textAlign='left';cx.font='12px sans-serif';
+ cx.fillStyle=css('--pn');cx.fillRect(PW,0,AX,H);line(PW,0,PW,H,css('--bd'),1);cx.fillStyle=mu;cx.textBaseline='middle';cx.textAlign='left';cx.font='12px sans-serif';
  for(let v=Math.ceil(M.lo/s)*s;v<M.hi;v+=s)cx.fillText(fp(v),PW+8,py(v));
  alerts.forEach(a=>axLbl(fp(a),py(a),'#d7a34a'));TLs.forEach(l=>axLbl(fp(l.p),py(l.p),l.c));axLbl(fp(last.c),py(last.c),lc);
  // sub panes
@@ -595,7 +597,8 @@ function drawD(d,s){
  cx.save();cx.globalAlpha=alpha;
  if(d.k=='h'||d.k=='hray'){line(d.k=='hray'?fx(d.a.t):0,py(d.a.p),PW,py(d.a.p),color,width);cx.restore();if(s)hnd(d.k=='hray'?fx(d.a.t):0,py(d.a.p));return}
  if(d.k=='vline'){const x=fx(d.a.t);line(x,0,x,H-TX,color,width);cx.restore();if(s)hnd(x,py(d.a.p));return}
- if(d.k=='text'){cx.fillStyle=color;cx.font='14px sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.fillText(d.txt,fx(d.a.t),py(d.a.p));cx.restore();if(s)hnd(fx(d.a.t),py(d.a.p));return}
+ if(d.k=='text'){const fs=Math.max(8,Math.min(72,+st.fontSize||14));cx.fillStyle=st.color||color;cx.font=`${st.italic?'italic ':''}${st.bold?'700':'400'} ${fs}px sans-serif`;cx.textAlign='left';cx.textBaseline='middle';cx.fillText(d.txt||'',fx(d.a.t),py(d.a.p));cx.restore();if(s)hnd(fx(d.a.t),py(d.a.p));return}
+ if(d.k=='pen'){const pts=d.points||[];if(pts.length){cx.beginPath();pts.forEach((pt,i)=>{const x=fx(pt.t),y=py(pt.p);if(i===0)cx.moveTo(x,y);else cx.lineTo(x,y)});cx.strokeStyle=color;cx.lineWidth=width;cx.lineCap='round';cx.lineJoin='round';cx.stroke()}cx.restore();if(s&&pts.length)hnd(fx(pts[0].t),py(pts[0].p));return}
  if(d.k=='pos'){const x1=fx(d.t1),x2=fx(d.t2),ye=py(d.e),ys=py(d.s),yg=py(d.g),lg=d.g>d.e,rk=Math.abs(d.e-d.s),rr=Math.abs(d.g-d.e)/(rk||1);
   cx.globalAlpha=fillAlpha;cx.fillStyle='#2fb78a';cx.fillRect(x1,Math.min(ye,yg),x2-x1,Math.abs(yg-ye));cx.fillStyle='#df5965';cx.fillRect(x1,Math.min(ye,ys),x2-x1,Math.abs(ys-ye));cx.globalAlpha=alpha;
   line(x1,yg,x2,yg,'#2fb78a',width);line(x1,ys,x2,ys,'#df5965',width);line(x1,ye,x2,ye,color,width);
@@ -616,7 +619,8 @@ function hit(x,y){for(let j=dr.length-1;j>=0;j--){const d=dr[j],near=(a,b,r=7)=>
   if(d.k=='h'){if(Math.abs(py(d.a.p)-y)<6)return{d,m:'m'}}
   else if(d.k=='hray'){if(x>=fx(d.a.t)-6&&Math.abs(py(d.a.p)-y)<6)return{d,m:'m'};if(Math.abs(fx(d.a.t)-x)<7&&Math.abs(py(d.a.p)-y)<10)return{d,m:'m'}}
   else if(d.k=='vline'){if(Math.abs(fx(d.a.t)-x)<6)return{d,m:'m'}}
-  else if(d.k=='text'){const tx=fx(d.a.t),ty=py(d.a.p);cx.save();cx.font='14px sans-serif';const tw=Math.max(18,cx.measureText(d.txt||'').width);cx.restore();if(x>=tx-5&&x<=tx+tw+7&&Math.abs(y-ty)<=12)return{d,m:'m'}}
+  else if(d.k=='text'){const tx=fx(d.a.t),ty=py(d.a.p),st=d.style||{},fs=Math.max(8,Math.min(72,+st.fontSize||14));cx.save();cx.font=`${st.italic?'italic ':''}${st.bold?'700':'400'} ${fs}px sans-serif`;const tw=Math.max(18,cx.measureText(d.txt||'').width);cx.restore();if(x>=tx-5&&x<=tx+tw+7&&Math.abs(y-ty)<=fs)return{d,m:'m'}}
+  else if(d.k=='pen'){const pts=d.points||[];for(let i=1;i<pts.length;i++){const x1=fx(pts[i-1].t),y1=py(pts[i-1].p),x2=fx(pts[i].t),y2=py(pts[i].p),dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1,u=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/l));if(Math.hypot(x-(x1+u*dx),y-(y1+u*dy))<7)return{d,m:'m'}}}
   else if(d.k=='pos'){const x1=fx(d.t1),x2=fx(d.t2),cxm=(x1+x2)/2,ye=py(d.e),ys=py(d.s),yg=py(d.g);
    if(near(x2,ye))return{d,m:'w'};if(near(cxm,ys,9))return{d,m:'s'};if(near(cxm,yg,9))return{d,m:'g'};
    if(x>=x1&&x<=x2&&y>=Math.min(ys,yg)&&y<=Math.max(ys,yg))return{d,m:'m'}}
@@ -629,10 +633,11 @@ function redo(){if(rdo.length){hist.push(JSON.stringify(dr));dr=JSON.parse(rdo.p
 // ---------- drawing style editor
 let settingsDrawing=null,dsMove=null;
 function editDrawingText(d,isNew=false){
- const old=d.txt||'',overlay=document.createElement('div');overlay.className='mr-text-overlay';overlay.innerHTML=`<section class="mr-text-dialog" role="dialog" aria-modal="true" aria-labelledby="mr-text-title"><header class="mr-text-head"><span id="mr-text-title">${isNew?'Add text':'Edit text'}</span><button type="button" class="mr-text-close" aria-label="Close">×</button></header><div class="mr-text-body"><label for="mr-text-value">Text</label><textarea id="mr-text-value" maxlength="500">${old.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</textarea></div><footer class="mr-text-actions"><button type="button" class="mr-text-cancel">Cancel</button><button type="button" class="primary mr-text-save">Apply</button></footer></section>`;
- document.body.appendChild(overlay);const input=overlay.querySelector('textarea');const close=()=>overlay.remove();const cancel=()=>{if(isNew){dr=dr.filter(x=>x!==d);if(hist.length)hist.pop();sel=null;draw()}close()};
+ const old=d.txt||'',st=d.style||(d.style={color:'#3489c8',opacity:1,width:1.6,fontSize:14,bold:false,italic:false}),overlay=document.createElement('div');overlay.className='mr-text-overlay';overlay.innerHTML=`<section class="mr-text-dialog" role="dialog" aria-modal="true" aria-labelledby="mr-text-title"><header class="mr-text-head"><span id="mr-text-title">${isNew?'Add text':'Edit text'}</span><button type="button" class="mr-text-close" aria-label="Close">×</button></header><div class="mr-text-body"><label for="mr-text-value">Text</label><div class="mr-text-format"><label>Color <input id="mr-text-color" type="color" value="${st.color||'#3489c8'}"></label><label>Size <select id="mr-text-size">${[10,12,14,16,18,20,24,28,32,40,48,56,64,72].map(v=>`<option value="${v}" ${(+st.fontSize||14)===v?'selected':''}>${v}px</option>`).join('')}</select></label><button type="button" id="mr-text-bold" class="${st.bold?'active':''}" aria-pressed="${!!st.bold}"><b>B</b></button><button type="button" id="mr-text-italic" class="${st.italic?'active':''}" aria-pressed="${!!st.italic}"><i>I</i></button></div><textarea id="mr-text-value" maxlength="500">${old.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</textarea></div><footer class="mr-text-actions"><button type="button" class="mr-text-cancel">Cancel</button><button type="button" class="primary mr-text-save">Apply</button></footer></section>`;
+ document.body.appendChild(overlay);const input=overlay.querySelector('textarea'),color=overlay.querySelector('#mr-text-color'),size=overlay.querySelector('#mr-text-size'),bold=overlay.querySelector('#mr-text-bold'),italic=overlay.querySelector('#mr-text-italic');const close=()=>overlay.remove();const cancel=()=>{if(isNew){dr=dr.filter(x=>x!==d);if(hist.length)hist.pop();sel=null;draw()}close()};
+ const toggle=(el,key)=>{const on=el.getAttribute('aria-pressed')!=='true';el.setAttribute('aria-pressed',String(on));el.classList.toggle('active',on);st[key]=on};bold.onclick=()=>toggle(bold,'bold');italic.onclick=()=>toggle(italic,'italic');
  overlay.querySelector('.mr-text-close').onclick=cancel;overlay.querySelector('.mr-text-cancel').onclick=cancel;
- overlay.querySelector('.mr-text-save').onclick=()=>{const value=input.value.trim();if(!value){input.focus();return}d.txt=value;sel=d;draw();close()};
+ overlay.querySelector('.mr-text-save').onclick=()=>{const value=input.value.trim();if(!value){input.focus();return}d.txt=value;st.color=color.value;st.fontSize=+size.value;st.bold=bold.getAttribute('aria-pressed')==='true';st.italic=italic.getAttribute('aria-pressed')==='true';d.style=st;sel=d;draw();close()};
  overlay.addEventListener('pointerdown',e=>{if(e.target===overlay)cancel()});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();overlay.querySelector('.mr-text-save').click()}if(e.key==='Escape'){e.preventDefault();cancel()}});requestAnimationFrame(()=>{input.focus();input.select()});
 }
 function openDrawingSettings(d,x,y){settingsDrawing=d;if(!d.style)d.style={color:'#3489c8',opacity:1,width:1.6,outline:'#3489c8',outlineWidth:1.6,fill:'#3489c8',fillOpacity:.15};
@@ -731,6 +736,7 @@ cv.addEventListener('pointerdown',e=>{if(!N)return;const m=gp(e);mouse=m;const p
  const ih=indHitRects.find(r=>r.visible&&m.x>=r.bx-10&&m.x<=r.bx+10&&m.y>=r.by-10&&m.y<=r.by+10);if(ih){ind[ih.key]=0;if((ih.key==='st'||ih.key==='macd')&&window.MRIndicators){window.MRIndicators.active[ih.key]=false;window.MRIndicators.persist()}im();draw();return}
  if(pick){if(m.x<PW&&m.i>=0)startReplay(m.i);return}
  if(tool!='cur'){const t=ft(m.x),p=snap(m);snapH();
+  if(tool=='pen'){const d=mkD('pen',{t,p});d.points=[{t,p}];dr.push(d);sel=d;drag={pen:d};if(!keep)tool='cur';tb();draw();return}
   if(tool=='h'||tool=='hray'||tool=='vline'||tool=='text'){const d=mkD(tool,{t,p});if(tool=='text'){d.txt='Text'}dr.push(d);sel=d;if(tool==='text'){if(!keep)tool='cur';tb();draw();editDrawingText(d,true);return}if(!keep)tool='cur'}
   else if(tool=='long'||tool=='short'){const d=newPos(t,p,tool=='long');dr.push(d);sel=d;if(!keep)tool='cur'}
   else if(TWO.includes(tool)){if(!pend){hist.pop();pend={k:tool,a:{t,p},x:m.x,y:m.y}}else{const d=mkD(tool,pend.a,{t,p});dr.push(d);sel=d;pend=null;if(!keep)tool='cur'}}
@@ -740,6 +746,7 @@ cv.addEventListener('pointerdown',e=>{if(!N)return;const m=gp(e);mouse=m;const p
  const h=lock||hide?null:hit(m.x,m.y);
  if(h){sel=h.d;snapH();drag={...h,t:ft(m.x),p:yp(m.y),o:clone(h.d)}}else{sel=null;drag={pan:1,x:m.x,y:m.y,r:vw.right,lo:M.lo,hi:M.hi,anchorX:replayAnchorX};if(rep){replayFollow=false;if(!Number.isFinite(replayAnchorX))replayAnchorX=xOf(N-1)}}draw()});
 cv.addEventListener('pointermove',e=>{const m=gp(e);mouse=m;
+ if(drag&&drag.pen){const pt={t:ft(m.x),p:snap(m)},pts=drag.pen.points,last=pts[pts.length-1];if(!last||Math.hypot(m.x-fx(last.t),m.y-py(last.p))>1.5)pts.push(pt)}
  if(drag&&drag.axisY){yAutoFollow=false;const span=(drag.hi-drag.lo)*Math.exp((m.y-drag.y)*.012),mid=(drag.hi+drag.lo)/2;yView=[mid-span/2,mid+span/2]}
  else if(drag&&drag.axisX){const oldBw=vw.bw;vw.bw=Math.max(1.5,Math.min(60,drag.bw*Math.exp(-(m.x-drag.x)*.012)));if(rep&&Number.isFinite(replayAnchorX))replayAnchorX=m.x+(replayAnchorX-m.x)*(vw.bw/oldBw);setViewRight(rep&&Number.isFinite(replayAnchorX)?replayIndex()+(PW-replayAnchorX)/vw.bw:drag.anchor+(PW-m.x)/vw.bw)}
  else if(drag&&drag.pan){if(rep&&Number.isFinite(drag.anchorX)){replayAnchorX=drag.anchorX+(m.x-drag.x);vw.right=replayIndex()+(PW-replayAnchorX)/vw.bw}else setViewRight(drag.r-(m.x-drag.x)/vw.bw);const shift=(m.y-drag.y)*(drag.hi-drag.lo)/(M.h-20);if(Math.abs(m.y-drag.y)>1)yAutoFollow=false;yView=[drag.lo+shift,drag.hi+shift]}
@@ -777,9 +784,9 @@ document.addEventListener('keydown',e=>{
 });
 addEventListener('resize',()=>{dp=devicePixelRatio||1;draw()});new ResizeObserver(()=>draw()).observe($('#cv'));
 // ---------- UI
-const TLS=[['cur','Crosshair'],['trend','Trend Line'],['h','Horizontal Line'],['hray','Horizontal Ray'],['vline','Vertical Line'],['rect','Rectangle'],['fib','Fib retracement'],['long','Long position'],['short','Short position'],['text','Text'],'-',['eye','Hide drawings'],['del','Remove all drawings']];
+const TLS=[['cur','Crosshair'],['trend','Trend Line'],['pen','Pen'],['h','Horizontal Line'],['hray','Horizontal Ray'],['vline','Vertical Line'],['rect','Rectangle'],['fib','Fib retracement'],['long','Long position'],['short','Short position'],['text','Text'],'-',['eye','Hide drawings'],['del','Remove all drawings']];
 function tb(){
- const fallback={cur:'↖',trend:'╱',h:'—',hray:'→',vline:'↕',rect:'▱',fib:'F',long:'L',short:'S',text:'T',eye:'◉',del:'⌫'};
+ const fallback={cur:'↖',trend:'╱',pen:'✎',h:'—',hray:'→',vline:'↕',rect:'▱',fib:'F',long:'L',short:'S',text:'T',eye:'◉',del:'⌫'};
  $('#lt').innerHTML=TLS.map(t=>{if(t=='-')return '<hr>';const k=t[0],icon=ico(k),hasPath=/<path[^>]+d=[\"'][^\"']+/.test(icon);return `<button type=\"button\" data-k=\"${k}\" title=\"${t[1]}\" aria-label=\"${t[1]}\" class=\"${tool==k||(k=='mag'&&mag)||(k=='keep'&&keep)||(k=='lock'&&lock)||(k=='eye'&&hide)?'on':''}\">${hasPath?icon:`<span class=\"lt-fallback-icon\">${fallback[k]||'•'}</span>`}</button>`}).join('');
  document.querySelectorAll('#lt button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;pend=null;if(k=='mag')mag^=1;else if(k=='keep')keep^=1;else if(k=='lock')lock^=1;else if(k=='eye')hide^=1;else if(k=='del'){snapH();dr=[];sel=null}else if(k=='undo')undo();else if(k=='redo')redo();else tool=k;tb();draw()})}
 $('#history-undo').onclick=()=>undo();$('#history-redo').onclick=()=>redo();
