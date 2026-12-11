@@ -245,7 +245,7 @@ function openDrawingSettings(d,x,y){settingsDrawing=d;if(!d.style)d.style={color
  const st=d.style,body=$('#dsBody');body.innerHTML=`
  <label>Line color <input type="color" data-style="color" value="${st.color||'#2962ff'}"></label>
  <label>Opacity <input type="range" min="0" max="1" step=".05" data-style="opacity" value="${st.opacity??1}"><span class="dsval" data-val="opacity">${Math.round((st.opacity??1)*100)}%</span></label>
- <label>Line width <select data-style="width"><option value="1">1 px</option><option value="1.5">1.5 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option><option value="5">5 px</option></select></label>
+ <label>Line width <select data-style="width"><option value="1">1 px</option><option value="1.6">1.6 px</option><option value="1.5">1.5 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option><option value="5">5 px</option></select></label>
  <label>Outline color <input type="color" data-style="outline" value="${st.outline||st.color||'#2962ff'}"></label>
  <label>Outline width <select data-style="outlineWidth"><option value="1">1 px</option><option value="1.5">1.5 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option><option value="5">5 px</option></select></label>
  <label>Fill color <input type="color" data-style="fill" value="${st.fill||st.color||'#2962ff'}"></label>
