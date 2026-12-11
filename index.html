@@ -734,8 +734,8 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   if(!config||!rep){originalSetTF(n);return}
   tf=n;D=rs(n);calc();yView=null;
   var current=raw[Math.max(0,Rr-1)];
-  N=current?contextCountFor(current.t):Math.max(1,lb(D,Date.parse(config.start+'T00:00:00Z')/1000+86400));
-  vw.right=N+6;draw();
+  if(current)resetChartToContext(current.t);
+  else{N=Math.max(1,lb(D,Date.parse(config.start+'T00:00:00Z')/1000+86400));yView=null;draw()}
   document.querySelectorAll('#tfs button').forEach(function(b){b.classList.toggle('on',+b.dataset.m==tf)});
  };
  step=function(){
