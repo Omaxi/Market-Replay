@@ -408,7 +408,7 @@ input[type="number"]::-webkit-outer-spin-button{
   <div class="nb-actions"><button id="riskSave" class="primary" type="button">Save Analytics Report</button><button id="riskRestart" type="button">Restart Backtest</button></div>
  </div>
 </div>
-<script src="./indicators.js"></script>
+<script src="./indicators.js?v=2"></script>
 <input type="file" id="fi" accept=".csv,.txt" hidden><script>
 const $=s=>document.querySelector(s),pd=n=>String(n).padStart(2,'0'),MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const IC={s:'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',c:'<path d="M8 4v16M16 6v12"/><rect x="6" y="8" width="4" height="7"/><rect x="14" y="9" width="4" height="6"/>',p:'<path d="M12 5v14M5 12h14"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',set:'<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
@@ -793,12 +793,11 @@ function openMRIndicatorSettings(){
  overlay.addEventListener('pointerdown',e=>{if(e.target===overlay)overlay.remove()});
 }
 function im(){
- const legacy=Object.keys(IN).map(k=>`<button data-i="${k}">${ind[k]?'✔':'&nbsp;&nbsp;'} ${IN[k]}</button>`).join('');
- const ported=window.MRIndicators?window.MRIndicators.definitions.map(([k,label])=>`<button data-mri="${k}">${window.MRIndicators.active[k]?'✔':'＋'} ${label}</button>`).join(''):'';
- $('#im').innerHTML='<div class="indicator-menu-heading">Market Replay indicators</div>'+legacy+ported+'<button id="mr-indicator-settings" type="button">⚙ Indicator settings…</button>';
- document.querySelectorAll('#im button[data-i]').forEach(b=>b.onclick=e=>{e.stopPropagation();ind[b.dataset.i]^=1;im();draw()});
- document.querySelectorAll('#im button[data-mri]').forEach(b=>b.onclick=e=>{e.stopPropagation();window.MRIndicators.toggle(b.dataset.mri);im();draw()});
- $('#mr-indicator-settings').onclick=e=>{e.stopPropagation();openMRIndicatorSettings()};
+ const api=window.MRIndicators;
+ const ported=api?api.definitions.map(([k,label])=>`<button data-mri="${k}">${api.active[k]?'✔':'＋'} ${label}</button>`).join(''):'<div style="padding:10px;color:var(--mu)">Indicator module is unavailable. Reload the page after deployment.</div>';
+ $('#im').innerHTML='<div class="indicator-menu-heading">Market Replay indicators</div>'+ported+'<button id="mr-indicator-settings" type="button">⚙ Indicator settings…</button>';
+ document.querySelectorAll('#im button[data-mri]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!window.MRIndicators)return;window.MRIndicators.toggle(b.dataset.mri);im();draw()});
+ $('#mr-indicator-settings').onclick=e=>{e.stopPropagation();if(!window.MRIndicators){alert('Indicator module is not loaded. Please refresh the page.');return}openMRIndicatorSettings()};
 }
 const menus=o=>document.querySelectorAll('.menu').forEach(m=>m.classList.toggle('open',m==o&&!m.classList.contains('open')));
 // Replace browser-native select popups with the same polished menu used by chart/indicator dropdowns.
