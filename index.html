@@ -752,13 +752,26 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   return Math.max(1,lb(D,end));
  }
  function resetChartToContext(ts){
-  var d=new Date(ts*1000),midnight=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())/1000;
-  var first=lb(D,midnight),end=contextCountFor(ts),count=Math.max(1,end-first);
-  N=end;yView=null;
+  // Only expose candles that have actually reached the replay cursor.
+  // Align to the active timeframe bucket so higher-timeframe replay never
+  // reveals the unfinished/future candle.
+  var bucketTs=Math.floor(ts/iv())*iv();
+  var end=Math.min(D.length,lb(D,bucketTs)+1);
+  N=Math.max(1,end);yView=null;
   var width=Math.max(240,(byId('cv').clientWidth||1000)-66);
-  vw.bw=Math.max(.35,Math.min(8,width/(2*Math.max(1,count-1))));
-  vw.right=Math.max(0,end-1)+width/(2*vw.bw);
+  if(!Number.isFinite(vw.bw)||vw.bw<=0)vw.bw=8;
+  // Keep the active candle around 65% of the chart, leaving room ahead.
+  vw.right=Math.max(0,N-1)+(width*.35)/vw.bw;
   draw();
+ }
+ function followReplayCursor(){
+  if(!N||!Number.isFinite(vw.bw)||vw.bw<=0)return;
+  var cursorX=xOf(N-1);
+  // Auto-follow only when playback reaches the right side. Manual panning
+  // elsewhere remains untouched.
+  if(Number.isFinite(cursorX)&&cursorX>PW*.82){
+   vw.right=(N-1)+(PW*.35)/vw.bw;
+  }
  }
  window.resetChartToContext=resetChartToContext;
  startReplay=function(i){
@@ -797,6 +810,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   // The initial day remains fully populated until the first replay advance.
   syncReplay();
   if(newDay)resetChartToContext(bar.t);
+  else followReplayCursor();
   engine(bar);
   var equity=equityAt(bar.c);
   if(equity>peak)peak=equity;
