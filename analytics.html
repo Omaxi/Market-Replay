@@ -129,7 +129,7 @@ var setHTML=function(id,html){$(id).innerHTML=html;};
 $('#ttl').textContent=(data.symbol?data.symbol+' ':'')+'Strategy analytics';
 if(!trades.length){
  $('#sub').textContent='No closed trades yet. Place and close trades in the replay, then open Analytics again.';
- $('#kp').innerHTML='<div class="kpi"><span>Closed trades</span><strong>0</strong><small>No completed trades in this simulation</small></div>';
+ $('#kp').innerHTML='<div class="kpi"><span>Total Return</span><strong>—</strong><small>0.00% of initial balance</small></div><div class="kpi"><span>Win Rate</span><strong>—</strong><small>0 winning trades · 0 closed trades</small></div><div class="kpi"><span>Profit Factor</span><strong>—</strong><small>Gross profit ÷ gross loss</small></div>';
  $('#sideMetrics').innerHTML='<div class="side-stat"><span>Expectancy / trade</span><strong>—</strong></div><div class="side-stat"><span>Max drawdown</span><strong>—</strong></div><div class="side-stat"><span>Closed trades</span><strong>0</strong></div>';
  $('#results').innerHTML='<div class="empty">No trade results available yet.</div>';
  $('#daily').style.display='none';$('#eq').style.display='none';$('#cumTotal').textContent=fmt(0);
@@ -150,10 +150,13 @@ var duration=trades.reduce(function(s,t){return s+Math.max(0,num(t.t1)-num(t.t0)
 var durationText=duration>=1440?(duration/1440).toFixed(1)+' d':duration>=60?(duration/60).toFixed(1)+' h':duration.toFixed(0)+' min';
 var dateFirst=dateText(trades[0].t0),dateLast=dateText(trades[trades.length-1].t1);
 $('#sub').textContent=trades.length+' closed trades · '+dateFirst+' → '+dateLast+' (data time) · initial balance '+fmt(initial);
+var totalReturn=initial?(net/initial*100):0;
+var winRate=wins.length/trades.length*100;
+var profitFactor=grossLoss>0?(grossProfit/grossLoss).toFixed(2):(grossProfit>0?'∞':'—');
 var kpis=[
- ['Avg Win / Loss ratio',winLoss?winLoss.toFixed(2):'—','Profit factor '+(grossLoss?(grossProfit/grossLoss).toFixed(2):'∞')],
- ['Win rate',(wins.length/trades.length*100).toFixed(1)+'%',wins.length+'W / '+losses.length+'L · '+trades.length+' trades'],
- ['Avg Win / Loss',avgWin?fmt(avgWin):'—','Avg loss '+fmt(avgLoss)]
+ ['Total Return',(totalReturn>0?'+':'')+totalReturn.toFixed(2)+'%',signed(net)+' net P&L'],
+ ['Win Rate',winRate.toFixed(1)+'%',wins.length+' wins · '+losses.length+' losses · '+trades.length+' trades'],
+ ['Profit Factor',profitFactor,'Gross profit '+fmt(grossProfit)+' ÷ gross loss '+fmt(grossLoss)]
 ];
 setHTML('#kp',kpis.map(function(k){return '<div class="kpi"><span>'+k[0]+'</span><strong>'+k[1]+'</strong><small>'+k[2]+'</small></div>';}).join(''));
 $('#cumTotal').textContent=signed(net);
