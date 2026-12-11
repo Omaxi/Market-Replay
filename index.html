@@ -281,6 +281,48 @@ input[type="number"]::-webkit-outer-spin-button{
 #bottom-left #sym{border:0!important;padding:0!important;width:auto!important;min-width:0!important}
 #bottom-left #sym svg{display:none!important}
 
+
+/* Fit the complete drawing toolbar to the available chart height — no scrolling. */
+#lt{
+  overflow:hidden!important;
+  flex:0 0 52px;
+  min-height:0;
+  padding:3px 0!important;
+  gap:0!important;
+  justify-content:space-between;
+}
+#lt button{
+  flex:1 1 0;
+  min-height:0;
+  max-height:38px;
+  width:100%;
+  min-width:0;
+  padding:1px 0!important;
+  justify-content:center;
+  align-items:center;
+}
+#lt button svg,
+#lt button .oac-tool-icon{
+  width:clamp(13px,2.15vh,18px)!important;
+  height:clamp(13px,2.15vh,18px)!important;
+  flex:0 0 auto!important;
+}
+#lt button .lt-fallback-icon{
+  font-size:clamp(12px,1.9vh,16px);
+  line-height:1;
+}
+#lt hr{
+  flex:0 0 1px;
+  width:22px;
+  margin:clamp(1px,.35vh,3px) 0!important;
+}
+@media(max-height:620px){
+  #lt{padding:1px 0!important}
+  #lt button svg,#lt button .oac-tool-icon{
+    width:13px!important;height:13px!important
+  }
+}
+
 </style></head><body class="light">
 <div id="top">
 <div id="app-name">Market Replay</div>
@@ -630,7 +672,7 @@ function upd(){const c=rep?raw[Rr-1].c:0;let f=0;OP.forEach(p=>{const v=fl(p,c);
  $('#a-bal').textContent=fmt(acct.bal);$('#a-eq').textContent=fmt(acct.bal+f);$('#a-fl').textContent=fmt(f);$('#a-n').textContent=TR.length;
  const uf=$('#bottom-unrealised'),fb=$('#bottom-final-balance');
  if(uf){uf.textContent=(f>=0?'+':'')+fmt(f);uf.style.color=f>=0?'var(--up)':'var(--dn)'}
- if(fb){fb.textContent=fmt(acct.bal+f);fb.style.color=(acct.bal+f)>=acct.init?'var(--up)':'var(--dn)'}
+ if(fb){fb.textContent=fmt(acct.bal);fb.style.color=acct.bal>=acct.init?'var(--up)':'var(--dn)'}
 }
 function rl(){$('#pl').innerHTML=OP.map(p=>`<div class="it"><b class="${p.side}">${p.side}</b>${p.lots} @ ${fp(p.entry)}<span id="f${p.id}"></span><button data-c="${p.id}">✕</button></div>`).join('')||'<i>none</i>';
  $('#po').innerHTML=PO.map(p=>`<div class="it"><b class="${p.side}">${p.side}</b>${p.type} ${p.lots} @ ${fp(p.price)}<span></span><button data-x="${p.id}">✕</button></div>`).join('')||'<i>none</i>';upd()}
