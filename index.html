@@ -193,7 +193,8 @@ function subPane(p,i0,i1,UP,DN,mu,gr){const k=p.k,get=i=>k=='macd'?I.macd.h[i]:k
 const snap=m=>{let p=yp(m.y);if(mag&&m.i>=0&&m.i<N){const b=D[m.i];p=[b.o,b.h,b.l,b.c].reduce((a,c)=>Math.abs(c-p)<Math.abs(a-p)?c:a)}return p};
 const mkD=(k,a,b)=>({k,a,b}),RISK=1000,TWO=['trend','rect','fib','meas'];
 function drawD(d,s){const BL='#2962ff';cx.lineWidth=1.6;
- if(d.k=='h'||d.k=='hray'){line(d.k=='hray'?fx(d.a.t):0,py(d.a.p),PW,py(d.a.p),BL,1.6);if(s)hnd(d.k=='hray'?fx(d.a.t):0,py(d.a.p));return}\n if(d.k=='vline'){const x=fx(d.a.t);line(x,0,x,H-TX,BL,1.6);if(s)hnd(x,py(d.a.p));return}
+ if(d.k=='h'||d.k=='hray'){line(d.k=='hray'?fx(d.a.t):0,py(d.a.p),PW,py(d.a.p),BL,1.6);if(s)hnd(d.k=='hray'?fx(d.a.t):0,py(d.a.p));return}
+ if(d.k=='vline'){const x=fx(d.a.t);line(x,0,x,H-TX,BL,1.6);if(s)hnd(x,py(d.a.p));return}
  if(d.k=='text'){cx.fillStyle=css('--tx');cx.font='14px sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.fillText(d.txt,fx(d.a.t),py(d.a.p));if(s)hnd(fx(d.a.t),py(d.a.p));return}
  if(d.k=='pos'){const x1=fx(d.t1),x2=fx(d.t2),ye=py(d.e),ys=py(d.s),yg=py(d.g),lg=d.g>d.e,rk=Math.abs(d.e-d.s),rr=Math.abs(d.g-d.e)/(rk||1),sz=RISK/(rk||1);
   cx.fillStyle='rgba(38,166,154,.16)';cx.fillRect(x1,Math.min(ye,yg),x2-x1,Math.abs(yg-ye));cx.fillStyle='rgba(239,83,80,.16)';cx.fillRect(x1,Math.min(ye,ys),x2-x1,Math.abs(ys-ye));
