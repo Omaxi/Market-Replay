@@ -14,9 +14,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .menu.open{display:block}.menu button{width:100%}
 #main{flex:1;display:flex;min-height:0}#lt{width:52px;background:var(--pn);border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:2px}
 #lt button{padding:8px;color:var(--tx);position:relative}#lt button.on{color:#2962ff;background:var(--hv)}#lt hr{width:28px;border:0;border-top:1px solid var(--bd);margin:6px 0}
-#lt button[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);z-index:1000;background:#1e222d;color:#d1d4dc;border:1px solid #434651;border-radius:4px;padding:8px 10px;font:500 12px/1.2 -apple-system,"Segoe UI",sans-serif;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.28);pointer-events:none;opacity:0;animation:oacTipIn .12s ease .45s forwards}
-#lt button[data-tip]:hover::before{content:"";position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);z-index:1001;border:6px solid transparent;border-right-color:#434651;opacity:0;animation:oacTipIn .12s ease .45s forwards;pointer-events:none}
-@keyframes oacTipIn{to{opacity:1}}
 #cv{flex:1;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 #msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mu);pointer-events:none;text-align:center;line-height:1.7}
 #tp{display:none;width:270px;overflow:auto;background:var(--pn);border-left:1px solid var(--bd);padding:8px;font-size:13px}body.has #tp{display:block}
@@ -299,7 +296,7 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;
 addEventListener('resize',()=>{dp=devicePixelRatio||1;draw()});new ResizeObserver(()=>draw()).observe($('#cv'));
 // ---------- UI
 const TLS=[['cur','Crosshair'],['trend','Trend Line'],['h','Horizontal Line'],['hray','Horizontal Ray'],['vline','Vertical Line'],['rect','Rectangle'],['fib','Fib retracement'],['long','Long position'],['short','Short position'],['text','Text'],'-',['eye','Hide drawings'],['del','Remove all drawings'],'-',['undo','Undo'],['redo','Redo']];
-function tb(){$('#lt').innerHTML=TLS.map(t=>t=='-'?'<hr>':`<button data-tip="${t[1]}" data-k="${t[0]}" class="${tool==t[0]||(t[0]=='mag'&&mag)||(t[0]=='keep'&&keep)||(t[0]=='lock'&&lock)||(t[0]=='eye'&&hide)?'on':''}">${ico(t[0])}</button>`).join('');
+function tb(){$('#lt').innerHTML=TLS.map(t=>t=='-'?'<hr>':`<button data-k="${t[0]}" class="${tool==t[0]||(t[0]=='mag'&&mag)||(t[0]=='keep'&&keep)||(t[0]=='lock'&&lock)||(t[0]=='eye'&&hide)?'on':''}">${ico(t[0])}</button>`).join('');
  document.querySelectorAll('#lt button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;pend=null;if(k=='mag')mag^=1;else if(k=='keep')keep^=1;else if(k=='lock')lock^=1;else if(k=='eye')hide^=1;else if(k=='del'){snapH();dr=[];sel=null}else if(k=='undo')undo();else if(k=='redo')redo();else tool=k;tb();draw()})}
 $('#tfs').innerHTML=[['1m',1],['5m',5],['15m',15],['1h',60],['4h',240],['D',1440]].map(t=>`<button data-m="${t[1]}" class="${t[1]==1?'on':''}">${t[0]}</button>`).join('');
 document.querySelectorAll('#tfs button').forEach(b=>b.onclick=()=>{if(N)setTF(Math.max(+b.dataset.m,base))});
