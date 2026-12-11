@@ -32,6 +32,7 @@
   for(const k of Object.keys(DEFAULTS)) config[k]={...DEFAULTS[k],...(config[k]||{})};
   const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
   const bounded=(v,min,max,fallback)=>Math.max(min,Math.min(max,Number(v)||fallback));
+  const integer=(v,min,max,fallback)=>Math.round(bounded(v,min,max,fallback));
   const bucket=(t,m,offset=3)=>{const sec=m*60,off=offset*3600,week=m===10080?4*86400:0;return Math.floor((t+off-week)/sec)*sec+week-off};
   function aggregate(data,m,offset=3){
     if(m<=1)return data;const out=[];let cur=null;
@@ -61,8 +62,8 @@
       for(let j=bull.length-1;j>=0;j--)if(c.c<bull[j].bottom)bull[j].mitigatedAt=c.t;
       for(let j=bear.length-1;j>=0;j--)if(c.c>bear[j].top)bear[j].mitigatedAt=c.t;
       let direction,top,bottom;
-      if(c.l>a.h&&b.c>a.h){direction='bullish';top=c.l;bottom=a.h}
-      else if(c.h<a.l&&b.c<a.l&&c.h!==0){direction='bearish';top=a.l;bottom=c.h}
+      if(c.l>a.h){direction='bullish';top=c.l;bottom=a.h}
+      else if(c.h<a.l&&c.h!==0){direction='bearish';top=a.l;bottom=c.h}
       if(!direction||top<=bottom)continue;
       const z={id:tf+':'+c.t+':'+direction,direction,top,bottom,startTime:c.t,anchorTime:a.t,mitigatedAt:null,timeframe:tf};
       zones.push(z);(direction==='bullish'?bull:bear).push(z);
@@ -77,17 +78,18 @@
   }
   function calculate(data,raw,tf,cursorIndex,rep){
     const completed=rep?data.slice(0,-1):data,C=completed.map(b=>b.c),out={};
-    const period=k=>bounded(config[k]?.period,2,500,14);
+    const period=k=>integer(config[k]?.period,2,500,14);
     if(active.ma){(config.ma.instances||[]).forEach((it)=>{
-      const p=bounded(it.period,2,500,20),alpha=2/(p+1);let e=null;
+      const p=integer(it.period,2,500,20),alpha=2/(p+1);let e=null;
       out['ma_'+it.id]=completed.map((b,i)=>{if(i+1<p)return null;if(it.method==='EMA'){if(e==null)e=avg(C.slice(0,p));else e=C[i]*alpha+e*(1-alpha);return e;}return avg(C.slice(i-p+1,i+1));});
     });}
-    if(active.bb){(config.bb.instances||[]).forEach(it=>{const p=bounded(it.period,2,500,20),mult=bounded(it.multiplier,.1,10,2);
+    if(active.bb){(config.bb.instances||[]).forEach(it=>{const p=integer(it.period,2,500,20),mult=bounded(it.multiplier,.1,10,2);
       out['bb_'+it.id]=completed.map((b,i)=>{if(i+1<p)return null;const w=C.slice(i-p+1,i+1),m=avg(w),sd=Math.sqrt(avg(w.map(v=>(v-m)**2)));return{mid:m,upper:m+mult*sd,lower:m-mult*sd}})});
     }
     if(active.ichimoku){
-      const q=config.ichimoku,mid=(i,n)=>{if(i+1<n)return null;let h=-Infinity,l=Infinity;for(let j=i-n+1;j<=i;j++){h=Math.max(h,completed[j].h);l=Math.min(l,completed[j].l)}return(h+l)/2};
-      out.ichi=completed.map((b,i)=>({t:b.t,tenkan:mid(i,q.tenkan),kijun:mid(i,q.kijun),spanB:mid(i,q.senkouB),spanA:(mid(i,q.tenkan)+mid(i,q.kijun))/2,chikou:i>=q.displacement?C[i-q.displacement]:null}));
+      const q=config.ichimoku,tenkan=integer(q.tenkan,1,500,9),kijun=integer(q.kijun,1,500,26),senkouB=integer(q.senkouB,1,500,52),displacement=integer(q.displacement,1,500,26);
+      const mid=(i,n)=>{if(i+1<n)return null;let h=-Infinity,l=Infinity;for(let j=i-n+1;j<=i;j++){h=Math.max(h,completed[j].h);l=Math.min(l,completed[j].l)}return(h+l)/2};
+      out.ichi=completed.map((b,i)=>{const ten=mid(i,tenkan),kij=mid(i,kijun);return{t:b.t,tenkan:ten,kijun:kij,spanB:mid(i,senkouB),spanA:Number.isFinite(ten)&&Number.isFinite(kij)?(ten+kij)/2:null,chikou:C[i],displacement}});
     }
     if(active.vwap){let day='',pv=0,vol=0,p2=0;out.vwap=completed.map(b=>{
       const key=new Date((b.t+10800)*1000).toISOString().slice(0,10);if(key!==day){day=key;pv=0;vol=0;p2=0}
@@ -101,9 +103,9 @@
       if(active.rsi){const p=period('rsi');let ag=0,al=0;out.rsi=completed.map((b,i)=>{if(i<p)return null;if(i===p){ag=avg(g.slice(1,p+1));al=avg(l.slice(1,p+1))}else{ag=(ag*(p-1)+g[i])/p;al=(al*(p-1)+l[i])/p}return al===0?(ag===0?50:100):100-100/(1+ag/al)})}
       if(active.adx){const p=period('adx');let st=0,sp=0,sm=0,adx=null,dx=[];out.adx=completed.map((b,i)=>{if(i<p)return null;if(i===p){st=tr.slice(1,p+1).reduce((a,v)=>a+v,0);sp=pdm.slice(1,p+1).reduce((a,v)=>a+v,0);sm=mdm.slice(1,p+1).reduce((a,v)=>a+v,0)}else{st-=st/p;st+=tr[i];sp-=sp/p;sp+=pdm[i];sm-=sm/p;sm+=mdm[i]}const plus=st?100*sp/st:0,minus=st?100*sm/st:0,x=plus+minus?100*Math.abs(plus-minus)/(plus+minus):0;dx.push(x);if(dx.length<p)return null;if(adx==null)adx=avg(dx.slice(-p));else adx=(adx*(p-1)+x)/p;return adx})}
     }
-    if(active.fractals){const left=bounded(config.fractals.leftBars,1,10,2),right=bounded(config.fractals.rightBars,1,10,2);out.fractals=[];for(let i=left;i<completed.length-right;i++){const b=completed[i];let hi=true,lo=true;for(let j=1;j<=left;j++){if(completed[i-j].h>=b.h)hi=false;if(completed[i-j].l<=b.l)lo=false}for(let j=1;j<=right;j++){if(completed[i+j].h>=b.h)hi=false;if(completed[i+j].l<=b.l)lo=false}if(hi)out.fractals.push({i,high:true});if(lo)out.fractals.push({i,high:false})}}
+    if(active.fractals){const left=integer(config.fractals.leftBars,1,10,2),right=integer(config.fractals.rightBars,1,10,2);out.fractals=[];for(let i=left;i<completed.length-right;i++){const b=completed[i];let hi=true,lo=true;for(let j=1;j<=left;j++){if(completed[i-j].h>=b.h)hi=false;if(completed[i-j].l<=b.l)lo=false}for(let j=1;j<=right;j++){if(completed[i+j].h>=b.h)hi=false;if(completed[i+j].l<=b.l)lo=false}if(hi)out.fractals.push({i,high:true});if(lo)out.fractals.push({i,high:false})}}
     if(active.sessions){out.sessions=[];const reached=raw.slice(0,cursorIndex+1);const states={};reached.forEach(b=>{const s=sessionInfo(b.t);if(!s)return;const k=s.date+':'+s.key;states[k]??={...s,start:b.t,end:b.t+60,high:b.h,low:b.l};states[k].end=b.t+60;states[k].high=Math.max(states[k].high,b.h);states[k].low=Math.min(states[k].low,b.l)});out.sessions=Object.values(states)}
-    if(active.sessionBias){const reached=raw.slice(0,cursorIndex+1),cutoff=reached.length?reached[reached.length-1].t+60:0;const prev=m=>aggregate(reached,m).filter(b=>b.t+m*60<=cutoff).at(-1);const d=prev(1440),h=prev(240);if(d&&h){const bull=d.c>d.o&&h.c>h.o,bear=d.c<d.o&&h.c<h.o;out.sessionBias={text:bull?'BULLISH':bear?'BEARISH':d.c===d.o?'MIXED1':'MIXED',color:bull?'#16a34a':bear?'#dc2626':'#808080'}}else out.sessionBias={text:'WAITING',color:'#808080'}}
+    if(active.sessionBias){const reached=raw.slice(0,cursorIndex+1),cutoff=reached.length?reached[reached.length-1].t+60:0;const prev=m=>aggregate(reached,m).filter(b=>b.t+m*60<=cutoff).at(-1);const d=prev(1440),h=prev(240);if(d&&h){const bull=d.c>d.o&&h.c>h.o,bear=d.c<d.o&&h.c<h.o;out.sessionBias={text:bull?'BULLISH':bear?'BEARISH':d.c===d.o?'MIXED':'MIXED',color:bull?'#16a34a':bear?'#dc2626':'#808080'}}else out.sessionBias={text:'WAITING',color:'#808080'}}
     if(active.fvg){const cutoff=raw[cursorIndex]?.t+60||0,cf=config.fvg,cur=detectFvg(data,tf).filter(z=>z.startTime+tf*60<=cutoff),higherTf=Number(cf.higherTimeframe)||15,higher=detectFvg(aggregate(raw.slice(0,cursorIndex+1),higherTf),higherTf).filter(z=>z.startTime+higherTf*60<=cutoff);out.fvg=[...(cf.showCurrent?latestGapPair(cur,cutoff):[]),...(cf.showHigher?latestGapPair(higher,cutoff):[])];}
     if(active.htfCandleViewer||active.pdhPdl){const reached=raw.slice(0,cursorIndex+1),htf=Number(config.htfCandleViewer.timeframe)||240,off=Number(config.htfCandleViewer.marketOffsetHours??3),cur=reached.at(-1);if(cur){const start=bucket(cur.t,htf,off),bars=aggregate(reached.filter(b=>b.t>=start),htf,off);out.htf=bars.at(-1)||null;out.htfPrevious=aggregate(reached,htf,off).filter(b=>b.t<start).at(-1)||null}
       const p=config.pdhPdl,m=Number(p.timeframe)||1440,offset=m===1440?3:0,curBucket=bucket(cur?.t||0,m,offset),bars=aggregate(raw,m,offset);out.previous=bars.filter(b=>b.t<curBucket).at(-1)||null}
@@ -118,7 +120,7 @@
     if(active.bb){(config.bb.instances||[]).forEach(it=>{const a=data['bb_'+it.id]||[];path(a.map(x=>x?.upper),it.color||'#a78bfa',1);path(a.map(x=>x?.mid),it.color||'#8b5cf6',1);path(a.map(x=>x?.lower),it.color||'#a78bfa',1)})}
     if(active.vwap&&data.vwap){const q=config.vwap;path(data.vwap.map(x=>x.value),q.color||'#f59e0b',1.8);if(q.showDeviationBands){[['u1','upper1Color'],['l1','lower1Color'],['u2','upper2Color'],['l2','lower2Color']].forEach(([k,c])=>path(data.vwap.map(x=>x[k]),q[c]||'#f59e0b',1,[4,3]))}}
     if(active.ichimoku&&data.ichi){
-      const q=config.ichimoku,a=data.ichi,disp=bounded(q.displacement,1,500,26);
+      const q=config.ichimoku,a=data.ichi,disp=integer(q.displacement,1,500,26);
       const cloudA=[],cloudB=[];
       a.forEach((v,i)=>{const idx=i+disp;if(idx<D.length){cloudA[idx]=v.spanA;cloudB[idx]=v.spanB}});
       if(q.showCloud){
@@ -143,7 +145,7 @@
       }
       if(q.showTenkan)path(a.map(x=>x.tenkan),'#2962ff',1.2);
       if(q.showKijun)path(a.map(x=>x.kijun),'#f23645',1.2);
-      if(q.showChikou){const lag=[];a.forEach((v,i)=>{if(i>=disp)lag[i-disp]=D[i].c});path(lag,'#8e24aa',1.1)}
+      if(q.showChikou){const lag=[];a.forEach((v,i)=>{if(i>=disp)lag[i-disp]=v.chikou});path(lag,'#8e24aa',1.1)}
       if(q.showCloudOutlines){path(cloudA,'#26a69a',1);path(cloudB,'#ef5350',1)}
     }
     if(active.fractals){(data.fractals||[]).forEach(f=>{if(f.i<i0||f.i>i1)return;const b=D[f.i],x=xOf(f.i),y=py(f.high?b.h:b.l);ctx.fillStyle=f.high?(config.fractals.highColor||'#ef5350'):(config.fractals.lowColor||'#26a69a');ctx.beginPath();ctx.moveTo(x,y+(f.high?-9:9));ctx.lineTo(x-4,y+(f.high?0:0));ctx.lineTo(x+4,y);ctx.closePath();ctx.fill()})}
