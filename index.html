@@ -330,7 +330,7 @@ function setTF(n){tf=n;D=rs(n);calc();N=D.length;yView=null;if(rep)syncReplay();
 // ---------- canvas & helpers
 const cv=$('canvas'),cx=cv.getContext('2d');let W,H,PW,TX=26,AX=66,P=[],M,dp=1;
 const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim(),iv=()=>Math.max(tf,base)*60;
-const xOf=i=>PW-(vw.right-i)*vw.bw;
+const setViewRight=v=>{vw.right=Number.isFinite(v)?Math.max(-1e12,Math.min(1e12,v)):(N+6)};const xOf=i=>PW-(vw.right-i)*vw.bw;
 function fx(t){const n=N;if(t>=D[n-1].t)return xOf(n-1+(t-D[n-1].t)/iv());if(t<=D[0].t)return xOf((t-D[0].t)/iv());let lo=0,hi=n-1;while(hi-lo>1){const m=lo+hi>>1;D[m].t<=t?lo=m:hi=m}return xOf(lo+(t-D[lo].t)/(D[hi].t-D[lo].t))}
 function ft(x){const f=vw.right-(PW-x)/vw.bw,n=N;if(f<=0)return D[0].t+f*iv();if(f>=n-1)return D[n-1].t+(f-n+1)*iv();const i=Math.floor(f);return D[i].t+(f-i)*(D[i+1].t-D[i].t)}
 const py=p=>M.y+10+(M.h-20)*(M.hi-p)/(M.hi-M.lo),yp=y=>M.hi-(y-M.y-10)/(M.h-20)*(M.hi-M.lo),fp=p=>p.toFixed(dec);
@@ -343,8 +343,12 @@ function drawIndicatorDelete(key,x1,y,x2){const bx=x2+15,over=!!(mouse&&Math.abs
 function line(x1,y1,x2,y2,c,w=1,dash=[]){cx.strokeStyle=c;cx.lineWidth=w;cx.setLineDash(dash);cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();cx.setLineDash([])}
 // ---------- draw
 function draw(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);PW=W-AX;
- const bg=css('--bg'),gr=css('--gr'),tx=css('--tx'),mu=css('--mu'),UP=css('--up'),DN=css('--dn');cx.fillStyle=bg;cx.fillRect(0,0,W,H);if(!N)return;layout();
- const n=N,i0=Math.max(0,Math.floor(vw.right-PW/vw.bw)-1),i1=Math.min(n-1,Math.ceil(vw.right)+1);if(i1<i0)return;
+ const bg=css('--bg'),gr=css('--gr'),tx=css('--tx'),mu=css('--mu'),UP=css('--up'),DN=css('--dn');cx.fillStyle=bg;cx.fillRect(0,0,W,H);if(!N)return;
+ if(!Number.isFinite(vw.bw)||vw.bw<=0)vw.bw=8;vw.bw=Math.max(.35,Math.min(60,vw.bw));setViewRight(vw.right);layout();
+ const n=N,left=vw.right-PW/vw.bw,right=vw.right;
+ if(!Number.isFinite(left)||!Number.isFinite(right)){POS_BUTTONS=[];HITS=[];indHitRects=[];return}
+ const i0=Math.max(0,Math.floor(left)-1),i1=Math.min(n-1,Math.ceil(right)+1);
+ if(i1<i0){POS_BUTTONS=[];HITS=[];TLs=[];indHitRects=[];cx.fillStyle=mu;cx.font='13px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('No candles in this area — continue panning to return to market data',PW/2,Math.max(20,H/2));return}
  const autoRange=rng(i0,i1);if(!yView)yView=autoRange;[M.lo,M.hi]=yView;
  // vertical grid + time axis
  const st=Math.max(1,Math.ceil(120/vw.bw));cx.font='12px sans-serif';cx.textAlign='center';cx.textBaseline='middle';
@@ -544,8 +548,8 @@ cv.addEventListener('pointerdown',e=>{if(!N)return;const m=gp(e);mouse=m;const p
  if(h){sel=h.d;snapH();drag={...h,t:ft(m.x),p:yp(m.y),o:clone(h.d)}}else{sel=null;drag={pan:1,x:m.x,y:m.y,r:vw.right,lo:M.lo,hi:M.hi}}draw()});
 cv.addEventListener('pointermove',e=>{const m=gp(e);mouse=m;
  if(drag&&drag.axisY){const span=(drag.hi-drag.lo)*Math.exp((m.y-drag.y)*.012),mid=(drag.hi+drag.lo)/2;yView=[mid-span/2,mid+span/2]}
- else if(drag&&drag.axisX){vw.bw=Math.max(1.5,Math.min(60,drag.bw*Math.exp(-(m.x-drag.x)*.012)));vw.right=drag.anchor+(PW-m.x)/vw.bw}
- else if(drag&&drag.pan){vw.right=drag.r-(m.x-drag.x)/vw.bw;const shift=(m.y-drag.y)*(drag.hi-drag.lo)/(M.h-20);yView=[drag.lo+shift,drag.hi+shift]}
+ else if(drag&&drag.axisX){vw.bw=Math.max(1.5,Math.min(60,drag.bw*Math.exp(-(m.x-drag.x)*.012)));setViewRight(drag.anchor+(PW-m.x)/vw.bw)}
+ else if(drag&&drag.pan){setViewRight(drag.r-(m.x-drag.x)/vw.bw);const shift=(m.y-drag.y)*(drag.hi-drag.lo)/(M.h-20);yView=[drag.lo+shift,drag.hi+shift]}
  else if(drag&&drag.ord){drag.ord[drag.f]=+yp(m.y).toFixed(dec)}
  else if(drag){const d=drag.d,o=drag.o,dt=ft(m.x)-drag.t,dp=yp(m.y)-drag.p;
   if(d.k=='pos'){if(drag.m=='m'){d.t1=o.t1+dt;d.t2=o.t2+dt;d.e=o.e+dp;d.s=o.s+dp;d.g=o.g+dp}else if(drag.m=='w')d.t2=Math.max(d.t1+iv(),o.t2+dt);else d[drag.m]=o[drag.m]+dp}
@@ -556,14 +560,14 @@ cv.addEventListener('pointerup',e=>{const m=gp(e);if(pend&&Math.hypot(m.x-pend.x
 cv.addEventListener('pointerleave',()=>{mouse=null;draw()});cv.addEventListener('dblclick',e=>{if(!N)return;const m=gp(e);if(m.x>=PW){yView=null;draw();return;}if(tool!='cur')return;const h=hit(m.x,m.y);if(!h)return;e.preventDefault();sel=h.d;openDrawingSettings(h.d,m.x+12,m.y+12);draw()});
 cv.addEventListener('wheel',e=>{
  e.preventDefault();e.stopPropagation();if(!N||!M)return;
- const m=gp(e),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?cv.clientHeight:1),factor=Math.exp(delta*.0015);
+ const m=gp(e),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?cv.clientHeight:1),factor=Math.exp(Math.max(-20,Math.min(20,delta*.0015)));
  if(m.x>=PW||e.shiftKey||e.ctrlKey){
   const anchor=yp(m.y),span=(M.hi-M.lo)*factor;
   yView=[anchor+(M.lo-anchor)*factor,anchor+(M.hi-anchor)*factor];
  }else{
   const oldBw=vw.bw,anchorIndex=vw.right-(PW-m.x)/oldBw;
   const nextBw=Math.max(.35,Math.min(60,oldBw/factor));
-  vw.bw=nextBw;vw.right=anchorIndex+(PW-m.x)/nextBw;
+  vw.bw=nextBw;setViewRight(anchorIndex+(PW-m.x)/nextBw);
  }
  draw();
 },{passive:false});
