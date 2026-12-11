@@ -97,39 +97,45 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 
 /* New Backtest workflow */
 #brp{display:none!important}
-#bim{background:#456b91;color:#fff;font-weight:700!important;padding:9px 14px;border-radius:8px}
-#bim:hover{background:#395c80}
+#bim{background:#2962ff;color:#fff;font-weight:700!important;padding:9px 14px;border-radius:8px}
+#bim:hover{background:#1e53d5}
 #tp .account-strip{margin-bottom:10px}
-.nb-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(25,35,48,.34);align-items:center;justify-content:center;padding:18px}
+.nb-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.35);align-items:center;justify-content:center;padding:18px}
 .nb-overlay.open{display:flex}
-.nb-dialog{width:min(820px,calc(100vw - 28px));max-height:calc(100vh - 36px);overflow:auto;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:12px;box-shadow:0 18px 48px rgba(30,41,59,.18)}
+.nb-dialog{width:min(820px,calc(100vw - 28px));max-height:calc(100vh - 36px);overflow:auto;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:12px;box-shadow:0 18px 48px #0004}
 .nb-head{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;background:var(--pn);color:var(--tx);border-bottom:1px solid var(--bd)}
 .nb-head strong{font-size:18px}.nb-head button{color:var(--mu);font-size:22px}
+.nb-subtitle{color:var(--mu);margin-top:5px}
 .nb-steps{display:flex;align-items:center;gap:8px;padding:18px 24px 10px;color:var(--mu);font-weight:600}
 .nb-step{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .nb-num{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--hv);font-weight:700}
-.nb-step.active{color:#456b91}.nb-step.active .nb-num{background:#e8eef4;color:#456b91}
+.nb-step.active{color:#2962ff}.nb-step.active .nb-num{background:var(--hv);color:#2962ff}
 .nb-line{height:1px;background:var(--bd);flex:1}
 .nb-content{padding:8px 24px 20px}
 .nb-upload-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
-.nb-drop{min-height:158px;border:1.5px dashed #aeb8c4;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;cursor:pointer;padding:16px}
-.nb-drop:hover,.nb-drop.drag{border-color:#7894ad;background:#7894ad0b}
+.nb-drop{min-height:158px;border:1.5px dashed var(--bd);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;cursor:pointer;padding:16px;background:var(--pn);color:var(--tx)}
+.nb-drop:hover,.nb-drop.drag{border-color:#2962ff;background:var(--hv)}
 .nb-drop .cloud{font-size:34px;color:var(--mu)}
 .nb-muted{font-size:12px;color:var(--mu);line-height:1.5}
-.nb-validation{border:1px solid var(--bd);border-radius:10px;padding:14px;line-height:1.8;font-size:13px}
-.nb-validation.ok{background:#16a34a12;border-color:#16a34a66}
-.nb-validation.bad{background:#ef444412;border-color:#ef444466}
+.nb-validation{border:1px solid var(--bd);border-radius:10px;padding:14px;line-height:1.8;font-size:13px;background:var(--pn);color:var(--tx)}
+.nb-validation.ok{background:var(--hv);border-color:var(--bd)}
+.nb-validation.ok strong{color:var(--up)}
+.nb-validation.bad{background:var(--hv);border-color:var(--bd)}
+.nb-validation.bad strong{color:var(--dn)}
 .nb-validation strong{display:block;margin-bottom:5px}
 .nb-section{border-top:1px solid var(--bd);margin-top:16px;padding-top:15px}
 .nb-section-title{font-weight:700;margin-bottom:12px}
 .nb-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .nb-field{display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--mu)}
 .nb-field input{width:100%;height:38px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:8px 10px}
-.nb-info{grid-column:span 1;border:1px solid var(--bd);background:var(--hv);border-radius:8px;padding:10px;font-size:12px;line-height:1.6}
+.nb-info{grid-column:span 1;border:1px solid var(--bd);background:var(--hv);border-radius:8px;padding:10px;font-size:12px;line-height:1.6;color:var(--tx)}
 .nb-actions{display:flex;justify-content:space-between;gap:10px;padding:14px 24px 20px;border-top:1px solid var(--bd)}
 .nb-actions button{min-width:112px;justify-content:center;border:1px solid var(--bd);border-radius:8px;padding:11px 16px}
-.nb-actions .primary{background:#456b91;color:#fff;border-color:#456b91;font-weight:700}
+.nb-actions button:hover{background:var(--hv)}
+.nb-actions .primary{background:#2962ff;color:#fff;border-color:#2962ff;font-weight:700}
+.nb-actions .primary:hover{background:#1e53d5}
 .nb-actions .primary:disabled{opacity:.4;cursor:not-allowed}
+.nb-actions .primary:disabled:hover{background:#2962ff}
 .nb-report{width:min(480px,calc(100vw - 28px))}
 .nb-report .nb-content{line-height:1.6}
 .nb-report-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
@@ -167,7 +173,7 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 
 <div id="newBacktestModal" class="nb-overlay" aria-hidden="true">
  <div class="nb-dialog" role="dialog" aria-modal="true" aria-labelledby="nbTitle">
-  <div class="nb-head"><div><strong id="nbTitle">＋ New Backtest</strong><div class="nb-muted" style="color:#dce7ff;margin-top:5px">Import market data and configure your risk limits</div></div><button id="nbClose" type="button" aria-label="Close">×</button></div>
+  <div class="nb-head"><div><strong id="nbTitle">＋ New Backtest</strong><div class="nb-muted nb-subtitle">Import market data and configure your risk limits</div></div><button id="nbClose" type="button" aria-label="Close">×</button></div>
   <div class="nb-steps"><div class="nb-step active" id="nbStep1"><span class="nb-num">1</span> Import CSV</div><div class="nb-line"></div><div class="nb-step" id="nbStep2"><span class="nb-num">2</span> Account Settings</div><div class="nb-line"></div><div class="nb-step" id="nbStep3"><span class="nb-num">3</span> Start Backtest</div></div>
   <div class="nb-content">
    <section id="nbImport">
@@ -195,7 +201,7 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 </div>
 <div id="riskStopModal" class="nb-overlay" aria-hidden="true">
  <div class="nb-dialog nb-report" role="dialog" aria-modal="true" aria-labelledby="riskTitle">
-  <div class="nb-head" style="background:#b42332"><strong id="riskTitle">Backtest stopped — Risk limit exceeded</strong></div>
+  <div class="nb-head"><strong id="riskTitle">Backtest stopped — Risk limit exceeded</strong><button id="riskClose" type="button" aria-label="Close">×</button></div>
   <div class="nb-content"><div id="riskMessage">A configured drawdown limit has been breached.</div><div class="nb-report-stats"><div><small>Daily drawdown</small><strong id="riskDaily">—</strong></div><div><small>Maximum drawdown</small><strong id="riskMax">—</strong></div><div><small>Equity</small><strong id="riskEquity">—</strong></div><div><small>Initial capital</small><strong id="riskCapital">—</strong></div></div><div class="nb-muted">Your completed trades and account history will be preserved in the analytics report.</div></div>
   <div class="nb-actions"><button id="riskSave" class="primary" type="button">Save Analytics Report</button><button id="riskRestart" type="button">Restart Backtest</button></div>
  </div>
@@ -670,29 +676,59 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
    if(!raw.length)throw new Error('No candles fall inside the selected date range.');
    acct.init=config.capital;acct.bal=config.capital;TR=[];OP=[];PO=[];tid=1;rep=0;playing=0;Rr=0;pick=0;
    setTF(tf);D=rs(tf);N=D.length;
-   var firstDayCount=Math.max(1,lb(D,rangeStart+86400));
+   var firstIndex=lb(raw,rangeStart);
+   if(firstIndex>=raw.length)throw new Error('No candle exists on the configured starting date.');
    peak=config.capital;dayStart=config.capital;dayStamp='';riskNow={daily:0,max:0,equity:config.capital};stopped=false;
    save();rl();draw();
    startReplay(0);
-   N=firstDayCount;vw.right=N+6;draw();
    byId('pk').style.display='none';
    stagedText=null;
   }catch(err){alert('Unable to start backtest: '+err.message)}
  }
  function equityAt(price){var floating=0;for(var i=0;i<OP.length;i++)floating+=fl(OP[i],price);return acct.bal+floating}
+ function contextCountFor(ts){
+  var d=new Date(ts*1000),end=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1)/1000;
+  return Math.max(1,lb(D,end));
+ }
  startReplay=function(i){
-  stopped=false;playing=0;originalStart(i);
-  var bar=raw[Rr-1];dayStamp=new Date(bar.t*1000).toISOString().slice(0,10);dayStart=equityAt(bar.c);peak=Math.max(peak,dayStart);
+  if(!config){originalStart(i);return}
+  stopped=false;playing=0;pick=0;
+  var firstTs=Date.parse(config.start+'T00:00:00Z')/1000;
+  var firstIndex=lb(raw,firstTs);
+  if(firstIndex>=raw.length)throw new Error('No candle exists on the configured starting date.');
+  Rr=firstIndex+1;
+  rep=1;N=contextCountFor(raw[firstIndex].t);
+  dayStamp=new Date(raw[firstIndex].t*1000).toISOString().slice(0,10);
+  dayStart=acct.bal;peak=acct.bal;
+  document.body.classList.add('rep');
+  byId('rpl').textContent='▶';byId('pk').style.display='none';
+  vw.right=N+6;rl();draw();
+ };
+ var originalSetTF=setTF;
+ setTF=function(n){
+  if(!config||!rep){originalSetTF(n);return}
+  tf=n;D=rs(n);calc();yView=null;
+  var current=raw[Math.max(0,Rr-1)];
+  N=current?contextCountFor(current.t):Math.max(1,lb(D,Date.parse(config.start+'T00:00:00Z')/1000+86400));
+  vw.right=N+6;draw();
+  document.querySelectorAll('#tfs button').forEach(function(b){b.classList.toggle('on',+b.dataset.m==tf)});
  };
  step=function(){
   if(stopped)return false;
-  if(config&&rep&&Rr>0){var current=raw[Rr-1],endTime=Date.parse(config.end+'T23:59:59Z')/1000;if(current&&current.t>=endTime){playing=0;byId('rpl').textContent='▶';return false}}
-  var ok=originalStep();
-  if(!ok||!config||!rep||Rr<=0)return ok;
-  var bar=raw[Rr-1],stamp=new Date(bar.t*1000).toISOString().slice(0,10),equity=equityAt(bar.c);
-  if(stamp!==dayStamp){dayStamp=stamp;dayStart=equity}
+  if(!config||!rep)return originalStep();
+  if(Rr>=raw.length){playing=0;byId('rpl').textContent='▶';return false}
+  var bar=raw[Rr++];
+  var stamp=new Date(bar.t*1000).toISOString().slice(0,10);
+  if(stamp!==dayStamp){
+   dayStamp=stamp;dayStart=equityAt(bar.o);
+   var oldN=N;N=contextCountFor(bar.t);
+   if(vw.right>=oldN+5)vw.right+=N-oldN;
+  }
+  engine(bar);
+  var equity=equityAt(bar.c);
   if(equity>peak)peak=equity;
-  var daily=dayStart>0?Math.max(0,(dayStart-equity)/dayStart):0,maxLoss=peak>0?Math.max(0,(peak-equity)/peak):0;
+  var daily=dayStart>0?Math.max(0,(dayStart-equity)/dayStart):0;
+  var maxLoss=peak>0?Math.max(0,(peak-equity)/peak):0;
   riskNow={daily:daily,max:maxLoss,equity:equity};
   if(daily>=config.daily/100||maxLoss>=config.max/100){
    stopped=true;playing=0;byId('rpl').textContent='▶';
@@ -703,8 +739,9 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   }
   return true;
  };
+ byId('riskClose').onclick=function(){hide(riskModal)};
  byId('riskSave').onclick=function(){save();localStorage.setItem('cl_last_risk_report',JSON.stringify({config:config,risk:riskNow,trades:TR,init:acct.init,symbol:config.symbol}));window.open('analytics.html','_blank');hide(riskModal)};
- byId('riskRestart').onclick=function(){hide(riskModal);stopped=false;TR=[];OP=[];PO=[];acct.init=config.capital;acct.bal=config.capital;tid=1;save();rl();draw();pick=1;byId('pk').style.display='block';byId('pk').textContent='Select a candle to start the new backtest.';peak=config.capital;dayStart=config.capital;dayStamp='';riskNow={daily:0,max:0,equity:config.capital}};
+ byId('riskRestart').onclick=function(){hide(riskModal);stopped=false;TR=[];OP=[];PO=[];acct.init=config.capital;acct.bal=config.capital;tid=1;rep=0;Rr=0;save();rl();peak=config.capital;dayStart=config.capital;dayStamp='';riskNow={daily:0,max:0,equity:config.capital};startReplay(0)};
  resetWizard();
 })();
 </script></body></html>
