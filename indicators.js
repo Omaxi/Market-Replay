@@ -1,0 +1,124 @@
+/* Market Replay indicator port.
+ * Calculation rules and replay-safety are adapted from OmaxFX/TradePast Pro
+ * src/components/IndicatorsPanel.jsx and its timeframe/fvg/marketClock utilities.
+ * Market Replay owns the presentation: this module uses its native canvas,
+ * theme variables, OHLC data shape and existing dropdown menu.
+ */
+(() => {
+  'use strict';
+  const DEFINITIONS = [
+    ['ma','Moving Average'],['bb','Bollinger Bands'],['rsi','RSI'],
+    ['atr','ATR'],['adx','ADX'],['vwap','VWAP'],['fractals','Fractals'],
+    ['sessions','Sessions'],['sessionBias','Session Bias (TradeSharpe)'],
+    ['fvg','Fair Value Gaps'],['htfCandleViewer','HTF Candle Viewer'],
+    ['pdhPdl','Previous Candle High/Low'],['ichimoku','Ichimoku Cloud']
+  ];
+  const DEFAULTS = {
+    ma:{instances:[{id:'ema9',period:9,method:'EMA',color:'#f59e0b'},{id:'ema21',period:21,method:'EMA',color:'#38bdf8'}]},
+    bb:{instances:[{id:'bb20',period:20,multiplier:2,color:'#a78bfa'}]},
+    rsi:{period:14},atr:{period:14},adx:{period:14},
+    vwap:{showDeviationBands:false,color:'#f59e0b',upper1Color:'#f59e0b',lower1Color:'#f59e0b',upper2Color:'#c084fc',lower2Color:'#c084fc'},
+    fractals:{leftBars:2,rightBars:2,highColor:'#ef5350',lowColor:'#26a69a'},
+    fvg:{showCurrent:true,showHigher:true,higherTimeframe:15},
+    htfCandleViewer:{timeframe:240,marketOffsetHours:3},
+    pdhPdl:{timeframe:1440,showHigh:true,showLow:true,showOpen:false,showClose:true},
+    sessionBias:{},
+    ichimoku:{tenkan:9,kijun:26,senkouB:52,displacement:26,showTenkan:true,showKijun:true,showChikou:true,showCloud:true,showCloudOutlines:false}
+  };
+  const safeLoad=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')||fallback}catch{return fallback}};
+  const active=safeLoad('mr-indicator-active',{});
+  const config={...DEFAULTS,...safeLoad('mr-indicator-config',{} )};
+  for(const k of Object.keys(DEFAULTS)) config[k]={...DEFAULTS[k],...(config[k]||{})};
+  const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+  const bounded=(v,min,max,fallback)=>Math.max(min,Math.min(max,Number(v)||fallback));
+  const bucket=(t,m,offset=3)=>{const sec=m*60,off=offset*3600,week=m===10080?4*86400:0;return Math.floor((t+off-week)/sec)*sec+week-off};
+  function aggregate(data,m,offset=3){
+    if(m<=1)return data;const out=[];let cur=null;
+    for(const b of data){const k=bucket(b.t,m,offset);if(!cur||cur.t!==k){if(cur)out.push(cur);cur={...b,t:k};}
+      else{cur.h=Math.max(cur.h,b.h);cur.l=Math.min(cur.l,b.l);cur.c=b.c;cur.v=(cur.v||0)+(b.v||0)}}
+    if(cur)out.push(cur);return out;
+  }
+  function sessionInfo(t){
+    const d=new Date((t+10800)*1000),h=d.getUTCHours();let key,label;
+    if(h>=1&&h<11){key='asia';label='ASIA'}else if(h>=11&&h<16){key='london';label='LONDON'}else{key='newyork';label='NEW YORK'}
+    if(key==='newyork'&&h<1)d.setUTCDate(d.getUTCDate()-1);
+    return{key,label,date:[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()].join('-')};
+  }
+  function detectFvg(candles,tf){
+    if(candles.length<3)return[];const zones=[],bull=[],bear=[];
+    for(let i=2;i<candles.length;i++){
+      const a=candles[i-2],b=candles[i-1],c=candles[i];
+      for(let j=bull.length-1;j>=0;j--)if(c.c<bull[j].bottom)bull[j].mitigatedAt=c.t;
+      for(let j=bear.length-1;j>=0;j--)if(c.c>bear[j].top)bear[j].mitigatedAt=c.t;
+      let direction,top,bottom;
+      if(c.l>a.h&&b.c>a.h){direction='bullish';top=c.l;bottom=a.h}
+      else if(c.h<a.l&&b.c<a.l&&c.h!==0){direction='bearish';top=a.l;bottom=c.h}
+      if(!direction||top<=bottom)continue;
+      const z={id:tf+':'+c.t+':'+direction,direction,top,bottom,startTime:c.t,anchorTime:a.t,mitigatedAt:null,timeframe:tf};
+      zones.push(z);(direction==='bullish'?bull:bear).push(z);
+    }return zones;
+  }
+  function latestGapPair(zones,cutoff){
+    let activeGap=null,mitigated=null;
+    zones.filter(z=>z.startTime<=cutoff).sort((a,b)=>a.startTime-b.startTime).forEach(z=>{
+      const closed=z.mitigatedAt!=null&&z.mitigatedAt+z.timeframe*60<=cutoff;
+      if(closed)mitigated={...z,isIFVG:true};else activeGap={...z,isIFVG:false};
+    });return[activeGap,mitigated].filter(Boolean);
+  }
+  function calculate(data,raw,tf,cursorIndex){
+    const completed=data.slice(0,-1),C=completed.map(b=>b.c),out={};
+    const period=k=>bounded(config[k]?.period,2,500,14);
+    if(active.ma){(config.ma.instances||[]).forEach((it)=>{
+      const p=bounded(it.period,2,500,20),alpha=2/(p+1);let e=null;
+      out['ma_'+it.id]=completed.map((b,i)=>{if(i+1<p)return null;if(it.method==='EMA'){if(e==null)e=avg(C.slice(0,p));else e=C[i]*alpha+e*(1-alpha);return e;}return avg(C.slice(i-p+1,i+1));});
+    });}
+    if(active.bb){(config.bb.instances||[]).forEach(it=>{const p=bounded(it.period,2,500,20),mult=bounded(it.multiplier,.1,10,2);
+      out['bb_'+it.id]=completed.map((b,i)=>{if(i+1<p)return null;const w=C.slice(i-p+1,i+1),m=avg(w),sd=Math.sqrt(avg(w.map(v=>(v-m)**2)));return{mid:m,upper:m+mult*sd,lower:m-mult*sd}})});
+    }
+    if(active.ichimoku){
+      const q=config.ichimoku,mid=(i,n)=>{if(i+1<n)return null;let h=-Infinity,l=Infinity;for(let j=i-n+1;j<=i;j++){h=Math.max(h,completed[j].h);l=Math.min(l,completed[j].l)}return(h+l)/2};
+      out.ichi=completed.map((b,i)=>({t:b.t,tenkan:mid(i,q.tenkan),kijun:mid(i,q.kijun),spanB:mid(i,q.senkouB),spanA:(mid(i,q.tenkan)+mid(i,q.kijun))/2,chikou:i>=q.displacement?C[i-q.displacement]:null}));
+    }
+    if(active.vwap){let day='',pv=0,vol=0,p2=0;out.vwap=completed.map(b=>{
+      const key=new Date((b.t+10800)*1000).toISOString().slice(0,10);if(key!==day){day=key;pv=0;vol=0;p2=0}
+      const v=b.v>0?b.v:1,tp=(b.h+b.l+b.c)/3;pv+=tp*v;p2+=tp*tp*v;vol+=v;const value=pv/vol,sd=Math.sqrt(Math.max(0,p2/vol-value*value));return{value,u1:value+sd,l1:value-sd,u2:value+2*sd,l2:value-2*sd};
+    })}
+    const needDmi=active.rsi||active.atr||active.adx;
+    if(needDmi){
+      const tr=[],g=[],l=[],pdm=[],mdm=[];
+      completed.forEach((b,i)=>{const prev=completed[i-1],change=prev?b.c-prev.c:0;g.push(Math.max(change,0));l.push(Math.max(-change,0));tr.push(prev?Math.max(b.h-b.l,Math.abs(b.h-prev.c),Math.abs(b.l-prev.c)):b.h-b.l);const up=prev?b.h-prev.h:0,down=prev?prev.l-b.l:0;pdm.push(up>down&&up>0?up:0);mdm.push(down>up&&down>0?down:0)});
+      if(active.atr){const p=period('atr');let sm=0;out.atr=completed.map((b,i)=>{if(i<p-1)return null;if(i===p-1)sm=avg(tr.slice(0,p));else sm=(sm*(p-1)+tr[i])/p;return sm})}
+      if(active.rsi){const p=period('rsi');let ag=0,al=0;out.rsi=completed.map((b,i)=>{if(i<p)return null;if(i===p){ag=avg(g.slice(1,p+1));al=avg(l.slice(1,p+1))}else{ag=(ag*(p-1)+g[i])/p;al=(al*(p-1)+l[i])/p}return al===0?(ag===0?50:100):100-100/(1+ag/al)})}
+      if(active.adx){const p=period('adx');let st=0,sp=0,sm=0,adx=null,dx=[];out.adx=completed.map((b,i)=>{if(i<p)return null;if(i===p){st=tr.slice(1,p+1).reduce((a,v)=>a+v,0);sp=pdm.slice(1,p+1).reduce((a,v)=>a+v,0);sm=mdm.slice(1,p+1).reduce((a,v)=>a+v,0)}else{st-=st/p;st+=tr[i];sp-=sp/p;sp+=pdm[i];sm-=sm/p;sm+=mdm[i]}const plus=st?100*sp/st:0,minus=st?100*sm/st:0,x=plus+minus?100*Math.abs(plus-minus)/(plus+minus):0;dx.push(x);if(dx.length<p)return null;if(adx==null)adx=avg(dx.slice(-p));else adx=(adx*(p-1)+x)/p;return adx})}
+    }
+    if(active.fractals){const left=bounded(config.fractals.leftBars,1,10,2),right=bounded(config.fractals.rightBars,1,10,2);out.fractals=[];for(let i=left;i<completed.length-right;i++){const b=completed[i];let hi=true,lo=true;for(let j=1;j<=left;j++){if(completed[i-j].h>=b.h)hi=false;if(completed[i-j].l<=b.l)lo=false}for(let j=1;j<=right;j++){if(completed[i+j].h>=b.h)hi=false;if(completed[i+j].l<=b.l)lo=false}if(hi)out.fractals.push({i,high:true});if(lo)out.fractals.push({i,high:false})}}
+    if(active.sessions){out.sessions=[];const reached=raw.slice(0,cursorIndex+1);const states={};reached.forEach(b=>{const s=sessionInfo(b.t),k=s.date+':'+s.key;states[k]??={...s,start:b.t,end:b.t+60,high:b.h,low:b.l};states[k].end=b.t+60;states[k].high=Math.max(states[k].high,b.h);states[k].low=Math.min(states[k].low,b.l)});out.sessions=Object.values(states)}
+    if(active.sessionBias){const reached=raw.slice(0,cursorIndex+1),cutoff=reached.length?reached[reached.length-1].t+60:0;const prev=m=>aggregate(reached,m).filter(b=>b.t+m*60<=cutoff).at(-1);const d=prev(1440),h=prev(240);if(d&&h){const bull=d.c>d.o&&h.c>h.o,bear=d.c<d.o&&h.c<h.o;out.sessionBias={text:bull?'BULLISH':bear?'BEARISH':d.c===d.o?'MIXED1':'MIXED',color:bull?'#16a34a':bear?'#dc2626':'#808080'}}else out.sessionBias={text:'WAITING',color:'#808080'}}
+    if(active.fvg){const cutoff=raw[cursorIndex]?.t+60||0,cf=config.fvg,cur=detectFvg(data,tf).filter(z=>z.startTime+tf*60<=cutoff),higherTf=Number(cf.higherTimeframe)||15,higher=detectFvg(aggregate(raw.slice(0,cursorIndex+1),higherTf),higherTf).filter(z=>z.startTime+higherTf*60<=cutoff);out.fvg=[...(cf.showCurrent?latestGapPair(cur,cutoff):[]),...(cf.showHigher?latestGapPair(higher,cutoff):[])];}
+    if(active.htfCandleViewer||active.pdhPdl){const reached=raw.slice(0,cursorIndex+1),htf=Number(config.htfCandleViewer.timeframe)||240,off=Number(config.htfCandleViewer.marketOffsetHours??3),cur=reached.at(-1);if(cur){const start=bucket(cur.t,htf,off),bars=aggregate(reached.filter(b=>b.t>=start),htf,off);out.htf=bars.at(-1)||null;out.htfPrevious=aggregate(reached,htf,off).filter(b=>b.t<start).at(-1)||null}
+      const p=config.pdhPdl,m=Number(p.timeframe)||1440,offset=m===1440?3:0,curBucket=bucket(cur?.t||0,m,offset),bars=aggregate(raw,m,offset);out.previous=bars.filter(b=>b.t<curBucket).at(-1)||null}
+    return out;
+  }
+  function render(env){
+    const {ctx,cx,cy,py,xOf,D,raw,tf,cursorIndex,i0,i1,PW,H,TX,M,css,fp,line,ind}=env;
+    if(!D.length||!M)return;
+    const data=calculate(D,raw,tf,cursorIndex),lastIndex=Math.min(i1,D.length-1);
+    const path=(values,color,width=1.5,dash=[])=>{ctx.save();ctx.beginPath();let begun=false;values.forEach((v,i)=>{if(!Number.isFinite(v)||i<i0||i>i1){begun=false;return}const x=xOf(i),y=py(v);if(!Number.isFinite(x)||!Number.isFinite(y)){begun=false;return}if(!begun){ctx.moveTo(x,y);begun=true}else ctx.lineTo(x,y)});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.restore()};
+    if(active.ma){(config.ma.instances||[]).forEach(it=>{const a=data['ma_'+it.id]||[];path(a,it.color||'#f59e0b',1.6)})}
+    if(active.bb){(config.bb.instances||[]).forEach(it=>{const a=data['bb_'+it.id]||[];path(a.map(x=>x?.upper),it.color||'#a78bfa',1);path(a.map(x=>x?.mid),it.color||'#8b5cf6',1);path(a.map(x=>x?.lower),it.color||'#a78bfa',1)})}
+    if(active.vwap&&data.vwap){const q=config.vwap;path(data.vwap.map(x=>x.value),q.color||'#f59e0b',1.8);if(q.showDeviationBands){[['u1','upper1Color'],['l1','lower1Color'],['u2','upper2Color'],['l2','lower2Color']].forEach(([k,c])=>path(data.vwap.map(x=>x[k]),q[c]||'#f59e0b',1,[4,3]))}}
+    if(active.ichimoku&&data.ichi){const q=config.ichimoku,a=data.ichi;const cloudA=[],cloudB=[];a.forEach((v,i)=>{const idx=i+q.displacement;if(idx>=D.length)return;cloudA[idx]=v.spanA;cloudB[idx]=v.spanB});if(q.showCloud){for(let i=Math.max(1,i0);i<=Math.min(i1,D.length-1);i++){if(!Number.isFinite(cloudA[i])||!Number.isFinite(cloudB[i]))continue;const x=xOf(i),y1=py(cloudA[i]),y2=py(cloudB[i]);ctx.fillStyle=cloudA[i]>=cloudB[i]?'rgba(38,166,154,.14)':'rgba(239,83,80,.14)';ctx.fillRect(x-2,Math.min(y1,y2),Math.max(2,Math.abs(xOf(i)-xOf(i-1))),Math.max(1,Math.abs(y2-y1)))}}if(q.showTenkan)path(a.map(x=>x.tenkan),'#2962ff',1.2);if(q.showKijun)path(a.map(x=>x.kijun),'#f23645',1.2);if(q.showChikou){const lag=[];a.forEach((v,i)=>{if(i>=q.displacement)lag[i-q.displacement]=D[i].c});path(lag,'#8e24aa',1.1)}if(q.showCloudOutlines){path(cloudA,'#26a69a',1);path(cloudB,'#ef5350',1)}}
+    if(active.fractals){(data.fractals||[]).forEach(f=>{if(f.i<i0||f.i>i1)return;const b=D[f.i],x=xOf(f.i),y=py(f.high?b.h:b.l);ctx.fillStyle=f.high?(config.fractals.highColor||'#ef5350'):(config.fractals.lowColor||'#26a69a');ctx.beginPath();ctx.moveTo(x,y+(f.high?-9:9));ctx.lineTo(x-4,y+(f.high?0:0));ctx.lineTo(x+4,y);ctx.closePath();ctx.fill()})}
+    if(active.sessions){const colors={asia:'#64748b',london:'#38bdf8',newyork:'#f97316'};(data.sessions||[]).forEach(s=>{const x1=xOf(Math.max(0,D.findIndex(b=>b.t>=s.start))),x2=xOf(Math.min(D.length-1,D.findIndex(b=>b.t>=s.end)-1<0?lastIndex:D.findIndex(b=>b.t>=s.end)-1));if(!Number.isFinite(x1)||!Number.isFinite(x2))return;const y1=py(s.high),y2=py(s.low),color=colors[s.key];ctx.save();ctx.globalAlpha=.14;ctx.fillStyle=color;ctx.fillRect(x1,Math.min(y1,y2),Math.max(1,x2-x1),Math.max(1,Math.abs(y2-y1)));ctx.globalAlpha=.85;ctx.strokeStyle=color;ctx.setLineDash([1,3]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);ctx.moveTo(x1,y2);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();if(s.end<=raw[cursorIndex]?.t+60){ctx.fillStyle=color;ctx.font='10px sans-serif';ctx.fillText(s.label,(x1+x2)/2,Math.max(12,Math.min(y1,y2)-5))}})}
+    if(active.fvg){(data.fvg||[]).forEach(z=>{const start=z.anchorTime||z.startTime,end=raw[cursorIndex]?.t+60||z.startTime+tf*60,x1=env.timeX?env.timeX(start):xOf(Math.max(0,D.findIndex(b=>b.t>=start))),x2=env.timeX?env.timeX(end):xOf(lastIndex);if(!Number.isFinite(x1)||!Number.isFinite(x2))return;const bullish=z.direction==='bullish',color=z.isIFVG?'#9ca3af':bullish?'#22c55e':'#ef4444';ctx.save();ctx.globalAlpha=z.isIFVG?.12:.16;ctx.fillStyle=color;ctx.fillRect(x1,py(z.top),Math.max(2,x2-x1),py(z.bottom)-py(z.top));ctx.globalAlpha=.85;ctx.strokeStyle=color;ctx.setLineDash([3,3]);ctx.strokeRect(x1,py(z.top),Math.max(2,x2-x1),py(z.bottom)-py(z.top));ctx.restore()})}
+    if(active.pdhPdl&&data.previous){const q=config.pdhPdl,b=data.previous;[['showHigh','h','Previous High','#3b82f6'],['showLow','l','Previous Low','#3b82f6'],['showOpen','o','Previous Open','#d946ef'],['showClose','c','Previous Close','#f59e0b']].forEach(([flag,k,label,color])=>{if(!q[flag])return;const y=py(b[k]);line(0,y,PW,y,color,1,[5,4]);ctx.fillStyle=color;ctx.font='10px sans-serif';ctx.fillText(label,8,y-3)})}
+    if(active.htfCandleViewer&&data.htf){const b=data.htf,prev=data.htfPrevious,spacing=18,x=Math.min(PW-24,xOf(lastIndex)+Math.max(100,spacing*5));const candle=(c,xx)=>{if(!c)return;const col=c.c>=c.o?'#26a69a':'#ef4444',yo=py(c.o),yc=py(c.c),yh=py(c.h),yl=py(c.l);ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.fillRect(xx-7,Math.min(yo,yc),14,Math.max(1.5,Math.abs(yc-yo)));ctx.beginPath();ctx.moveTo(xx,yh);ctx.lineTo(xx,yl);ctx.stroke()};candle(prev,x-26);candle(b,x)}
+    if(active.sessionBias&&data.sessionBias){ctx.fillStyle=data.sessionBias.color;ctx.font='600 11px sans-serif';ctx.fillText('SESSION BIAS  '+data.sessionBias.text,Math.max(8,PW-170),H-TX-12)}
+    // Oscillator readouts retain the source calculation and are displayed in
+    // Market Replay's existing lower legend area rather than introducing a new UI skin.
+    const labels=[];for(const k of ['rsi','atr','adx'])if(active[k]){const v=data[k]?.filter(Number.isFinite).at(-1);if(Number.isFinite(v))labels.push(k.toUpperCase()+' '+v.toFixed(2))}
+    if(labels.length){ctx.fillStyle=css('--mu');ctx.font='11px sans-serif';ctx.fillText(labels.join('   '),12,H-TX-24)}
+  }
+  function persist(){try{localStorage.setItem('mr-indicator-active',JSON.stringify(active));localStorage.setItem('mr-indicator-config',JSON.stringify(config))}catch{}}
+  window.MRIndicators={definitions:DEFINITIONS,active,config,toggle(key){active[key]=!active[key];persist()},render,persist,calculate};
+})();
