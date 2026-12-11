@@ -220,6 +220,11 @@ input[type="number"]::-webkit-outer-spin-button{
 }
 
 
+/* Keep drawing history controls in the main top bar, not in the drawing tool rail. */
+#history-controls{display:flex;align-items:center;gap:2px;margin-left:2px}
+#history-controls button{width:30px;height:30px;padding:5px;justify-content:center;color:var(--mu);border-radius:6px}
+#history-controls button:hover{color:var(--tx);background:var(--hv)}
+#history-controls svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* Market Replay redesigned workspace header and fixed bottom status/replay bar */
 #top{height:54px;min-height:54px;gap:8px;padding:0 16px}
 #app-name{font-size:16px;font-weight:750;letter-spacing:-.35px;white-space:nowrap;margin-right:14px;color:var(--tx)}
@@ -329,7 +334,7 @@ input[type="number"]::-webkit-outer-spin-button{
 <div id="tfs"></div>
 <div class="dd"><button id="bct"><svg id="i-c"></svg><span id="ctn">Candles</span> ▾</button><div class="menu" id="cm"></div></div>
 <div class="dd"><button id="bin"><svg id="i-p"></svg>Indicators</button><div class="menu" id="im"></div></div>
-<button id="brp"><svg id="i-rp"></svg>Replay</button><button id="bnl" style="font-weight:600">Analytics</button><span class="sp"></span>
+<button id="brp"><svg id="i-rp"></svg>Replay</button><button id="bnl" style="font-weight:600">Analytics</button><div id="history-controls" aria-label="Drawing history"><button id="history-undo" type="button" title="Undo" aria-label="Undo"><svg viewBox="0 0 16 16"><path d="M3 6h7a4 4 0 0 1 0 8H6M6 3 3 6l3 3"/></svg></button><button id="history-redo" type="button" title="Redo" aria-label="Redo"><svg viewBox="0 0 16 16"><path d="M13 6H6a4 4 0 0 0 0 8h4M10 3l3 3-3 3"/></svg></button></div><span class="sp"></span>
 <button id="bim" style="font-weight:600">＋ New Backtest</button><button id="bcam"><svg id="i-cam"></svg></button><button id="bgr"><svg id="i-set"></svg></button><button id="bth"><svg id="i-sun"></svg></button>
 </div>
 <div id="main"><div id="lt"></div><div id="cv"><canvas></canvas><div id="pk" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#3489c8;color:#fff;padding:9px 16px;border-radius:8px;z-index:5">Click a bar to start the replay from there</div><div id="rb-chart-placeholder" aria-hidden="true"></div><div id="drawSettings"><div id="dsHead"><span>Drawing settings</span><button id="dsClose" type="button">✕</button></div><div id="dsBody"></div></div><div id="msg">Click “+ New Backtest” to start a new backtest</div></div><div id="tp">
@@ -734,11 +739,12 @@ document.addEventListener('keydown',e=>{
 });
 addEventListener('resize',()=>{dp=devicePixelRatio||1;draw()});new ResizeObserver(()=>draw()).observe($('#cv'));
 // ---------- UI
-const TLS=[['cur','Crosshair'],['trend','Trend Line'],['h','Horizontal Line'],['hray','Horizontal Ray'],['vline','Vertical Line'],['rect','Rectangle'],['fib','Fib retracement'],['long','Long position'],['short','Short position'],['text','Text'],'-',['eye','Hide drawings'],['del','Remove all drawings'],'-',['undo','Undo'],['redo','Redo']];
+const TLS=[['cur','Crosshair'],['trend','Trend Line'],['h','Horizontal Line'],['hray','Horizontal Ray'],['vline','Vertical Line'],['rect','Rectangle'],['fib','Fib retracement'],['long','Long position'],['short','Short position'],['text','Text'],'-',['eye','Hide drawings'],['del','Remove all drawings']];
 function tb(){
- const fallback={cur:'↖',trend:'╱',h:'—',hray:'→',vline:'↕',rect:'▱',fib:'F',long:'L',short:'S',text:'T',eye:'◉',del:'⌫',undo:'↶',redo:'↷'};
+ const fallback={cur:'↖',trend:'╱',h:'—',hray:'→',vline:'↕',rect:'▱',fib:'F',long:'L',short:'S',text:'T',eye:'◉',del:'⌫'};
  $('#lt').innerHTML=TLS.map(t=>{if(t=='-')return '<hr>';const k=t[0],icon=ico(k),hasPath=/<path[^>]+d=[\"'][^\"']+/.test(icon);return `<button type=\"button\" data-k=\"${k}\" title=\"${t[1]}\" aria-label=\"${t[1]}\" class=\"${tool==k||(k=='mag'&&mag)||(k=='keep'&&keep)||(k=='lock'&&lock)||(k=='eye'&&hide)?'on':''}\">${hasPath?icon:`<span class=\"lt-fallback-icon\">${fallback[k]||'•'}</span>`}</button>`}).join('');
  document.querySelectorAll('#lt button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;pend=null;if(k=='mag')mag^=1;else if(k=='keep')keep^=1;else if(k=='lock')lock^=1;else if(k=='eye')hide^=1;else if(k=='del'){snapH();dr=[];sel=null}else if(k=='undo')undo();else if(k=='redo')redo();else tool=k;tb();draw()})}
+$('#history-undo').onclick=()=>undo();$('#history-redo').onclick=()=>redo();
 $('#tfs').innerHTML=[['1m',1],['5m',5],['15m',15],['1h',60],['4h',240],['D',1440]].map(t=>`<button data-m="${t[1]}" class="${t[1]==1?'on':''}">${t[0]}</button>`).join('');
 document.querySelectorAll('#tfs button').forEach(b=>b.onclick=()=>{if(N)setTF(Math.max(+b.dataset.m,base))});
 $('#cm').innerHTML=[['candles','Candles'],['hollow','Hollow candles'],['bars','Bars'],['line','Line'],['area','Area']].map(c=>`<button data-c="${c[0]}">${c[1]}</button>`).join('');
