@@ -126,6 +126,7 @@
     if(!D.length||!M)return;
     const visibleBars=D.slice(0,env.rep?env.N:D.length),reachedRaw=raw.slice(0,cursorIndex+1),data=calculate(visibleBars,reachedRaw,tf,cursorIndex,!!env.rep),lastIndex=Math.min(i1,visibleBars.length-1);
     const path=(values,color,width=1.5,dash=[])=>{ctx.save();ctx.beginPath();let begun=false;values.forEach((v,i)=>{if(!Number.isFinite(v)||i<i0||i>i1){begun=false;return}const x=xOf(i),y=py(v);if(!Number.isFinite(x)||!Number.isFinite(y)){begun=false;return}if(!begun){ctx.moveTo(x,y);begun=true}else ctx.lineTo(x,y)});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.restore()};
+    const pathProjected=(values,color,width=1)=>{ctx.save();ctx.beginPath();let begun=false;const end=Math.min(Math.ceil(env.viewRight??i1),values.length-1);for(let i=Math.max(0,i0);i<=end;i++){const v=values[i];if(!Number.isFinite(v)){begun=false;continue}const x=xOf(i),y=py(v);if(!Number.isFinite(x)||!Number.isFinite(y)){begun=false;continue}if(!begun){ctx.moveTo(x,y);begun=true}else ctx.lineTo(x,y)}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.restore()};
     if(active.ma){(config.ma.instances||[]).forEach(it=>{const a=data['ma_'+it.id]||[];path(a,it.color||'#f59e0b',1.6)})}
     if(active.bb){(config.bb.instances||[]).forEach(it=>{const a=data['bb_'+it.id]||[];path(a.map(x=>x?.upper),it.color||'#a78bfa',1);path(a.map(x=>x?.mid),it.color||'#8b5cf6',1);path(a.map(x=>x?.lower),it.color||'#a78bfa',1)})}
     if(active.vwap&&data.vwap){const q=config.vwap;path(data.vwap.map(x=>x.value),q.color||'#f59e0b',1.8);if(q.showDeviationBands){[['u1','upper1Color'],['l1','lower1Color'],['u2','upper2Color'],['l2','lower2Color']].forEach(([k,c])=>path(data.vwap.map(x=>x[k]),q[c]||'#f59e0b',1,[4,3]))}}
@@ -139,7 +140,7 @@
         // bearish halves never receive the wrong color.
         const polygon=(pts,color)=>{if(pts.length<3)return;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let j=1;j<pts.length;j++)ctx.lineTo(pts[j][0],pts[j][1]);ctx.closePath();ctx.fillStyle=color;ctx.fill()};
         const up='rgba(38,166,154,.16)',down='rgba(239,83,80,.16)';
-        for(let i=Math.max(1,i0);i<=Math.min(i1,D.length+disp-1);i++){
+        for(let i=Math.max(1,i0);i<=Math.min(Math.ceil(env.viewRight??i1),a.length-1+disp);i++){
           const a0=cloudA[i-1],b0=cloudB[i-1],a1=cloudA[i],b1=cloudB[i];
           if(![a0,b0,a1,b1].every(Number.isFinite))continue;
           const x0=xOf(i-1),x1=xOf(i);if(!Number.isFinite(x0)||!Number.isFinite(x1))continue;
@@ -156,7 +157,7 @@
       if(q.showTenkan)path(a.map(x=>x.tenkan),'#2962ff',1.2);
       if(q.showKijun)path(a.map(x=>x.kijun),'#f23645',1.2);
       if(q.showChikou){const lag=[];a.forEach((v,i)=>{if(i>=disp)lag[i-disp]=v.chikou});path(lag,'#8e24aa',1.1)}
-      if(q.showCloudOutlines){path(cloudA,'#26a69a',1);path(cloudB,'#ef5350',1)}
+      if(q.showCloudOutlines){pathProjected(cloudA,'#26a69a',1);pathProjected(cloudB,'#ef5350',1)}
     }
     if(active.fractals){(data.fractals||[]).forEach(f=>{if(f.i<i0||f.i>i1)return;const b=D[f.i],x=xOf(f.i),y=py(f.high?b.h:b.l);ctx.fillStyle=f.high?(config.fractals.highColor||'#ef5350'):(config.fractals.lowColor||'#26a69a');ctx.beginPath();ctx.moveTo(x,y+(f.high?-9:9));ctx.lineTo(x-4,y+(f.high?0:0));ctx.lineTo(x+4,y);ctx.closePath();ctx.fill()})}
     if(active.sessions){const colors={...DEFAULTS.sessionColors,...(config.sessionColors||{})},cursorEnd=(raw[cursorIndex]?.t||0)+60;(data.sessions||[]).forEach(s=>{const visibleEnd=Math.min(s.endTime,cursorEnd),x1=env.timeX?env.timeX(s.startTime):xOf(Math.max(0,D.findIndex(b=>b.t>=s.startTime))),x2=env.timeX?env.timeX(visibleEnd):xOf(Math.min(lastIndex,Math.max(0,D.findIndex(b=>b.t>=visibleEnd))));if(!Number.isFinite(x1)||!Number.isFinite(x2)||x2<x1)return;const y1=py(s.high),y2=py(s.low),color=colors[s.key]||'#64748b';ctx.save();ctx.globalAlpha=.14;ctx.fillStyle=color;ctx.fillRect(x1,Math.min(y1,y2),Math.max(1,x2-x1),Math.max(1,Math.abs(y2-y1)));ctx.globalAlpha=.85;ctx.strokeStyle=color;ctx.setLineDash([1,3]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);ctx.moveTo(x1,y2);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();if(s.endTime<=cursorEnd){ctx.fillStyle=color;ctx.font='10px sans-serif';ctx.fillText(s.label,(x1+x2)/2,Math.max(12,Math.min(y1,y2)-5))}})}
