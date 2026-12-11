@@ -342,7 +342,7 @@ function axLbl(txt,y,bg,fg='#fff'){cx.fillStyle=bg;cx.fillRect(PW,y-10,AX,20);cx
 function drawIndicatorDelete(key,x1,y,x2){const bx=x2+15,over=!!(mouse&&Math.abs(mouse.y-y)<=11&&((mouse.x>=x1&&mouse.x<=x2)||(Math.abs(mouse.x-bx)<=10))),r={key,x1,y1:y-11,x2,y2:y+11,bx,by:y,visible:over};indHitRects.push(r);if(over){cx.save();cx.strokeStyle='#ef5350';cx.lineWidth=1.5;cx.beginPath();cx.arc(r.bx,r.by,8,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(r.bx-3,r.by-3);cx.lineTo(r.bx+3,r.by+3);cx.moveTo(r.bx+3,r.by-3);cx.lineTo(r.bx-3,r.by+3);cx.stroke();cx.restore()}}
 function line(x1,y1,x2,y2,c,w=1,dash=[]){cx.strokeStyle=c;cx.lineWidth=w;cx.setLineDash(dash);cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();cx.setLineDash([])}
 // ---------- draw
-function draw(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);PW=W-AX;
+function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);PW=W-AX;
  const bg=css('--bg'),gr=css('--gr'),tx=css('--tx'),mu=css('--mu'),UP=css('--up'),DN=css('--dn');cx.fillStyle=bg;cx.fillRect(0,0,W,H);if(!N)return;
  if(!Number.isFinite(vw.bw)||vw.bw<=0)vw.bw=8;vw.bw=Math.max(.35,Math.min(60,vw.bw));setViewRight(vw.right);layout();
  const n=N,left=vw.right-PW/vw.bw,right=vw.right;
@@ -362,10 +362,10 @@ function draw(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;
  if(ind.st){const L=I.st.l,Dd=I.st.d;let a=i0;while(a<=i1){let b=a;while(b<i1&&Dd[b+1]==Dd[a])b++;const col=Dd[a]==1?UP:DN;
    cx.beginPath();for(let i=a;i<=b;i++)cx[i==a?'moveTo':'lineTo'](xOf(i),py(L[i]));for(let i=b;i>=a;i--)cx.lineTo(xOf(i),py(D[i].c));cx.closePath();cx.globalAlpha=.13;cx.fillStyle=col;cx.fill();cx.globalAlpha=1;
    cx.beginPath();for(let i=a;i<=b;i++)cx[i==a?'moveTo':'lineTo'](xOf(i),py(L[i]));cx.strokeStyle=col;cx.lineWidth=1.6;cx.stroke();a=b+1}}
- const bw=Math.max(1,vw.bw*.7);
- if(ctype=='candles'||ctype=='hollow'||ctype=='bars')for(let i=i0;i<=i1;i++){const b=D[i],x=xOf(i),u=b.c>=b.o,col=u?UP:DN;cx.strokeStyle=cx.fillStyle=col;cx.lineWidth=1;
+ const bw=Math.max(1.25,Math.round(vw.bw*.72*dp)/dp);
+ if(ctype=='candles'||ctype=='hollow'||ctype=='bars')for(let i=i0;i<=i1;i++){const b=D[i],x=Math.round(xOf(i)*dp)/dp,u=b.c>=b.o,col=u?UP:DN;cx.strokeStyle=cx.fillStyle=col;cx.lineWidth=1;
   if(ctype=='bars'){line(x,py(b.h),x,py(b.l),col);line(x-bw/2,py(b.o),x,py(b.o),col);line(x,py(b.c),x+bw/2,py(b.c),col);continue}
-  line(x,py(b.h),x,py(b.l),col);const y1=py(Math.max(b.o,b.c)),h=Math.max(1,Math.abs(py(b.o)-py(b.c)));if(ctype=='hollow'&&u){cx.strokeRect(x-bw/2,y1,bw,h)}else cx.fillRect(x-bw/2,y1,bw,h)}
+  line(x,py(b.h),x,py(b.l),col);const y1=py(Math.max(b.o,b.c)),h=Math.max(1,Math.abs(py(b.o)-py(b.c)));if(ctype=='hollow'&&u){cx.strokeRect(x-bw/2,y1,bw,h)}else cx.fillRect(Math.round((x-bw/2)*dp)/dp,Math.round(y1*dp)/dp,Math.max(1/dp,Math.round(bw*dp)/dp),Math.max(1/dp,Math.round(h*dp)/dp))}
  else{cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),py(D[i].c));cx.strokeStyle='#2962ff';cx.lineWidth=2;cx.stroke();
   if(ctype=='area'){cx.lineTo(xOf(i1),M.h);cx.lineTo(xOf(i0),M.h);cx.globalAlpha=.15;cx.fillStyle='#2962ff';cx.fill();cx.globalAlpha=1}}
  if(ind.ema){cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),py(I.ema[i]));cx.strokeStyle='#ff9800';cx.lineWidth=1.5;cx.stroke()}
@@ -759,8 +759,9 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   var end=Math.min(D.length,lb(D,bucketTs)+1);
   N=Math.max(1,end);yView=null;
   var width=Math.max(240,(byId('cv').clientWidth||1000)-66);
-  if(!Number.isFinite(vw.bw)||vw.bw<=0)vw.bw=8;
-  // Keep the active candle around 65% of the chart, leaving room ahead.
+  // Reset to a readable candle spacing and show up to roughly 100
+  // already-revealed bars, keeping the replay cursor in the right third.
+  vw.bw=Math.max(6,Math.min(12,width/Math.min(Math.max(1,N),100)));
   vw.right=Math.max(0,N-1)+(width*.35)/vw.bw;
   draw();
  }
@@ -787,9 +788,8 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   document.body.classList.add('rep');
   byId('rpl').textContent='▶';byId('pk').style.display='none';
   resetChartToContext(raw[firstIndex].t);
-  // At the very beginning there is no historical prefix yet: place the
-  // first candle near the left edge so playback visibly builds forward.
-  vw.right=Math.max(0,N-1)+(PW*.92)/vw.bw;
+  // Keep the same readable reset framing; never shift the first candle
+  // into an edge-only view after the reset helper has positioned it.
   draw();
   rl();
  };
