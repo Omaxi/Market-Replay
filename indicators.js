@@ -102,7 +102,7 @@
       out.ichi=completed.map((b,i)=>{const ten=mid(i,tenkan),kij=mid(i,kijun);return{t:b.t,tenkan:ten,kijun:kij,spanB:mid(i,senkouB),spanA:Number.isFinite(ten)&&Number.isFinite(kij)?(ten+kij)/2:null,chikou:C[i],displacement}});
     }
     if(active.vwap){let day='',pv=0,vol=0,p2=0;out.vwap=completed.map(b=>{
-      const key=new Date((b.t+10800)*1000).toISOString().slice(0,10);if(key!==day){day=key;pv=0;vol=0;p2=0}
+      const key=new Date(b.t*1000).toISOString().slice(0,10);if(key!==day){day=key;pv=0;vol=0;p2=0}
       const v=b.v>0?b.v:1,tp=(b.h+b.l+b.c)/3;pv+=tp*v;p2+=tp*tp*v;vol+=v;const value=pv/vol,sd=Math.sqrt(Math.max(0,p2/vol-value*value));return{value,u1:value+sd,l1:value-sd,u2:value+2*sd,l2:value-2*sd};
     })}
     const needDmi=active.rsi||active.atr||active.adx;
