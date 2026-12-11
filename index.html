@@ -880,9 +880,9 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   // The parser stores those wall-clock fields without applying another offset.
   const currentDate=new Date(current*1000);
   let day=Date.UTC(currentDate.getUTCFullYear(),currentDate.getUTCMonth(),currentDate.getUTCDate());
-  let target=day+hours[name]*3600;
+  let target=day/1000+hours[name]*3600;
   if(target<=current)target+=86400;
-  const lastDay=Date.UTC(new Date(raw[raw.length-1].t*1000).getUTCFullYear(),new Date(raw[raw.length-1].t*1000).getUTCMonth(),new Date(raw[raw.length-1].t*1000).getUTCDate());
+  const lastDate=new Date(raw[raw.length-1].t*1000);\n  const lastDay=Date.UTC(lastDate.getUTCFullYear(),lastDate.getUTCMonth(),lastDate.getUTCDate())/1000;
   let index=raw.length;
   // Find the first available candle at/after the session open on that same
   // calendar day. If the CSV has a holiday/data gap, try the next day.
