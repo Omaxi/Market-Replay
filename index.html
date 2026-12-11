@@ -451,7 +451,7 @@ const ico=k=>{
 IC.rp='<path d="M6 7v10M10 12l9-5v10z"/>';for(const k of['s','c','p','cam','set','sun','rp']){const el=$('#i-'+k);if(el)el.outerHTML=ico(k).replace('<svg','<svg id="i-'+k+'"');}
 // ---------- state
 let indHitRects=[],POS_BUTTONS=[],positionToolSide=null,activePositionTool=null,raw=[],D=[],N=0,rep=0,Rr=0,playing=0,speed=5,pick=0,OP=[],PO=[],TR=[],HITS=[],TLs=[],keep=0,tid=1,acct={init:10000,bal:10000,cs:100},tf=1,base=1,dec=2,ctype='candles',vw={bw:8,right:0},yView=null,tool='cur',dr=[],sel=null,hist=[],rdo=[],mag=0,lock=0,hide=0,grid=1,mouse=null,drag=null,pend=null,alerts=[];
-const ind={st:1,macd:1,ema:0,rsi:0,vol:0},IN={st:'Supertrend',macd:'MACD',ema:'EMA 20',rsi:'RSI 14',vol:'Volume'},I={};
+const ind={st:0,macd:0,ema:0,rsi:0,vol:0},IN={st:'Supertrend',macd:'MACD',ema:'EMA 20',rsi:'RSI 14',vol:'Volume'},I={};
 // ---------- CSV
 const MON=MN.map(m=>m.toLowerCase());
 function pdt(d,t,m){d=(d||'').trim();t=(t||'').trim();
@@ -706,7 +706,7 @@ cv.addEventListener('pointerdown',e=>{if(!N)return;const m=gp(e);mouse=m;const p
  if(m.x>=PW){cv.setPointerCapture(e.pointerId);drag={axisY:1,y:m.y,lo:M.lo,hi:M.hi};return}
  if(m.y>=H-TX){cv.setPointerCapture(e.pointerId);drag={axisX:1,x:m.x,bw:vw.bw,anchor:vw.right-(PW-m.x)/vw.bw};return}
  cv.setPointerCapture(e.pointerId);
- const ih=indHitRects.find(r=>r.visible&&m.x>=r.bx-10&&m.x<=r.bx+10&&m.y>=r.by-10&&m.y<=r.by+10);if(ih){ind[ih.key]=0;im();draw();return}
+ const ih=indHitRects.find(r=>r.visible&&m.x>=r.bx-10&&m.x<=r.bx+10&&m.y>=r.by-10&&m.y<=r.by+10);if(ih){ind[ih.key]=0;if((ih.key==='st'||ih.key==='macd')&&window.MRIndicators){window.MRIndicators.active[ih.key]=false;window.MRIndicators.persist()}im();draw();return}
  if(pick){if(m.x<PW&&m.i>=0)startReplay(m.i);return}
  if(tool!='cur'){const t=ft(m.x),p=snap(m);snapH();
   if(tool=='h'||tool=='hray'||tool=='vline'||tool=='text'){const d=mkD(tool,{t,p});if(tool=='text'){d.txt=prompt('Text:')||'';if(!d.txt){hist.pop();return}}dr.push(d);sel=d;if(!keep)tool='cur'}
@@ -795,9 +795,10 @@ function openMRIndicatorSettings(){
 }
 function im(){
  const api=window.MRIndicators;
+ if(api){ind.st=!!api.active.st;ind.macd=!!api.active.macd;}
  const ported=api?api.definitions.map(([k,label])=>`<button data-mri="${k}">${api.active[k]?'✔':'＋'} ${label}</button>`).join(''):'<div style="padding:10px;color:var(--mu)">Indicator module is unavailable. Reload the page after deployment.</div>';
  $('#im').innerHTML='<div class="indicator-menu-heading">Market Replay indicators</div>'+ported+'<button id="mr-indicator-settings" type="button">⚙ Indicator settings…</button>';
- document.querySelectorAll('#im button[data-mri]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!window.MRIndicators)return;window.MRIndicators.toggle(b.dataset.mri);im();draw()});
+ document.querySelectorAll('#im button[data-mri]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!window.MRIndicators)return;const k=b.dataset.mri;window.MRIndicators.toggle(k);if(k==='st'||k==='macd')ind[k]=!!window.MRIndicators.active[k];im();draw()});
  $('#mr-indicator-settings').onclick=e=>{e.stopPropagation();if(!window.MRIndicators){alert('Indicator module is not loaded. Please refresh the page.');return}openMRIndicatorSettings()};
 }
 const menus=o=>document.querySelectorAll('.menu').forEach(m=>m.classList.toggle('open',m==o&&!m.classList.contains('open')));
