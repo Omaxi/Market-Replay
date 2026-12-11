@@ -144,8 +144,17 @@ var grossLoss=-losses.reduce(function(s,t){return s+num(t.pnl);},0);
 var avgWin=wins.length?grossProfit/wins.length:0;
 var avgLoss=losses.length?grossLoss/losses.length:0;
 var winLoss=avgLoss?avgWin/avgLoss:0;
-var equity=[initial],peak=initial,maxDD=0,maxDDPct=0;
-trades.forEach(function(t){var next=equity[equity.length-1]+num(t.pnl);equity.push(next);peak=Math.max(peak,next);var dd=next-peak;maxDD=Math.min(maxDD,dd);maxDDPct=Math.min(maxDDPct,peak?dd/peak*100:0);});
+var equity=[initial],equityTimes=[num(trades[0].t0)],peak=initial,peakIndex=0,maxDD=0,maxDDPct=0,maxDDPeakIndex=0,maxDDTroughIndex=0;
+trades.forEach(function(t,i){
+ var next=equity[equity.length-1]+num(t.pnl),stamp=num(t.t1);
+ equity.push(next);equityTimes.push(stamp);
+ if(next>=peak){peak=next;peakIndex=i+1;}
+ else{var dd=next-peak,ddPct=peak?dd/peak*100:0;if(dd<maxDD){maxDD=dd;maxDDPct=ddPct;maxDDPeakIndex=peakIndex;maxDDTroughIndex=i+1;}}
+});
+var ddRecoveryIndex=equity.length-1;
+for(var di=maxDDTroughIndex+1;di<equity.length;di++){if(equity[di]>=equity[maxDDPeakIndex]){ddRecoveryIndex=di;break;}}
+var ddElapsed=Math.max(0,equityTimes[ddRecoveryIndex]-equityTimes[maxDDPeakIndex]);
+var ddElapsedText=ddElapsed>=86400?Math.floor(ddElapsed/86400)+'d '+Math.floor(ddElapsed%86400/3600)+'h':ddElapsed>=3600?Math.floor(ddElapsed/3600)+'h '+Math.floor(ddElapsed%3600/60)+'m':ddElapsed>=60?Math.floor(ddElapsed/60)+'m':Math.floor(ddElapsed)+'s';
 var duration=trades.reduce(function(s,t){return s+Math.max(0,num(t.t1)-num(t.t0));},0)/trades.length/60;
 var durationText=duration>=1440?(duration/1440).toFixed(1)+' d':duration>=60?(duration/60).toFixed(1)+' h':duration.toFixed(0)+' min';
 var dateFirst=dateText(trades[0].t0),dateLast=dateText(trades[trades.length-1].t1);
@@ -162,7 +171,7 @@ setHTML('#kp',kpis.map(function(k){return '<div class="kpi"><span>'+k[0]+'</span
 $('#cumTotal').textContent=signed(net);
 setHTML('#sideMetrics',
  '<div class="side-stat"><span>Expectancy / trade</span><strong>'+signed(net/trades.length)+'</strong><small>Average result of one trade</small></div>'+
- '<div class="side-stat"><span>Max drawdown</span><strong style="color:var(--red)">'+Math.abs(maxDDPct).toFixed(2)+'%</strong><small>Deepest fall from a peak · '+fmt(Math.abs(maxDD))+'</small></div>'+
+ '<div class="side-stat"><span>Max drawdown</span><strong style="color:var(--red)">'+Math.abs(maxDDPct).toFixed(2)+'%</strong><small>Deepest fall from a peak · '+fmt(Math.abs(maxDD))+'</small><small>Elapsed · '+ddElapsedText+'</small></div>'+
  '<div class="side-stat"><span>Closed trades</span><strong style="color:#eee">'+trades.length+'</strong><small>'+trades.filter(function(t){return t.side==='BUY';}).length+' long · '+trades.filter(function(t){return t.side==='SELL';}).length+' short</small></div>');
 var byDate={};
 trades.forEach(function(t){var k=dateText(t.t1).slice(0,10);byDate[k]=(byDate[k]||0)+num(t.pnl);});
@@ -245,8 +254,16 @@ function drawArea(canvas,values,color,base,labels){
  ctx.font='10px sans-serif';ctx.fillStyle='#858585';ctx.strokeStyle='#292929';ctx.textAlign='right';
  for(var i=0;i<=4;i++){var v=lo+range*i/4,y=Y(v);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillText(Math.abs(v)>=10000?Math.round(v).toLocaleString('en-US'):v.toFixed(0),padL-7,y+3);}
  ctx.setLineDash([4,4]);ctx.strokeStyle='#777';ctx.beginPath();ctx.moveTo(padL,Y(base));ctx.lineTo(w-padR,Y(base));ctx.stroke();ctx.setLineDash([]);
- ctx.beginPath();values.forEach(function(v,i){if(i===0)ctx.moveTo(X(i),Y(v));else ctx.lineTo(X(i),Y(v));});
- ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+ var points=values.map(function(v,i){return {x:X(i),y:Y(v)};});
+ function traceSmooth(){
+  ctx.moveTo(points[0].x,points[0].y);
+  if(points.length===2){ctx.lineTo(points[1].x,points[1].y);return;}
+  for(var j=0;j<points.length-1;j++){
+   var p0=points[Math.max(0,j-1)],p1=points[j],p2=points[j+1],p3=points[Math.min(points.length-1,j+2)];
+   ctx.bezierCurveTo(p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y);
+  }
+ }
+ ctx.beginPath();traceSmooth();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
  ctx.lineTo(X(values.length-1),Y(base));ctx.lineTo(X(0),Y(base));ctx.closePath();var fill=ctx.createLinearGradient(0,padT,0,h-padB);fill.addColorStop(0,'rgba(67,189,150,0.30)');fill.addColorStop(1,'rgba(67,189,150,0.00)');ctx.fillStyle=fill;ctx.fill();
  ctx.textAlign='center';[0,Math.floor((values.length-1)/2),values.length-1].forEach(function(i){var label=labels&&labels[i]?labels[i]:'#'+(i+1);ctx.fillStyle='#858585';ctx.fillText(label,X(i),h-7);});
 }
