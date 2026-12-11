@@ -178,7 +178,7 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
   <div class="nb-content">
    <section id="nbImport">
     <div class="nb-upload-grid">
-     <div class="nb-drop" id="nbDrop"><div class="cloud">⇧</div><strong id="nbFileLabel">Drag &amp; drop your CSV file here</strong><span>or <span style="color:#2962ff">click to browse</span></span><div class="nb-muted">Supports CSV / TXT · OHLCV with or without a header</div><input id="nbFile" type="file" accept=".csv,.txt,text/csv" hidden></div>
+     <div class="nb-drop" id="nbDrop"><div class="cloud" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.6 4.6 0 0 1-.7-9.15A6 6 0 0 1 17.8 7.1 4.5 4.5 0 0 1 18 16"/><path d="M12 16V9m-3 3 3-3 3 3"/></svg></div><strong id="nbFileLabel">Drag &amp; drop your CSV file here</strong><span>or <span style="color:#2962ff">click to browse</span></span><div class="nb-muted">Supports CSV / TXT · OHLCV with or without a header</div><input id="nbFile" type="file" accept=".csv,.txt,text/csv" hidden></div>
      <div class="nb-validation" id="nbValidation"><strong>Waiting for CSV file</strong>Select a file to validate its data integrity.</div>
     </div>
     <div class="nb-muted" style="margin-top:10px">Validation checks date/time parsing, numeric OHLC values, candle consistency, duplicates and missing intervals. Data timestamps are kept exactly as supplied; no timezone conversion is applied.</div>
