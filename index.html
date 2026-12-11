@@ -149,36 +149,37 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 .nb-report-stats small{display:block;color:var(--mu);margin-bottom:4px}
 @media(max-width:650px){.nb-upload-grid,.nb-fields{grid-template-columns:1fr}.nb-info,.nb-capital-field{grid-column:auto}.nb-steps{padding-left:12px;padding-right:12px;font-size:11px}.nb-content{padding-left:14px;padding-right:14px}.nb-actions{padding-left:14px;padding-right:14px}}
 
-/* Compact New Backtest dialog: keep the workflow visible without unnecessary scrolling */
-.nb-dialog{max-height:calc(100vh - 24px);overflow-y:auto}
-.nb-head{padding:10px 18px}
-.nb-head strong{font-size:15px}
-.nb-subtitle{font-size:11px;margin-top:2px}
-.nb-steps{padding:9px 18px 6px;gap:6px;font-size:12px}
-.nb-step{gap:6px}
-.nb-num{width:23px;height:23px;font-size:11px}
-.nb-content{padding:5px 18px 10px}
-.nb-drop{min-height:108px;padding:10px;gap:5px;font-size:13px}
-.nb-drop .cloud{font-size:25px}
-.nb-validation{padding:8px 10px;font-size:11px;line-height:1.55}
-.nb-validation strong{margin-bottom:3px}
-.nb-muted{font-size:10px;line-height:1.35}
-.nb-section{margin-top:9px;padding-top:9px}
-.nb-section-title{font-size:13px;margin-bottom:8px}
-.nb-fields{gap:9px 14px}
-.nb-field{font-size:12px;gap:4px}
-.nb-field input{height:35px;border-radius:7px;padding:6px 9px;font-size:13px}
-.nb-info{padding:7px 10px;border-radius:8px;font-size:11px;line-height:1.4}
-.nb-actions{padding:8px 18px 10px;gap:8px}
-.nb-actions button{min-width:92px;padding:7px 12px;font-size:12px;border-radius:7px}
+/* Dense New Backtest layout — compact controls, no modal scrolling on desktop */
+.nb-dialog{width:min(780px,calc(100vw - 28px));max-height:calc(100vh - 24px);overflow-y:auto}
+.nb-head{padding:8px 16px}
+.nb-head strong{font-size:14px}
+.nb-head button{font-size:18px}
+.nb-subtitle{font-size:10px;margin-top:1px}
+.nb-steps{padding:6px 16px 4px;gap:5px;font-size:11px}
+.nb-step{gap:5px}
+.nb-num{width:20px;height:20px;font-size:10px}
+.nb-content{padding:4px 16px 7px}
+.nb-drop{min-height:88px;padding:8px;gap:4px;font-size:12px}
+.nb-drop .cloud{font-size:21px}
+.nb-validation{padding:6px 8px;font-size:10px;line-height:1.4}
+.nb-validation strong{margin-bottom:2px}
+.nb-muted{font-size:9px;line-height:1.3}
+.nb-section{margin-top:6px;padding-top:6px}
+.nb-section-title{font-size:12px;margin-bottom:6px}
+.nb-fields{gap:7px 12px}
+.nb-field{font-size:10px;gap:3px}
+.nb-field input{height:30px;padding:4px 8px;font-size:11px;border-radius:6px}
+.nb-info{padding:5px 8px;font-size:10px;line-height:1.3;border-radius:7px}
+.nb-actions{padding:6px 16px 8px;gap:6px}
+.nb-actions button{min-width:80px;padding:5px 10px;font-size:11px;border-radius:6px}
 @media(max-width:650px){
  .nb-dialog{max-height:calc(100vh - 12px)}
- .nb-head{padding:9px 12px}
- .nb-steps{padding:8px 10px 5px;font-size:10px}
- .nb-content{padding:5px 12px 8px}
- .nb-fields{gap:8px}
- .nb-field input{height:34px}
- .nb-actions{padding:7px 12px 9px}
+ .nb-head{padding:7px 10px}
+ .nb-steps{padding:6px 8px 4px;font-size:9px}
+ .nb-content{padding:4px 10px 6px}
+ .nb-fields{gap:6px}
+ .nb-field input{height:30px}
+ .nb-actions{padding:5px 10px 7px}
 }
 </style></head><body class="light">
 <div id="top">
