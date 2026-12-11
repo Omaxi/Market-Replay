@@ -513,14 +513,29 @@ cv.addEventListener('pointermove',e=>{const m=gp(e);mouse=m;
 cv.addEventListener('pointerup',e=>{const m=gp(e);if(pend&&Math.hypot(m.x-pend.x,m.y-pend.y)>8){const d=mkD(pend.k,pend.a,{t:ft(m.x),p:snap(m)});snapH();dr.push(d);sel=d;pend=null;if(!keep)tool='cur';tb()}
  if(drag&&drag.ord){rl();save()}drag=null;draw()});
 cv.addEventListener('pointerleave',()=>{mouse=null;draw()});cv.addEventListener('dblclick',e=>{if(!N)return;const m=gp(e);if(m.x>=PW){yView=null;draw();return;}if(tool!='cur')return;const h=hit(m.x,m.y);if(!h)return;e.preventDefault();sel=h.d;openDrawingSettings(h.d,m.x+12,m.y+12);draw()});
-$('#cv').addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(!N)return;const m=gp(e),factor=Math.exp(e.deltaY*.0018);
- if(m.x>=PW||e.shiftKey||e.ctrlKey){const anchor=yp(m.y),lo=M.lo,hi=M.hi;yView=[anchor+(lo-anchor)*factor,anchor+(hi-anchor)*factor]}
- else{const f=vw.right-(PW-m.x)/vw.bw;vw.bw=Math.max(1.5,Math.min(60,vw.bw/factor));vw.right=f+(PW-m.x)/vw.bw}
- draw()},{passive:false});
-addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;
- if(e.key=='Delete'&&sel){snapH();dr=dr.filter(d=>d!=sel);sel=null;draw()}if(e.key=='Escape'){pend=null;pick=0;$('#pk').style.display='none';tool='cur';tb();draw()}
- if(e.key==' '&&rep){e.preventDefault();$('#rpl').click()}if(e.key=='ArrowRight'&&rep){step();rl();draw()}
- if(e.ctrlKey&&e.key=='z'){e.preventDefault();undo()}if(e.ctrlKey&&e.key=='y'){e.preventDefault();redo()}});
+cv.addEventListener('wheel',e=>{
+ e.preventDefault();e.stopPropagation();if(!N||!M)return;
+ const m=gp(e),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?cv.clientHeight:1),factor=Math.exp(delta*.0015);
+ if(m.x>=PW||e.shiftKey||e.ctrlKey){
+  const anchor=yp(m.y),span=(M.hi-M.lo)*factor;
+  yView=[anchor+(M.lo-anchor)*factor,anchor+(M.hi-anchor)*factor];
+ }else{
+  const oldBw=vw.bw,anchorIndex=vw.right-(PW-m.x)/oldBw;
+  const nextBw=Math.max(.35,Math.min(60,oldBw/factor));
+  vw.bw=nextBw;vw.right=anchorIndex+(PW-m.x)/nextBw;
+ }
+ draw();
+},{passive:false});
+addEventListener('keydown',e=>{
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;
+ if(e.key==='r'||e.key==='R'){if(rep&&raw.length){e.preventDefault();resetChartToContext(raw[Math.max(0,Rr-1)].t)}}
+ if(e.key==='Delete'&&sel){snapH();dr=dr.filter(d=>d!=sel);sel=null;draw()}
+ if(e.key==='Escape'){pend=null;pick=0;$('#pk').style.display='none';tool='cur';tb();draw()}
+ if(e.key===' '&&rep){e.preventDefault();$('#rpl').click()}
+ if(e.key==='ArrowRight'&&rep){e.preventDefault();advanceOneBar()}
+ if(e.ctrlKey&&e.key==='z'){e.preventDefault();undo()}
+ if(e.ctrlKey&&e.key==='y'){e.preventDefault();redo()}
+});
 addEventListener('resize',()=>{dp=devicePixelRatio||1;draw()});new ResizeObserver(()=>draw()).observe($('#cv'));
 // ---------- UI
 const TLS=[['cur','Crosshair'],['trend','Trend Line'],['h','Horizontal Line'],['hray','Horizontal Ray'],['vline','Vertical Line'],['rect','Rectangle'],['fib','Fib retracement'],['long','Long position'],['short','Short position'],['text','Text'],'-',['eye','Hide drawings'],['del','Remove all drawings'],'-',['undo','Undo'],['redo','Redo']];
@@ -567,7 +582,7 @@ let lt=0,acc=0;$('#rpl').onclick=()=>{playing^=1;lt=performance.now();$('#rpl').
 $('#rst1').onclick=()=>{playing=0;$('#rpl').textContent='▶';step();rl();draw()};$('#rsp').onchange=e=>speed=+e.target.value;
 $('#rse').onclick=()=>{playing=0;$('#rpl').textContent='▶';const b=raw[Rr-1];OP.slice().forEach(p=>closePos(p,b.c,b.t,'Manual'));PO=[];rep=0;document.body.classList.remove('rep');setTF(tf);pick=1;$('#pk').style.display='block'};
 $('#rex').onclick=exitReplay;
-setInterval(()=>{if(!playing||!rep)return;const n=performance.now();acc+=Math.min(n-lt,250)*speed/1e3;lt=n;let k=Math.floor(acc),ch=0;acc-=k;while(k-->0&&step())ch=1;if(ch){upd();draw()}},40);
+setInterval(()=>{if(!playing||!rep)return;const n=performance.now();acc+=Math.min(n-lt,250)*speed/1e3;lt=n;let k=Math.floor(acc),ch=0;acc-=k;while(k-->0&&step())ch=1;if(ch){rl();draw()}},40);
 $('#o-p').disabled=true;
 $('#orderClose').onclick=closeOrderModal;
 $('#orderModal').addEventListener('click',e=>{if(e.target===$('#orderModal'))closeOrderModal()});
@@ -690,19 +705,29 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   var d=new Date(ts*1000),end=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1)/1000;
   return Math.max(1,lb(D,end));
  }
+ function resetChartToContext(ts){
+  var d=new Date(ts*1000),midnight=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())/1000;
+  var first=lb(D,midnight),end=contextCountFor(ts),count=Math.max(1,end-first);
+  N=end;yView=null;
+  var width=Math.max(240,(byId('cv').clientWidth||1000)-66);
+  vw.bw=Math.max(.35,Math.min(8,width/(2*Math.max(1,count-1))));
+  vw.right=Math.max(0,end-1)+width/(2*vw.bw);
+  draw();
+ }
  startReplay=function(i){
   if(!config){originalStart(i);return}
-  stopped=false;playing=0;pick=0;
+  stopped=false;playing=0;acc=0;pick=0;
   var firstTs=Date.parse(config.start+'T00:00:00Z')/1000;
   var firstIndex=lb(raw,firstTs);
   if(firstIndex>=raw.length)throw new Error('No candle exists on the configured starting date.');
   Rr=firstIndex+1;
-  rep=1;N=contextCountFor(raw[firstIndex].t);
+  rep=1;
   dayStamp=new Date(raw[firstIndex].t*1000).toISOString().slice(0,10);
   dayStart=acct.bal;peak=acct.bal;
   document.body.classList.add('rep');
   byId('rpl').textContent='▶';byId('pk').style.display='none';
-  vw.right=N+6;rl();draw();
+  resetChartToContext(raw[firstIndex].t);
+  rl();
  };
  var originalSetTF=setTF;
  setTF=function(n){
@@ -721,8 +746,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   var stamp=new Date(bar.t*1000).toISOString().slice(0,10);
   if(stamp!==dayStamp){
    dayStamp=stamp;dayStart=equityAt(bar.o);
-   var oldN=N;N=contextCountFor(bar.t);
-   if(vw.right>=oldN+5)vw.right+=N-oldN;
+   resetChartToContext(bar.t);
   }
   engine(bar);
   var equity=equityAt(bar.c);
@@ -739,6 +763,18 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   }
   return true;
  };
+ function advanceOneBar(){
+  if(!rep||stopped)return;
+  playing=0;byId('rpl').textContent='▶';
+  try{var advanced=step();if(advanced){rl();draw()}else{upd();draw()}}
+  catch(err){playing=0;byId('rpl').textContent='▶';console.error('Next bar failed:',err);alert('Could not advance the replay: '+err.message)}
+ }
+ byId('rpl').onclick=function(){
+  if(!rep||stopped)return;
+  playing=playing?0:1;lt=performance.now();acc=0;
+  byId('rpl').textContent=playing?'❚❚':'▶';
+ };
+ byId('rst1').onclick=advanceOneBar;
  byId('riskClose').onclick=function(){hide(riskModal)};
  byId('riskSave').onclick=function(){save();localStorage.setItem('cl_last_risk_report',JSON.stringify({config:config,risk:riskNow,trades:TR,init:acct.init,symbol:config.symbol}));window.open('analytics.html','_blank');hide(riskModal)};
  byId('riskRestart').onclick=function(){hide(riskModal);stopped=false;TR=[];OP=[];PO=[];acct.init=config.capital;acct.bal=config.capital;tid=1;rep=0;Rr=0;save();rl();peak=config.capital;dayStart=config.capital;dayStamp='';riskNow={daily:0,max:0,equity:config.capital};startReplay(0)};
