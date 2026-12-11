@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Strategy Analytics</title>
 <style>
-:root{color-scheme:dark;--bg:#1b1b1b;--panel:#222222;--border:#303030;--text:#e5e5e5;--muted:#929292;--green:#2fb78a;--red:#df5965;--blue:#3489c8;--accent:#3489c8;--warn:#d7a34a;--info:#4a91c4}
+:root{color-scheme:dark;--bg:#151923;--panel:#1b202c;--border:#2b3242;--text:#cbd1dc;--muted:#7f899b;--green:#35a889;--red:#c85c6b;--blue:#3978d8;--accent:#3978d8;--warn:#c99a54;--info:#5a8fcf}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:13px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 body{padding:30px 24px 56px}
@@ -137,6 +137,14 @@ html.light body::after {
 html.light main {
   background:transparent !important;
 }
+
+/* Reference-matched navy dark palette for the analytics surface */
+html:not(.light) .metric-row{border-bottom-color:var(--border)}
+html:not(.light) th,html:not(.light) td{border-bottom-color:var(--border)}
+html:not(.light) .calendar-week-total{background:#202635}
+html:not(.light) .calendar-day{background:#1a202c;border-color:var(--border)}
+html:not(.light) .calendar-day.empty{background:transparent;border-color:transparent}
+html:not(.light) button:hover{background:#252d3b}
 </style>
 </head>
 <body>
