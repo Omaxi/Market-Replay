@@ -385,7 +385,7 @@ const ico=k=>{
  if(CHROME_ICONS[k])return `<svg class="oac-chrome-icon" viewBox="0 0 16 16"><path d="${CHROME_ICONS[k]}"/></svg>`;
  const z=BIG.includes(k)?28:24;return `<svg class="oac-tool-icon" viewBox="0 0 ${z} ${z}">${IC[k]||""}</svg>`;
 };
-IC.rp='<path d="M6 7v10M10 12l9-5v10z"/>';for(const k of['s','c','p','cam','set','sun','rp'])$('#i-'+k).outerHTML=ico(k).replace('<svg','<svg id="i-'+k+'"');
+IC.rp='<path d="M6 7v10M10 12l9-5v10z"/>';for(const k of['s','c','p','cam','set','sun','rp']){const el=$('#i-'+k);if(el)el.outerHTML=ico(k).replace('<svg','<svg id="i-'+k+'"');}
 // ---------- state
 let indHitRects=[],POS_BUTTONS=[],positionToolSide=null,activePositionTool=null,raw=[],D=[],N=0,rep=0,Rr=0,playing=0,speed=5,pick=0,OP=[],PO=[],TR=[],HITS=[],TLs=[],keep=0,tid=1,acct={init:10000,bal:10000,cs:100},tf=1,base=1,dec=2,ctype='candles',vw={bw:8,right:0},yView=null,tool='cur',dr=[],sel=null,hist=[],rdo=[],mag=0,lock=0,hide=0,grid=1,mouse=null,drag=null,pend=null,alerts=[];
 const ind={st:1,macd:1,ema:0,rsi:0,vol:0},IN={st:'Supertrend',macd:'MACD',ema:'EMA 20',rsi:'RSI 14',vol:'Volume'},I={};
