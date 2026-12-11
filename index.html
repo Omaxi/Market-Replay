@@ -36,6 +36,24 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 #tp .bx{border-radius:9px;padding:11px;margin-bottom:10px}
 #tp .hd{font-size:13px}
 @media(max-width:900px){#tp{width:285px;min-width:270px}}
+.order-modal{display:none;position:fixed;inset:0;z-index:200;background:#05070bb8;align-items:center;justify-content:center;padding:18px}
+.order-modal.open{display:flex}
+.order-dialog{width:min(430px,calc(100vw - 28px));max-height:calc(100vh - 36px);overflow:auto;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:0 22px 70px #0008}
+.order-dialog-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid var(--bd)}
+.order-dialog-head #orderClose{width:32px;height:32px;justify-content:center;border:1px solid var(--bd);border-radius:8px;color:var(--mu)}
+.order-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 11px;margin-bottom:14px;background:var(--hv);border:1px solid var(--bd);border-radius:9px;font-size:12px;color:var(--mu)}
+.order-meta #order-side-badge{font-weight:700;color:#26a69a}
+.order-meta #order-side-badge.short{color:#ef5350}
+.order-dialog label{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:12px 0 8px;color:var(--mu);font-size:12px}
+.order-dialog input{width:100%;height:39px;padding:8px 10px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:7px;font:inherit;font-variant-numeric:tabular-nums}
+.order-dialog input:disabled{opacity:.65;background:var(--hv)}
+.order-dialog .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.order-status{min-height:20px;margin:12px 0 4px;color:#e2a93b;font-size:12px;line-height:1.45}
+.order-dialog .bs{display:flex;gap:8px;margin-top:14px}
+.order-dialog .bs button{flex:1;min-height:44px;justify-content:center;border-radius:8px;font-size:13px;font-weight:700;color:#fff}
+.order-dialog #bbuy{background:#26a69a}.order-dialog #bsell{background:#ef5350}
+.order-dialog .bs button:disabled{opacity:.3;filter:grayscale(.5);cursor:not-allowed}
+
 .bx{border:1px solid var(--bd);border-radius:8px;padding:8px;margin-bottom:8px}.rw,.hd,.it{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:4px 0}.hd{font-weight:600}.hd button,.it button{padding:3px 8px}
 label{display:flex;justify-content:space-between;align-items:center;margin:6px 0;color:var(--mu)}input,select{width:130px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;font:inherit}select{width:auto}input:disabled{opacity:.4}
 .seg{display:flex;gap:4px}.seg button{flex:1;justify-content:center;border:1px solid var(--bd)}.seg button.on{background:#2962ff;color:#fff}
@@ -88,18 +106,22 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 <div id="main"><div id="lt"></div><div id="cv"><canvas></canvas><div id="pk" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#2962ff;color:#fff;padding:9px 16px;border-radius:8px;z-index:5">Click a bar to start the replay from there</div><div id="rb"><button id="rpl">▶</button><button id="rst1" title="Next bar (→)">⏭</button><select id="rsp"><option value="1">1x</option><option value="2">2x</option><option value="5" selected>5x</option><option value="10">10x</option><option value="30">30x</option><option value="100">100x</option><option value="300">300x</option></select><button id="rse">Select bar</button><button id="rex">Exit</button></div><div id="drawSettings"><div id="dsHead"><span>Drawing settings</span><button id="dsClose" type="button">✕</button></div><div id="dsBody"></div></div><div id="msg">Click “Import CSV” or drop a file here<br>columns: date, time, open, high, low, close, volume</div></div><div id="tp">
 <section class="ticket-head"><div><div class="ticket-kicker">TRADE EXECUTION</div><div class="ticket-title">Order ticket</div></div><span class="ticket-live">HISTORICAL</span></section>
 <div class="bx account-strip"><div><span>Balance</span><b id="a-bal"></b></div><div><span>Equity</span><b id="a-eq"></b></div><div><span>Floating P&amp;L</span><b id="a-fl"></b></div><div><span>Closed trades</span><b id="a-n"></b></div></div>
-<div class="bx order-card"><div class="card-title">Order settings</div>
-<div class="order-type-label">ORDER TYPE</div><div class="seg" id="ty"><button class="on" data-t="MARKET">Market</button><button data-t="LIMIT">Limit</button><button data-t="STOP">Stop</button></div>
-<div class="field-grid"><label>Risk %<input id="o-risk" type="number" min="0.01" step="0.1" value="1"></label><label>Position size (lots)<input id="o-l" type="number" min="0.01" step="0.01" value="0.10"></label></div>
-<label class="ticket-field">Entry price<input id="o-p" placeholder="Market price" disabled></label>
-<label class="ticket-field">Stop loss<input id="o-s" placeholder="Set stop loss"></label>
-<label class="ticket-field">Take profit<input id="o-t" placeholder="Set take profit"></label>
-<div class="bs"><button id="bbuy">BUY / LONG</button><button id="bsell">SELL / SHORT</button></div><div id="tm" role="status">Draw a Long or Short position and click Place Order to load its levels here.</div>
-</div>
 <div class="bx"><div class="hd">Open positions<button id="cla">Close all</button></div><div id="pl"></div></div>
 <div class="bx"><div class="hd">Pending orders</div><div id="po"></div></div>
 <div class="bx"><div class="hd">Account settings</div><label>Initial balance<input id="s-b"></label><label>Contract size<input id="s-c"></label><button id="rstb" style="width:100%;justify-content:center;border:1px solid var(--bd)">Reset account &amp; history</button></div>
 </div></div>
+<div id="orderModal" class="order-modal" aria-hidden="true">
+ <div class="order-dialog" role="dialog" aria-modal="true" aria-labelledby="orderDialogTitle">
+  <div class="order-dialog-head"><div><div class="ticket-kicker">TRADE EXECUTION</div><div class="ticket-title" id="orderDialogTitle">Confirm order</div></div><button id="orderClose" type="button" aria-label="Close">✕</button></div>
+  <div class="order-meta"><span id="order-side-badge">LONG</span><span>Detected order type: <b id="order-type-display">MARKET</b></span></div>
+  <div class="field-grid"><label>Risk %<input id="o-risk" type="number" min="0.01" max="100" step="0.1" value="1"></label><label>Position size (lots)<input id="o-l" type="number" min="0.01" step="0.01" value="0.10"></label></div>
+  <label>Entry price<input id="o-p" placeholder="Market price" disabled></label>
+  <label>Stop loss<input id="o-s" placeholder="Stop-loss price"></label>
+  <label>Take profit<input id="o-t" placeholder="Take-profit price"></label>
+  <div id="tm" role="status" class="order-status">Prices copied from the position drawing. Review and confirm.</div>
+  <div class="bs"><button id="bbuy" type="button">BUY / LONG</button><button id="bsell" type="button">SELL / SHORT</button></div>
+ </div>
+</div>
 <input type="file" id="fi" accept=".csv,.txt" hidden>
 <script>
 const $=s=>document.querySelector(s),pd=n=>String(n).padStart(2,'0'),MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
@@ -348,22 +370,26 @@ function order(side){if(!rep)return msg('Press Replay and pick a start bar first
  if(ty=='LIMIT'&&(buy?px>=c:px<=c))return msg(`Limit ${side} must be ${buy?'below':'above'} ${fp(c)}`);
  if(ty=='STOP'&&(buy?px<=c:px>=c))return msg(`Stop ${side} must be ${buy?'above':'below'} ${fp(c)}`);
  if((sl!=null&&(buy?sl>=px:sl<=px))||(tp!=null&&(buy?tp<=px:tp>=px)))return msg('Stop loss / take profit are on the wrong side');
- msg('');if(ty=='MARKET')openPos(side,lots,c,raw[Rr-1].t,sl,tp);else{PO.push({id:tid++,side,type:ty,lots,price:px,sl,tp});rl()}positionToolSide=null;activePositionTool=null;updateSideButtons();draw()}
+ msg('');if(ty=='MARKET')openPos(side,lots,c,raw[Rr-1].t,sl,tp);else{PO.push({id:tid++,side,type:ty,lots,price:px,sl,tp});rl()}positionToolSide=null;activePositionTool=null;updateSideButtons();closeOrderModal();draw()}
 const msg=t=>{$('#tm').textContent=t};let ty='MARKET';
 function updateSideButtons(){const buyBlocked=positionToolSide==='SELL',sellBlocked=positionToolSide==='BUY';$('#bbuy').disabled=buyBlocked;$('#bsell').disabled=sellBlocked;$('#bbuy').title=buyBlocked?'Disabled for this Short setup':'';$('#bsell').title=sellBlocked?'Disabled for this Long setup':''}
 function chooseOrderType(side,entry,market){if(Math.abs(entry-market)<1e-9)return'MARKET';if(side==='BUY')return entry>market?'STOP':'LIMIT';return entry>market?'LIMIT':'STOP'}
 function suggestedLots(entry,stop){const riskPct=Math.max(.01,+$('#o-risk').value||1),riskCash=(acct.bal||acct.init)*riskPct/100,distance=Math.abs(entry-stop);return distance>0?riskCash/(distance*(acct.cs||1)):0}
+function openOrderModal(){const m=$('#orderModal');m.classList.add('open');m.setAttribute('aria-hidden','false')}
+function closeOrderModal(){const m=$('#orderModal');m.classList.remove('open');m.setAttribute('aria-hidden','true')}
 function preparePositionOrder(d){
- if(!N)return msg('Import historical CSV data first.');
+ if(!N)return;
  const side=d.g>d.e?'BUY':'SELL',referenceBar=rep?raw[Rr-1]:D[N-1],market=referenceBar.c;
  ty=chooseOrderType(side,d.e,market);positionToolSide=side;activePositionTool=d;
- document.querySelectorAll('#ty button').forEach(b=>b.classList.toggle('on',b.dataset.t===ty));
+ $('#order-type-display').textContent=ty;
+ $('#order-side-badge').textContent=side==='BUY'?'LONG':'SHORT';
+ $('#order-side-badge').classList.toggle('short',side==='SELL');
  $('#o-p').value=ty==='MARKET'?'':fp(d.e);$('#o-p').disabled=ty==='MARKET';
  $('#o-s').value=fp(d.s);$('#o-t').value=fp(d.g);
  $('#o-l').value=suggestedLots(d.e,d.s).toFixed(2);
  updateSideButtons();
- msg(rep?`${side} ${ty} prepared from drawing. Review the levels and confirm the order.`:`${side} ${ty} prepared from drawing. Start Replay to submit and simulate the order.`);
- $('#tp').scrollTo({top:0,behavior:'smooth'});draw()
+ msg(rep?'Review the copied prices and confirm your order.':'Prices copied from the drawing. Start Replay and select a start bar before submitting.');
+ openOrderModal();draw()
 }
 function exitReplay(){if(!rep)return;const b=raw[Rr-1];OP.slice().forEach(p=>closePos(p,b.c,b.t,'Manual'));PO=[];rep=0;playing=0;Rr=0;pick=0;$('#pk').style.display='none';document.body.classList.remove('rep');setTF(tf);rl()}
 function upd(){const c=rep?raw[Rr-1].c:0;let f=0;OP.forEach(p=>{const v=fl(p,c);f+=v;const e=$('#f'+p.id);if(e){e.textContent=(v>=0?'+':'')+fmt(v);e.style.color=v>=0?'#26a69a':'#ef5350'}});
@@ -457,7 +483,10 @@ $('#rst1').onclick=()=>{playing=0;$('#rpl').textContent='▶';step();rl();draw()
 $('#rse').onclick=()=>{playing=0;$('#rpl').textContent='▶';const b=raw[Rr-1];OP.slice().forEach(p=>closePos(p,b.c,b.t,'Manual'));PO=[];rep=0;document.body.classList.remove('rep');setTF(tf);pick=1;$('#pk').style.display='block'};
 $('#rex').onclick=exitReplay;
 setInterval(()=>{if(!playing||!rep)return;const n=performance.now();acc+=Math.min(n-lt,250)*speed/1e3;lt=n;let k=Math.floor(acc),ch=0;acc-=k;while(k-->0&&step())ch=1;if(ch){upd();draw()}},40);
-document.querySelectorAll('#ty button').forEach(b=>b.onclick=()=>{ty=b.dataset.t;positionToolSide=null;activePositionTool=null;updateSideButtons();document.querySelectorAll('#ty button').forEach(x=>x.classList.toggle('on',x==b));$('#o-p').disabled=ty=='MARKET'});$('#o-p').disabled=true;
+$('#o-p').disabled=true;
+$('#orderClose').onclick=closeOrderModal;
+$('#orderModal').addEventListener('click',e=>{if(e.target===$('#orderModal'))closeOrderModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#orderModal').classList.contains('open'))closeOrderModal()});
 $('#o-risk').oninput=()=>{if(activePositionTool)$('#o-l').value=suggestedLots(activePositionTool.e,activePositionTool.s).toFixed(2);draw()};
 $('#o-risk').onchange=()=>{const v=Math.max(.01,Math.min(100,+$('#o-risk').value||1));$('#o-risk').value=v;if(activePositionTool)$('#o-l').value=suggestedLots(activePositionTool.e,activePositionTool.s).toFixed(2);draw()};
 $('#bbuy').onclick=()=>order('BUY');$('#bsell').onclick=()=>order('SELL');updateSideButtons();
