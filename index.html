@@ -242,8 +242,9 @@ function draw(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;
  if(ind.ema){cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),py(I.ema[i]));cx.strokeStyle='#ff9800';cx.lineWidth=1.5;cx.stroke()}
  const last=D[n-1],lc=last.c>=last.o?UP:DN;line(0,py(last.c),PW,py(last.c),lc,1,[3,3]);
  alerts.forEach(a=>line(0,py(a),PW,py(a),'#f5a623',1,[6,4]));
+ POS_BUTTONS=[];
  if(!hide)dr.forEach(d=>drawD(d,d==sel));
- HITS=[];POS_BUTTONS=[];TLs=tlines();TLs.forEach(l=>{const y=py(l.p);line(0,y,PW,y,l.c,1,[6,4]);cx.font='600 12px sans-serif';const t=l.txt+(l.x?'  ✕':''),w=cx.measureText(t).width+14,x0=80;cx.fillStyle=l.c;cx.beginPath();cx.roundRect(x0,y-11,w,22,4);cx.fill();cx.fillStyle='#fff';cx.textAlign='left';cx.textBaseline='middle';cx.fillText(t,x0+7,y);HITS.push({y,l,x0:x0+w-22,x1:x0+w})});
+ HITS=[];TLs=tlines();TLs.forEach(l=>{const y=py(l.p);line(0,y,PW,y,l.c,1,[6,4]);cx.font='600 12px sans-serif';const t=l.txt+(l.x?'  ✕':''),w=cx.measureText(t).width+14,x0=80;cx.fillStyle=l.c;cx.beginPath();cx.roundRect(x0,y-11,w,22,4);cx.fill();cx.fillStyle='#fff';cx.textAlign='left';cx.textBaseline='middle';cx.fillText(t,x0+7,y);HITS.push({y,l,x0:x0+w-22,x1:x0+w})});
  if(pend)drawD(mkD(pend.k,pend.a,mouse?{t:ft(mouse.x),p:snap(mouse)}:pend.a),1);
  cx.restore();
  // price axis
