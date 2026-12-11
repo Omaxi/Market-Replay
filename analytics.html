@@ -79,13 +79,12 @@ th{color:#888;font-weight:500;position:sticky;top:0;background:var(--panel)}
 <main>
  <div class="topline">
   <div><div class="eyebrow">PERFORMANCE</div><h1 id="ttl">Strategy analytics</h1></div>
-  <button id="hidePnl" type="button">◉ Hide P&amp;L</button>
  </div>
  <div class="sub" id="sub"></div>
  <div class="kpi-grid" id="kp"></div>
  <div class="performance-grid">
   <section class="panel equity-panel" id="equityPanel">
-   <div class="chart-heading"><span>CUMULATIVE P&amp;L · THIS SIMULATION</span><strong id="cumTotal"></strong></div>
+   <div class="chart-heading"><span>Equity Curve</span><strong id="cumTotal"></strong></div>
    <canvas id="eq"></canvas>
   </section>
   <div class="side-stack" id="sideMetrics"></div>
@@ -135,7 +134,7 @@ if(!trades.length){
  $('#results').innerHTML='<div class="empty">No trade results available yet.</div>';
  $('#daily').style.display='none';$('#eq').style.display='none';$('#cumTotal').textContent=fmt(0);
  $('#log').innerHTML='<tr><th>Trades</th></tr><tr><td class="empty">No closed trades yet.</td></tr>';
- $('#hidePnl').style.display='none';$('#ex').disabled=true;return;
+ $('#ex').disabled=true;return;
 }
 var net=trades.reduce(function(s,t){return s+num(t.pnl);},0);
 var wins=trades.filter(function(t){return num(t.pnl)>0;});
@@ -245,7 +244,7 @@ function drawArea(canvas,values,color,base,labels){
  ctx.setLineDash([4,4]);ctx.strokeStyle='#777';ctx.beginPath();ctx.moveTo(padL,Y(base));ctx.lineTo(w-padR,Y(base));ctx.stroke();ctx.setLineDash([]);
  ctx.beginPath();values.forEach(function(v,i){if(i===0)ctx.moveTo(X(i),Y(v));else ctx.lineTo(X(i),Y(v));});
  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
- ctx.lineTo(X(values.length-1),Y(base));ctx.lineTo(X(0),Y(base));ctx.closePath();ctx.globalAlpha=.16;ctx.fillStyle=color;ctx.fill();ctx.globalAlpha=1;
+ ctx.lineTo(X(values.length-1),Y(base));ctx.lineTo(X(0),Y(base));ctx.closePath();var fill=ctx.createLinearGradient(0,padT,0,h-padB);fill.addColorStop(0,'rgba(67,189,150,0.30)');fill.addColorStop(1,'rgba(67,189,150,0.00)');ctx.fillStyle=fill;ctx.fill();
  ctx.textAlign='center';[0,Math.floor((values.length-1)/2),values.length-1].forEach(function(i){var label=labels&&labels[i]?labels[i]:'#'+(i+1);ctx.fillStyle='#858585';ctx.fillText(label,X(i),h-7);});
 }
 function drawBars(canvas,labels,values){
@@ -283,8 +282,6 @@ groupPanel('P&amp;L by month',Array.from(new Set(trades.map(function(t){return d
 var log='<tr><th>#</th><th>Side</th><th>Lots</th><th>Entry time</th><th>Entry</th><th>Exit time</th><th>Exit</th><th>SL</th><th>TP</th><th>Exit by</th><th>P&amp;L</th><th>Balance</th></tr>';
 trades.forEach(function(t,i){log+='<tr><td>'+(i+1)+'</td><td class="'+(t.side==='BUY'?'up':'dn')+'">'+(t.side||'—')+'</td><td>'+fmt(t.lots)+'</td><td>'+dateText(t.t0)+'</td><td>'+t.entry+'</td><td>'+dateText(t.t1)+'</td><td>'+t.exit+'</td><td>'+(t.sl==null?'—':t.sl)+'</td><td>'+(t.tp==null?'—':t.tp)+'</td><td>'+(t.why||'Manual')+'</td><td class="'+cls(num(t.pnl))+'">'+signed(t.pnl)+'</td><td>'+fmt(equity[i+1])+'</td></tr>';});
 $('#log').innerHTML=log;
-var pnlVisible=true;
-$('#hidePnl').addEventListener('click',function(){pnlVisible=!pnlVisible;$('#equityPanel').style.display=pnlVisible?'block':'none';this.textContent=pnlVisible?'◉ Hide P&L':'◎ Show P&L';});
 $('#ex').addEventListener('click',function(){
  var rows=[['id','side','lots','entry_time','entry','exit_time','exit','sl','tp','exit_by','pnl']];
  trades.forEach(function(t){rows.push([t.id,t.side,t.lots,dateText(t.t0),t.entry,dateText(t.t1),t.exit,t.sl==null?'':t.sl,t.tp==null?'':t.tp,t.why,t.pnl]);});
