@@ -20,7 +20,7 @@
     vwap:{showDeviationBands:false,color:'#f59e0b',upper1Color:'#f59e0b',lower1Color:'#f59e0b',upper2Color:'#c084fc',lower2Color:'#c084fc'},
     fractals:{leftBars:2,rightBars:2,highColor:'#ef5350',lowColor:'#26a69a'},
     fvg:{showCurrent:true,showHigher:true,higherTimeframe:15},
-    htfCandleViewer:{timeframe:240,marketOffsetHours:3},
+    htfCandleViewer:{timeframe:240,marketOffsetHours:0},
     pdhPdl:{timeframe:1440,showHigh:true,showLow:true,showOpen:false,showClose:true},
     sessionBias:{},sessionColors:{asia:'#64748b',london:'#38bdf8',newyork:'#f97316'},
     sessions:{asia:{start:'03:00',end:'08:00'},london:{start:'11:00',end:'13:00'},newyork:{start:'16:00',end:'18:00'}},
@@ -33,11 +33,13 @@
   config.sessions={...DEFAULTS.sessions,...(config.sessions||{})};
   for(const k of Object.keys(DEFAULTS.sessions))config.sessions[k]={...DEFAULTS.sessions[k],...(config.sessions[k]||{})};
   config.sessionColors={...DEFAULTS.sessionColors,...(config.sessionColors||{})};
+  // Migrate the previous +3 default: CSV timestamps already represent UTC+3 clock time.
+  if(Number(config.htfCandleViewer.marketOffsetHours)===3)config.htfCandleViewer.marketOffsetHours=0;
   const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
   const bounded=(v,min,max,fallback)=>Math.max(min,Math.min(max,Number(v)||fallback));
   const integer=(v,min,max,fallback)=>Math.round(bounded(v,min,max,fallback));
-  const bucket=(t,m,offset=3)=>{const sec=m*60,off=offset*3600,week=m===10080?4*86400:0;return Math.floor((t+off-week)/sec)*sec+week-off};
-  function aggregate(data,m,offset=3){
+  const bucket=(t,m,offset=0)=>{const sec=m*60,off=offset*3600,week=m===10080?4*86400:0;return Math.floor((t+off-week)/sec)*sec+week-off};
+  function aggregate(data,m,offset=0){
     if(m<=1)return data;const out=[];let cur=null;
     for(const b of data){const k=bucket(b.t,m,offset);if(!cur||cur.t!==k){if(cur)out.push(cur);cur={...b,t:k};}
       else{cur.h=Math.max(cur.h,b.h);cur.l=Math.min(cur.l,b.l);cur.c=b.c;cur.v=(cur.v||0)+(b.v||0)}}
@@ -116,7 +118,7 @@
     if(active.sessionBias){const reached=raw.slice(0,cursorIndex+1),cutoff=reached.length?reached[reached.length-1].t+60:0;const prev=m=>aggregate(reached,m).filter(b=>b.t+m*60<=cutoff).at(-1);const d=prev(1440),h=prev(240);if(d&&h){const bull=d.c>d.o&&h.c>h.o,bear=d.c<d.o&&h.c<h.o;out.sessionBias={text:bull?'BULLISH':bear?'BEARISH':d.c===d.o?'MIXED':'MIXED',color:bull?'#16a34a':bear?'#dc2626':'#808080'}}else out.sessionBias={text:'WAITING',color:'#808080'}}
     if(active.fvg){const cutoff=raw[cursorIndex]?.t+60||0,cf=config.fvg,cur=detectFvg(data,tf).filter(z=>z.startTime+tf*60<=cutoff),higherTf=Number(cf.higherTimeframe)||15,higher=detectFvg(aggregate(raw.slice(0,cursorIndex+1),higherTf),higherTf).filter(z=>z.startTime+higherTf*60<=cutoff);out.fvg=[...(cf.showCurrent?latestGapPair(cur,cutoff):[]),...(cf.showHigher?latestGapPair(higher,cutoff):[])];}
     if(active.htfCandleViewer||active.pdhPdl){const reached=raw.slice(0,cursorIndex+1),htf=Number(config.htfCandleViewer.timeframe)||240,off=Number(config.htfCandleViewer.marketOffsetHours??3),cur=reached.at(-1);if(cur){const start=bucket(cur.t,htf,off),bars=aggregate(reached.filter(b=>b.t>=start),htf,off);out.htf=bars.at(-1)||null;out.htfPrevious=aggregate(reached,htf,off).filter(b=>b.t<start).at(-1)||null}
-      const p=config.pdhPdl,m=Number(p.timeframe)||1440,offset=m===1440?3:0,curBucket=bucket(cur?.t||0,m,offset),bars=aggregate(raw,m,offset);out.previous=bars.filter(b=>b.t<curBucket).at(-1)||null}
+      const p=config.pdhPdl,m=Number(p.timeframe)||1440,offset=0,curBucket=bucket(cur?.t||0,m,offset),bars=aggregate(raw,m,offset);out.previous=bars.filter(b=>b.t<curBucket).at(-1)||null}
     return out;
   }
   function render(env){
