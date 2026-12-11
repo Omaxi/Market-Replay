@@ -584,7 +584,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
  const close=m=>{m.classList.remove('open');m.setAttribute('aria-hidden','true')};
  q('brp').remove();
  q('bim').textContent='+ New Backtest';
- q('bim').onclick=()=>{staged=null;stagedName='';validation=null;q('nbFileLabel').textContent='Drag & drop your CSV file here';q('nbValidation').className='nb-validation';q('nbValidation').innerHTML='<strong>Waiting for CSV file</strong>Select a file to validate its data integrity.';q('nbNext').disabled=true;q('nbNext').textContent='Validate CSV first';q('nbStartSection').style.display='none';q('nbStart').value='';q('nbEnd').value='';open(modal)};
+ q('bim').onclick=()=>{showStep(1);q('nbNext').onclick=nextStep;staged=null;stagedName='';validation=null;q('nbFileLabel').textContent='Drag & drop your CSV file here';q('nbValidation').className='nb-validation';q('nbValidation').innerHTML='<strong>Waiting for CSV file</strong>Select a file to validate its data integrity.';q('nbNext').disabled=true;q('nbNext').textContent='Validate CSV first';q('nbStartSection').style.display='none';q('nbStart').value='';q('nbEnd').value='';open(modal)};
  const accountCard=[...document.querySelectorAll('#tp .bx')].find(x=>x.textContent.includes('Account settings'));
  if(accountCard)accountCard.remove();
  q('nbClose').onclick=q('nbCancel').onclick=()=>close(modal);
@@ -638,7 +638,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
  function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  function showValidationError(msg){q('nbValidation').className='nb-validation bad';q('nbValidation').innerHTML='<strong>CSV validation failed</strong>'+escapeHTML(msg);q('nbNext').disabled=true}
  function showStep(n){['nbImport','nbSettings','nbStartSection'].forEach((id,i)=>q(id).style.display=(i+1===n?'block':'none'));[1,2,3].forEach(i=>{q('nbStep'+i).classList.toggle('active',i===n)});q('nbNext').textContent=n===1?'Continue to Account Settings':n===2?'Start Backtest':'Start Backtest';if(n===3){q('nbSummary').textContent=validation.dates.start+' to '+validation.dates.end+' · '+validation.valid.toLocaleString()+' candles · Initial capital '+(+q('nbCapital').value).toLocaleString()+' · Daily DD '+q('nbDaily').value+'% · Max DD '+q('nbMax').value+'%'}}
- q('nbNext').onclick=()=>{
+ function nextStep(){
   if(!validation||!staged)return;
   if(q('nbImport').style.display!=='none'){showStep(2);return}
   const a=q('nbStart').value,b=q('nbEnd').value,capital=+q('nbCapital').value,daily=+q('nbDaily').value,max=+q('nbMax').value;
@@ -646,7 +646,8 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   sessionCfg={start:a,end:b,capital,daily,max,symbol:stagedName.replace(/\.[^.]+$/,'').split(/[_\s-]/)[0].toUpperCase()};
   showStep(3);q('nbNext').textContent='▶ Start Backtest';
   q('nbNext').onclick=startNewBacktest;
- };
+ }
+ q('nbNext').onclick=nextStep;
  function startNewBacktest(){
   if(!staged||!sessionCfg)return;
   close(modal);
