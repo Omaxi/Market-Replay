@@ -28,6 +28,16 @@
   };
   const safeLoad=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')||fallback}catch{return fallback}};
   const active=safeLoad('mr-indicator-active',{});
+  // Session ranges are a core chart overlay. One-time migration turns them on
+  // for existing users so configured times are actually visible; the normal
+  // toolbar toggle can still turn them off and that choice persists.
+  try{
+    if(localStorage.getItem('mr-session-overlay-v1')!=='enabled'){
+      active.sessions=true;
+      localStorage.setItem('mr-indicator-active',JSON.stringify(active));
+      localStorage.setItem('mr-session-overlay-v1','enabled');
+    }
+  }catch{active.sessions=true}
   const config={...DEFAULTS,...safeLoad('mr-indicator-config',{} )};
   for(const k of Object.keys(DEFAULTS)) config[k]={...DEFAULTS[k],...(config[k]||{})};
   config.sessions={...DEFAULTS.sessions,...(config.sessions||{})};
@@ -160,7 +170,14 @@
       if(q.showCloudOutlines){pathProjected(cloudA,'#26a69a',1);pathProjected(cloudB,'#ef5350',1)}
     }
     if(active.fractals){(data.fractals||[]).forEach(f=>{if(f.i<i0||f.i>i1)return;const b=D[f.i],x=xOf(f.i),y=py(f.high?b.h:b.l);ctx.fillStyle=f.high?(config.fractals.highColor||'#ef5350'):(config.fractals.lowColor||'#26a69a');ctx.beginPath();ctx.moveTo(x,y+(f.high?-9:9));ctx.lineTo(x-4,y+(f.high?0:0));ctx.lineTo(x+4,y);ctx.closePath();ctx.fill()})}
-    if(active.sessions){const colors={...DEFAULTS.sessionColors,...(config.sessionColors||{})},cursorEnd=(raw[cursorIndex]?.t||0)+60;(data.sessions||[]).forEach(s=>{const visibleEnd=Math.min(s.endTime,cursorEnd),x1=env.timeX?env.timeX(s.startTime):xOf(Math.max(0,D.findIndex(b=>b.t>=s.startTime))),x2=env.timeX?env.timeX(visibleEnd):xOf(Math.min(lastIndex,Math.max(0,D.findIndex(b=>b.t>=visibleEnd))));if(!Number.isFinite(x1)||!Number.isFinite(x2)||x2<x1)return;const y1=py(s.high),y2=py(s.low),color=colors[s.key]||'#64748b';ctx.save();ctx.globalAlpha=.14;ctx.fillStyle=color;ctx.fillRect(x1,Math.min(y1,y2),Math.max(1,x2-x1),Math.max(1,Math.abs(y2-y1)));ctx.globalAlpha=.85;ctx.strokeStyle=color;ctx.setLineDash([1,3]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);ctx.moveTo(x1,y2);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();if(s.endTime<=cursorEnd){ctx.fillStyle=color;ctx.font='10px sans-serif';ctx.fillText(s.label,(x1+x2)/2,Math.max(12,Math.min(y1,y2)-5))}})}
+    if(active.sessions){const colors={...DEFAULTS.sessionColors,...(config.sessionColors||{})},cursorEnd=(raw[cursorIndex]?.t||0)+60;(data.sessions||[]).forEach(s=>{
+      const visibleEnd=Math.min(s.endTime,cursorEnd),x1=env.timeX?env.timeX(s.startTime):xOf(Math.max(0,D.findIndex(b=>b.t>=s.startTime))),x2=env.timeX?env.timeX(visibleEnd):xOf(Math.min(lastIndex,Math.max(0,D.findIndex(b=>b.t>=visibleEnd))));
+      if(!Number.isFinite(x1)||!Number.isFinite(x2)||x2<x1)return;
+      const y1=py(s.high),y2=py(s.low),top=Math.min(y1,y2),height=Math.max(2,Math.abs(y2-y1)),color=colors[s.key]||'#64748b';
+      ctx.save();ctx.globalAlpha=.19;ctx.fillStyle=color;ctx.fillRect(x1,top,Math.max(1,x2-x1),height);
+      ctx.globalAlpha=.95;ctx.strokeStyle=color;ctx.lineWidth=1;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);ctx.moveTo(x1,y2);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
+      if(s.endTime<=cursorEnd){ctx.save();ctx.fillStyle=color;ctx.font='600 11px sans-serif';ctx.textAlign='center';ctx.fillText(s.label,(x1+x2)/2,Math.max(13,top-6));ctx.restore()}
+    })}
     if(active.fvg){(data.fvg||[]).forEach(z=>{const start=z.anchorTime||z.startTime,end=raw[cursorIndex]?.t+60||z.startTime+tf*60,x1=env.timeX?env.timeX(start):xOf(Math.max(0,D.findIndex(b=>b.t>=start))),x2=env.timeX?env.timeX(end):xOf(lastIndex);if(!Number.isFinite(x1)||!Number.isFinite(x2))return;const bullish=z.direction==='bullish',color=z.isIFVG?'#9ca3af':bullish?'#22c55e':'#ef4444';ctx.save();ctx.globalAlpha=z.isIFVG?.12:.16;ctx.fillStyle=color;ctx.fillRect(x1,py(z.top),Math.max(2,x2-x1),py(z.bottom)-py(z.top));ctx.globalAlpha=.85;ctx.strokeStyle=color;ctx.setLineDash([3,3]);ctx.strokeRect(x1,py(z.top),Math.max(2,x2-x1),py(z.bottom)-py(z.top));ctx.restore()})}
     if(active.pdhPdl&&data.previous){const q=config.pdhPdl,b=data.previous;[['showHigh','h','Previous High','#3b82f6'],['showLow','l','Previous Low','#3b82f6'],['showOpen','o','Previous Open','#d946ef'],['showClose','c','Previous Close','#f59e0b']].forEach(([flag,k,label,color])=>{if(!q[flag])return;const y=py(b[k]);line(0,y,PW,y,color,1,[5,4]);ctx.fillStyle=color;ctx.font='10px sans-serif';ctx.fillText(label,8,y-3)})}
     if(active.htfCandleViewer&&data.htf){const b=data.htf,prev=data.htfPrevious,spacing=18,x=Math.min(PW-24,xOf(lastIndex)+Math.max(100,spacing*5));const candle=(c,xx)=>{if(!c)return;const col=c.c>=c.o?'#26a69a':'#ef4444',yo=py(c.o),yc=py(c.c),yh=py(c.h),yl=py(c.l);ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.fillRect(xx-7,Math.min(yo,yc),14,Math.max(1.5,Math.abs(yc-yo)));ctx.beginPath();ctx.moveTo(xx,yh);ctx.lineTo(xx,yl);ctx.stroke()};candle(prev,x-26);candle(b,x)}
