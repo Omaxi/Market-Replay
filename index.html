@@ -211,7 +211,9 @@ function drawD(d,s){const BL='#2962ff';cx.lineWidth=1.6;
 function hnd(x,y){cx.fillStyle=css('--bg');cx.strokeStyle='#2962ff';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,5,0,7);cx.fill();cx.stroke()}
 function newPos(t,p,lg){const r=p*.003;return{k:'pos',t1:t,t2:t+iv()*22,e:p,s:lg?p-r:p+r,g:lg?p+2*r:p-2*r}}
 function hit(x,y){for(let j=dr.length-1;j>=0;j--){const d=dr[j],near=(a,b,r=7)=>Math.abs(a-x)<r&&Math.abs(b-y)<r;
-  if(d.k=='h'){if(Math.abs(py(d.a.p)-y)<6)return{d,m:'m'}}\n  else if(d.k=='hray'){if(x>=fx(d.a.t)-6&&Math.abs(py(d.a.p)-y)<6)return{d,m:'m'};if(Math.abs(fx(d.a.t)-x)<7&&Math.abs(py(d.a.p)-y)<10)return{d,m:'m'}}\n  else if(d.k=='vline'){if(Math.abs(fx(d.a.t)-x)<6)return{d,m:'m'}}
+  if(d.k=='h'){if(Math.abs(py(d.a.p)-y)<6)return{d,m:'m'}}
+  else if(d.k=='hray'){if(x>=fx(d.a.t)-6&&Math.abs(py(d.a.p)-y)<6)return{d,m:'m'};if(Math.abs(fx(d.a.t)-x)<7&&Math.abs(py(d.a.p)-y)<10)return{d,m:'m'}}
+  else if(d.k=='vline'){if(Math.abs(fx(d.a.t)-x)<6)return{d,m:'m'}}
   else if(d.k=='text'){if(near(fx(d.a.t)+20,py(d.a.p),30))return{d,m:'m'}}
   else if(d.k=='pos'){const x1=fx(d.t1),x2=fx(d.t2),cxm=(x1+x2)/2,ye=py(d.e),ys=py(d.s),yg=py(d.g);
    if(near(x2,ye))return{d,m:'w'};if(near(cxm,ys,9))return{d,m:'s'};if(near(cxm,yg,9))return{d,m:'g'};
