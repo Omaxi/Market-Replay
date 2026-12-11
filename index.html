@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chart Lab</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Replay</title>
 <style>
 :root{--bg:#1b1b1b;--pn:#222222;--bd:#303030;--tx:#e5e5e5;--mu:#929292;--hv:#2b2b2b;--gr:#252525;--up:#2fb78a;--dn:#df5965;--accent:#3489c8;--warn:#d7a34a;--info:#4a91c4;--ok:#2fb78a;--danger:#df5965;--focus:#3489c8}
 body.light{--bg:#fff;--pn:#fff;--bd:#e0e3eb;--tx:#131722;--mu:#929292;--hv:#f0f3fa;--gr:#f0f3fa;--accent:#3489c8;--warn:#d7a34a;--info:#4a91c4;--ok:#2fb78a;--danger:#df5965;--up:#2fb78a;--dn:#df5965}
@@ -219,22 +219,71 @@ input[type="number"]::-webkit-outer-spin-button{
   margin:0!important;
 }
 
+
+/* Market Replay redesigned workspace header and fixed bottom status/replay bar */
+#top{height:54px;min-height:54px;gap:8px;padding:0 16px}
+#app-name{font-size:16px;font-weight:750;letter-spacing:-.35px;white-space:nowrap;margin-right:14px;color:var(--tx)}
+#tfs{display:flex;align-items:center;gap:2px;background:transparent;border:0;border-radius:0;padding:0;margin:0 8px 0 0}
+#tfs button{border:0!important;background:transparent!important;border-radius:6px;padding:8px 10px;color:var(--mu);font-weight:600}
+#tfs button:hover{background:var(--hv)!important;color:var(--tx)}
+#tfs button.on{background:var(--hv)!important;color:var(--accent)}
+#bim{margin-left:8px;white-space:nowrap}
+#bottom-bar{height:44px;min-height:44px;display:grid;grid-template-columns:minmax(180px,1fr) auto minmax(260px,1fr);align-items:center;gap:12px;padding:0 14px;background:var(--pn);border-top:1px solid var(--bd);z-index:40}
+#bottom-left{display:flex;align-items:center;gap:12px;min-width:0}
+#bottom-left #sym{width:auto;min-width:0;border:0;border-radius:0;padding:0;gap:8px;font-size:13px}
+#bottom-left #sym svg{width:16px;height:16px}
+#symbol-timezone{font-size:12px;color:var(--mu);white-space:nowrap;padding-left:11px;border-left:1px solid var(--bd)}
+#bottom-center{display:flex;align-items:center;justify-content:center;min-width:0}
+#rb{display:flex!important;position:static!important;left:auto!important;bottom:auto!important;top:auto!important;transform:none!important;align-items:center;gap:5px;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;z-index:auto!important}
+#rbGrip{width:0!important;min-width:0!important;overflow:hidden!important;opacity:0!important;padding:0!important;margin:0!important;pointer-events:none!important}
+#rb button{height:30px;min-width:32px;justify-content:center;padding:5px 9px;border-radius:6px;color:var(--tx)}
+#rb button:hover{background:var(--hv)}
+#rb select{height:30px;width:auto;min-width:58px;padding:4px 8px;border-radius:6px;background:var(--pn);color:var(--tx);border:1px solid var(--field-border)}
+#rbJumpWrap{display:inline-flex;align-items:center}
+#rbJump{min-width:62px}
+#bottom-right{display:flex;justify-content:flex-end;align-items:center;gap:24px;min-width:0}
+.bottom-metric{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.bottom-metric span{font-size:11px;color:var(--mu)}
+.bottom-metric strong{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tx)}
+#rbJumpMenu{z-index:99999}
+#rb-chart-placeholder{display:none}
+@media(max-width:760px){
+ #top{gap:3px;padding:0 7px}
+ #app-name{font-size:13px;margin-right:3px}
+ #tfs{margin-right:2px}
+ #tfs button{padding:7px 6px;font-size:12px}
+ #top #bnl{display:none}
+ #bottom-bar{grid-template-columns:1fr auto;gap:6px;padding:0 8px}
+ #bottom-center{grid-column:1/-1;grid-row:2}
+ #bottom-right{grid-column:2;grid-row:1;gap:9px}
+ #bottom-left{grid-column:1;grid-row:1}
+ #bottom-bar{height:76px;min-height:76px;grid-template-rows:34px 34px}
+ .bottom-metric{gap:4px;flex-direction:column;align-items:flex-end}
+ .bottom-metric span{font-size:9px}
+ .bottom-metric strong{font-size:11px}
+}
+
 </style></head><body class="light">
 <div id="top">
-<div id="sym"><svg id="i-s"></svg><span id="symn">SYMBOL</span></div>
+<div id="app-name">Market Replay</div>
 <div id="tfs"></div>
 <div class="dd"><button id="bct"><svg id="i-c"></svg><span id="ctn">Candles</span> ▾</button><div class="menu" id="cm"></div></div>
 <div class="dd"><button id="bin"><svg id="i-p"></svg>Indicators</button><div class="menu" id="im"></div></div>
-<button id="brp"><svg id="i-rp"></svg>Replay</button><button id="bim" style="font-weight:600">Import CSV</button><button id="bnl" style="font-weight:600">Analytics</button><span class="sp"></span>
-<button id="bgo">Go to</button><button id="bal">Alerts</button><button id="bcam"><svg id="i-cam"></svg></button><button id="bgr"><svg id="i-set"></svg></button><button id="bth"><svg id="i-sun"></svg></button>
+<button id="brp"><svg id="i-rp"></svg>Replay</button><button id="bnl" style="font-weight:600">Analytics</button><span class="sp"></span>
+<button id="bim" style="font-weight:600">＋ New Backtest</button><button id="bcam"><svg id="i-cam"></svg></button><button id="bgr"><svg id="i-set"></svg></button><button id="bth"><svg id="i-sun"></svg></button>
 </div>
-<div id="main"><div id="lt"></div><div id="cv"><canvas></canvas><div id="pk" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#3489c8;color:#fff;padding:9px 16px;border-radius:8px;z-index:5">Click a bar to start the replay from there</div><div id="rb"><span id="rbGrip" title="Drag playback controls" aria-label="Drag playback controls">⠿</span><button id="rpl">▶</button><button id="rst1" title="Next bar (→)">⏭</button><select id="rsp"><option value="1">1x</option><option value="2">2x</option><option value="5" selected>5x</option><option value="10">10x</option><option value="30">30x</option><option value="100">100x</option><option value="300">300x</option></select><div id="rbJumpWrap"><button id="rbJump" type="button" aria-expanded="false">Jump <span aria-hidden="true">▾</span></button><div id="rbJumpMenu" role="menu"><button type="button" data-session="asia" role="menuitem">Asia session</button><button type="button" data-session="london" role="menuitem">London session</button><button type="button" data-session="newyork" role="menuitem">New York session</button></div></div></div><div id="drawSettings"><div id="dsHead"><span>Drawing settings</span><button id="dsClose" type="button">✕</button></div><div id="dsBody"></div></div><div id="msg">Click “+ New Backtest” to start a new backtest</div></div><div id="tp">
+<div id="main"><div id="lt"></div><div id="cv"><canvas></canvas><div id="pk" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#3489c8;color:#fff;padding:9px 16px;border-radius:8px;z-index:5">Click a bar to start the replay from there</div><div id="rb-chart-placeholder" aria-hidden="true"></div><div id="drawSettings"><div id="dsHead"><span>Drawing settings</span><button id="dsClose" type="button">✕</button></div><div id="dsBody"></div></div><div id="msg">Click “+ New Backtest” to start a new backtest</div></div><div id="tp">
 <section class="ticket-head"><div><div class="ticket-kicker">TRADE EXECUTION</div><div class="ticket-title">Order ticket</div></div><span class="ticket-live">HISTORICAL</span></section>
 <div class="bx account-strip"><div><span>Balance</span><b id="a-bal"></b></div><div><span>Equity</span><b id="a-eq"></b></div><div><span>Floating P&amp;L</span><b id="a-fl"></b></div><div><span>Closed trades</span><b id="a-n"></b></div></div>
 <div class="bx"><div class="hd">Open positions<button id="cla">Close all</button></div><div id="pl"></div></div>
 <div class="bx"><div class="hd">Pending orders</div><div id="po"></div></div>
 <div class="bx"><div class="hd">Account settings</div><label>Initial balance<input id="s-b"></label><label>Contract size<input id="s-c"></label><button id="rstb" style="width:100%;justify-content:center;border:1px solid var(--bd)">Reset account &amp; history</button></div>
 </div></div>
+<div id="bottom-bar">
+ <div id="bottom-left"><div id="sym"><svg id="i-s"></svg><span id="symn">SYMBOL</span></div><span id="symbol-timezone">UTC+3</span></div>
+ <div id="bottom-center"><div id="rb"><span id="rbGrip" aria-hidden="true">⠿</span><button id="rpl" title="Play / Pause">▶</button><button id="rst1" title="Next bar">⏭</button><select id="rsp"><option value="1">1x</option><option value="2">2x</option><option value="5" selected>5x</option><option value="10">10x</option><option value="30">30x</option><option value="100">100x</option><option value="300">300x</option></select><div id="rbJumpWrap"><button id="rbJump" type="button" aria-expanded="false">Jump <span aria-hidden="true">▾</span></button><div id="rbJumpMenu" role="menu"><button type="button" data-session="asia" role="menuitem">Asia session</button><button type="button" data-session="london" role="menuitem">London session</button><button type="button" data-session="newyork" role="menuitem">New York session</button></div></div></div></div>
+ <div id="bottom-right"><div class="bottom-metric"><span>Unrealised P&amp;L</span><strong id="bottom-unrealised">0.00</strong></div><div class="bottom-metric"><span>Final balance</span><strong id="bottom-final-balance">0.00</strong></div></div>
+</div>
 <div id="orderModal" class="order-modal" aria-hidden="true">
  <div class="order-dialog" role="dialog" aria-modal="true" aria-labelledby="orderDialogTitle">
   <div class="order-dialog-head"><div><div class="ticket-kicker">TRADE EXECUTION</div><div class="ticket-title" id="orderDialogTitle">Confirm order</div></div><button id="orderClose" type="button" aria-label="Close">✕</button></div>
@@ -557,7 +606,11 @@ function preparePositionOrder(d){
 }
 function exitReplay(){if(!rep)return;const b=raw[Rr-1];OP.slice().forEach(p=>closePos(p,b.c,b.t,'Manual'));PO=[];rep=0;playing=0;Rr=0;pick=0;$('#pk').style.display='none';document.body.classList.remove('rep');setTF(tf);rl()}
 function upd(){const c=rep?raw[Rr-1].c:0;let f=0;OP.forEach(p=>{const v=fl(p,c);f+=v;const e=$('#f'+p.id);if(e){e.textContent=(v>=0?'+':'')+fmt(v);e.style.color=v>=0?'#2fb78a':'#df5965'}});
- $('#a-bal').textContent=fmt(acct.bal);$('#a-eq').textContent=fmt(acct.bal+f);$('#a-fl').textContent=fmt(f);$('#a-n').textContent=TR.length}
+ $('#a-bal').textContent=fmt(acct.bal);$('#a-eq').textContent=fmt(acct.bal+f);$('#a-fl').textContent=fmt(f);$('#a-n').textContent=TR.length;
+ const uf=$('#bottom-unrealised'),fb=$('#bottom-final-balance');
+ if(uf){uf.textContent=(f>=0?'+':'')+fmt(f);uf.style.color=f>=0?'var(--up)':'var(--dn)'}
+ if(fb){fb.textContent=fmt(acct.bal+f);fb.style.color=(acct.bal+f)>=acct.init?'var(--up)':'var(--dn)'}
+}
 function rl(){$('#pl').innerHTML=OP.map(p=>`<div class="it"><b class="${p.side}">${p.side}</b>${p.lots} @ ${fp(p.entry)}<span id="f${p.id}"></span><button data-c="${p.id}">✕</button></div>`).join('')||'<i>none</i>';
  $('#po').innerHTML=PO.map(p=>`<div class="it"><b class="${p.side}">${p.side}</b>${p.type} ${p.lots} @ ${fp(p.price)}<span></span><button data-x="${p.id}">✕</button></div>`).join('')||'<i>none</i>';upd()}
 function save(){try{localStorage.setItem('cl_data',JSON.stringify({trades:TR,init:acct.init,bal:acct.bal,cs:acct.cs}))}catch(e){}}
