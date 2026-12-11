@@ -310,7 +310,7 @@ function prep(canvas){
 }
 function drawArea(canvas,values,color,base,labels){
  if(!canvas||!values.length)return;
- var p=prep(canvas),ctx=p.ctx,w=p.w,h=p.h,padL=55,padR=14,padT=14,padB=26;var isLight=document.documentElement.classList.contains('light'),themeStyles=getComputedStyle(document.body),gridColor=isLight?'rgba(112,128,148,0.16)':(themeStyles.getPropertyValue('--border').trim()||'rgba(255,255,255,0.10)'),mutedColor=isLight?'#9aa6b5':(themeStyles.getPropertyValue('--muted').trim()||'#929292'),textColor=themeStyles.getPropertyValue('--text').trim()||'#e5e5e5';
+ var p=prep(canvas),ctx=p.ctx,w=p.w,h=p.h,padL=55,padR=14,padT=14,padB=26;var isLight=document.documentElement.classList.contains('light'),themeStyles=getComputedStyle(document.body),gridColor=isLight?'rgba(148,163,184,0.08)':(themeStyles.getPropertyValue('--border').trim()||'rgba(255,255,255,0.10)'),mutedColor=isLight?'#9aa6b5':(themeStyles.getPropertyValue('--muted').trim()||'#929292'),textColor=themeStyles.getPropertyValue('--text').trim()||'#e5e5e5';
  var lo=Math.min.apply(null,values.concat([base])),hi=Math.max.apply(null,values.concat([base]));
  if(lo===hi){lo-=1;hi+=1;}
  var range=hi-lo;
@@ -318,7 +318,7 @@ function drawArea(canvas,values,color,base,labels){
  var Y=function(v){return padT+(h-padT-padB)*(hi-v)/range;};
  ctx.font='10px sans-serif';ctx.fillStyle=mutedColor;ctx.strokeStyle=gridColor;ctx.lineWidth=1;ctx.textAlign='right';
  for(var i=0;i<=4;i++){var v=lo+range*i/4,y=Y(v);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillText(Math.abs(v)>=10000?Math.round(v).toLocaleString('en-US'):v.toFixed(0),padL-7,y+3);}
- ctx.setLineDash([4,4]);ctx.strokeStyle=isLight?'rgba(112,128,148,0.34)':mutedColor;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,Y(base));ctx.lineTo(w-padR,Y(base));ctx.stroke();ctx.setLineDash([]);
+ ctx.setLineDash([4,4]);ctx.strokeStyle=isLight?'rgba(148,163,184,0.18)':mutedColor;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,Y(base));ctx.lineTo(w-padR,Y(base));ctx.stroke();ctx.setLineDash([]);
  var points=values.map(function(v,i){return {x:X(i),y:Y(v)};});
  function traceSmooth(){
   ctx.moveTo(points[0].x,points[0].y);
