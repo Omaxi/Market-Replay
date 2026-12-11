@@ -751,7 +751,7 @@ cv.addEventListener('pointermove',e=>{const m=gp(e);mouse=m;
  else if(drag&&drag.axisX){const oldBw=vw.bw;vw.bw=Math.max(1.5,Math.min(60,drag.bw*Math.exp(-(m.x-drag.x)*.012)));if(rep&&Number.isFinite(replayAnchorX))replayAnchorX=m.x+(replayAnchorX-m.x)*(vw.bw/oldBw);setViewRight(rep&&Number.isFinite(replayAnchorX)?replayIndex()+(PW-replayAnchorX)/vw.bw:drag.anchor+(PW-m.x)/vw.bw)}
  else if(drag&&drag.pan){if(rep&&Number.isFinite(drag.anchorX)){replayAnchorX=drag.anchorX+(m.x-drag.x);vw.right=replayIndex()+(PW-replayAnchorX)/vw.bw}else setViewRight(drag.r-(m.x-drag.x)/vw.bw);const shift=(m.y-drag.y)*(drag.hi-drag.lo)/(M.h-20);if(Math.abs(m.y-drag.y)>1)yAutoFollow=false;yView=[drag.lo+shift,drag.hi+shift]}
  else if(drag&&drag.ord){drag.ord[drag.f]=+yp(m.y).toFixed(dec)}
- else if(drag){const d=drag.d,o=drag.o,dt=ft(m.x)-drag.t,dp=yp(m.y)-drag.p;
+ else if(drag&&!drag.pen){const d=drag.d,o=drag.o,dt=ft(m.x)-drag.t,dp=yp(m.y)-drag.p;
   if(d.k=='pos'){if(drag.m=='m'){d.t1=o.t1+dt;d.t2=o.t2+dt;d.e=o.e+dp;d.s=o.s+dp;d.g=o.g+dp}else if(drag.m=='w')d.t2=Math.max(d.t1+iv(),o.t2+dt);else d[drag.m]=o[drag.m]+dp}
   else if(drag.m=='m'){d.a={t:o.a.t+dt,p:o.a.p+dp};if(o.b)d.b={t:o.b.t+dt,p:o.b.p+dp}}else d[drag.m]={t:ft(m.x),p:snap(m)}}
  draw()});
