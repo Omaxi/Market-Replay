@@ -10,7 +10,7 @@ HOW TO RUN
 1. Unzip the folder.
 2. Double-click index.html (Chrome / Edge / Firefox / Safari). No install,
    no server, no internet needed.
-3. Click "Import CSV" (or drag & drop the file on the page).
+3. Click "+ New Backtest", import a CSV and wait for integrity validation. Configure the date range, initial capital, daily drawdown and maximum drawdown, then start the backtest.
    A 300,000-row 1-minute file loads in about 1-3 seconds.
 
 CSV FORMAT
@@ -21,15 +21,16 @@ CSV FORMAT
     epoch seconds/ms.   Times: 2:00:00, 02:00, 0200, 10:30 PM.
   - Times are shown exactly as written in the file (no timezone shift).
 
-REPLAY (trade the market as if it were live)
-  1. Click "Replay", then click the bar where you want to start.
+NEW BACKTEST / REPLAY (trade the market as if it were live)
+  1. Use "+ New Backtest" to import and validate the CSV, choose a date range and configure account risk limits. The app stops the replay if daily or maximum equity drawdown is breached; save the Analytics report or restart the session from the stop dialog.
+  2. After starting, click the chart bar where you want the replay to begin.
      Everything after that bar is hidden.
-  2. Use the bar at the bottom of the chart:
+  3. Use the bar at the bottom of the chart:
        ▶/❚❚ play / pause (Space)   ⏭ next bar (Right arrow)
        speed 1x ... 300x (bars per second)   Select bar = new start   Exit
      You can switch timeframe (1m, 5m, 15m, 1h, 4h, D) while replaying;
      the last candle forms tick by tick from the 1-minute data.
-  3. Use the panel on the right to trade:
+  4. Use the panel on the right to trade:
        Market / Limit / Stop, lots, entry price (pending orders), SL, TP.
        BUY / SELL buttons place the order.
      Open positions and pending orders are drawn on the chart:
