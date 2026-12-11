@@ -23,6 +23,7 @@
     htfCandleViewer:{timeframe:240,marketOffsetHours:3},
     pdhPdl:{timeframe:1440,showHigh:true,showLow:true,showOpen:false,showClose:true},
     sessionBias:{},sessionColors:{asia:'#64748b',london:'#38bdf8',newyork:'#f97316'},
+    sessions:{asia:{start:'03:00',end:'08:00'},london:{start:'11:00',end:'13:00'},newyork:{start:'16:00',end:'18:00'}},
     ichimoku:{tenkan:9,kijun:26,senkouB:52,displacement:26,showTenkan:true,showKijun:true,showChikou:true,showCloud:true,showCloudOutlines:false}
   };
   const safeLoad=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')||fallback}catch{return fallback}};
@@ -39,10 +40,19 @@
     if(cur)out.push(cur);return out;
   }
   function sessionInfo(t){
-    const d=new Date((t+10800)*1000),h=d.getUTCHours();let key,label;
-    if(h>=1&&h<11){key='asia';label='ASIA'}else if(h>=11&&h<16){key='london';label='LONDON'}else{key='newyork';label='NEW YORK'}
-    if(key==='newyork'&&h<1)d.setUTCDate(d.getUTCDate()-1);
-    return{key,label,date:[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()].join('-')};
+    const d=new Date((t+10800)*1000),minute=d.getUTCHours()*60+d.getUTCMinutes();
+    const dateKey=x=>[x.getUTCFullYear(),String(x.getUTCMonth()+1).padStart(2,'0'),String(x.getUTCDate()).padStart(2,'0')].join('-');
+    for(const key of ['asia','london','newyork']){
+      const range=config.sessions?.[key];if(!range)continue;
+      const toMin=v=>{const m=/^(\d{2}):(\d{2})$/.exec(String(v||''));return m?Number(m[1])*60+Number(m[2]):0};
+      const start=toMin(range.start),end=toMin(range.end);if(start===end)continue;
+      const overnight=end<start,inside=overnight?(minute>=start||minute<end):(minute>=start&&minute<end);
+      if(!inside)continue;
+      const sessionDate=new Date(d);
+      if(overnight&&minute<end)sessionDate.setUTCDate(sessionDate.getUTCDate()-1);
+      return{key,label:key==='newyork'?'NEW YORK':key.toUpperCase(),date:dateKey(sessionDate)};
+    }
+    return null;
   }
   function detectFvg(candles,tf){
     if(candles.length<3)return[];const zones=[],bull=[],bear=[];
@@ -65,8 +75,8 @@
       if(closed)mitigated={...z,isIFVG:true};else activeGap={...z,isIFVG:false};
     });return[activeGap,mitigated].filter(Boolean);
   }
-  function calculate(data,raw,tf,cursorIndex){
-    const completed=data.slice(0,-1),C=completed.map(b=>b.c),out={};
+  function calculate(data,raw,tf,cursorIndex,rep){
+    const completed=rep?data.slice(0,-1):data,C=completed.map(b=>b.c),out={};
     const period=k=>bounded(config[k]?.period,2,500,14);
     if(active.ma){(config.ma.instances||[]).forEach((it)=>{
       const p=bounded(it.period,2,500,20),alpha=2/(p+1);let e=null;
@@ -92,7 +102,7 @@
       if(active.adx){const p=period('adx');let st=0,sp=0,sm=0,adx=null,dx=[];out.adx=completed.map((b,i)=>{if(i<p)return null;if(i===p){st=tr.slice(1,p+1).reduce((a,v)=>a+v,0);sp=pdm.slice(1,p+1).reduce((a,v)=>a+v,0);sm=mdm.slice(1,p+1).reduce((a,v)=>a+v,0)}else{st-=st/p;st+=tr[i];sp-=sp/p;sp+=pdm[i];sm-=sm/p;sm+=mdm[i]}const plus=st?100*sp/st:0,minus=st?100*sm/st:0,x=plus+minus?100*Math.abs(plus-minus)/(plus+minus):0;dx.push(x);if(dx.length<p)return null;if(adx==null)adx=avg(dx.slice(-p));else adx=(adx*(p-1)+x)/p;return adx})}
     }
     if(active.fractals){const left=bounded(config.fractals.leftBars,1,10,2),right=bounded(config.fractals.rightBars,1,10,2);out.fractals=[];for(let i=left;i<completed.length-right;i++){const b=completed[i];let hi=true,lo=true;for(let j=1;j<=left;j++){if(completed[i-j].h>=b.h)hi=false;if(completed[i-j].l<=b.l)lo=false}for(let j=1;j<=right;j++){if(completed[i+j].h>=b.h)hi=false;if(completed[i+j].l<=b.l)lo=false}if(hi)out.fractals.push({i,high:true});if(lo)out.fractals.push({i,high:false})}}
-    if(active.sessions){out.sessions=[];const reached=raw.slice(0,cursorIndex+1);const states={};reached.forEach(b=>{const s=sessionInfo(b.t),k=s.date+':'+s.key;states[k]??={...s,start:b.t,end:b.t+60,high:b.h,low:b.l};states[k].end=b.t+60;states[k].high=Math.max(states[k].high,b.h);states[k].low=Math.min(states[k].low,b.l)});out.sessions=Object.values(states)}
+    if(active.sessions){out.sessions=[];const reached=raw.slice(0,cursorIndex+1);const states={};reached.forEach(b=>{const s=sessionInfo(b.t);if(!s)return;const k=s.date+':'+s.key;states[k]??={...s,start:b.t,end:b.t+60,high:b.h,low:b.l};states[k].end=b.t+60;states[k].high=Math.max(states[k].high,b.h);states[k].low=Math.min(states[k].low,b.l)});out.sessions=Object.values(states)}
     if(active.sessionBias){const reached=raw.slice(0,cursorIndex+1),cutoff=reached.length?reached[reached.length-1].t+60:0;const prev=m=>aggregate(reached,m).filter(b=>b.t+m*60<=cutoff).at(-1);const d=prev(1440),h=prev(240);if(d&&h){const bull=d.c>d.o&&h.c>h.o,bear=d.c<d.o&&h.c<h.o;out.sessionBias={text:bull?'BULLISH':bear?'BEARISH':d.c===d.o?'MIXED1':'MIXED',color:bull?'#16a34a':bear?'#dc2626':'#808080'}}else out.sessionBias={text:'WAITING',color:'#808080'}}
     if(active.fvg){const cutoff=raw[cursorIndex]?.t+60||0,cf=config.fvg,cur=detectFvg(data,tf).filter(z=>z.startTime+tf*60<=cutoff),higherTf=Number(cf.higherTimeframe)||15,higher=detectFvg(aggregate(raw.slice(0,cursorIndex+1),higherTf),higherTf).filter(z=>z.startTime+higherTf*60<=cutoff);out.fvg=[...(cf.showCurrent?latestGapPair(cur,cutoff):[]),...(cf.showHigher?latestGapPair(higher,cutoff):[])];}
     if(active.htfCandleViewer||active.pdhPdl){const reached=raw.slice(0,cursorIndex+1),htf=Number(config.htfCandleViewer.timeframe)||240,off=Number(config.htfCandleViewer.marketOffsetHours??3),cur=reached.at(-1);if(cur){const start=bucket(cur.t,htf,off),bars=aggregate(reached.filter(b=>b.t>=start),htf,off);out.htf=bars.at(-1)||null;out.htfPrevious=aggregate(reached,htf,off).filter(b=>b.t<start).at(-1)||null}
@@ -102,12 +112,40 @@
   function render(env){
     const {ctx,cx,cy,py,xOf,D,raw,tf,cursorIndex,i0,i1,PW,H,TX,M,css,fp,line,ind}=env;
     if(!D.length||!M)return;
-    const visibleBars=D.slice(0,env.rep?env.N:D.length),reachedRaw=raw.slice(0,cursorIndex+1),data=calculate(visibleBars,reachedRaw,tf,cursorIndex),lastIndex=Math.min(i1,visibleBars.length-1);
+    const visibleBars=D.slice(0,env.rep?env.N:D.length),reachedRaw=raw.slice(0,cursorIndex+1),data=calculate(visibleBars,reachedRaw,tf,cursorIndex,!!env.rep),lastIndex=Math.min(i1,visibleBars.length-1);
     const path=(values,color,width=1.5,dash=[])=>{ctx.save();ctx.beginPath();let begun=false;values.forEach((v,i)=>{if(!Number.isFinite(v)||i<i0||i>i1){begun=false;return}const x=xOf(i),y=py(v);if(!Number.isFinite(x)||!Number.isFinite(y)){begun=false;return}if(!begun){ctx.moveTo(x,y);begun=true}else ctx.lineTo(x,y)});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.restore()};
     if(active.ma){(config.ma.instances||[]).forEach(it=>{const a=data['ma_'+it.id]||[];path(a,it.color||'#f59e0b',1.6)})}
     if(active.bb){(config.bb.instances||[]).forEach(it=>{const a=data['bb_'+it.id]||[];path(a.map(x=>x?.upper),it.color||'#a78bfa',1);path(a.map(x=>x?.mid),it.color||'#8b5cf6',1);path(a.map(x=>x?.lower),it.color||'#a78bfa',1)})}
     if(active.vwap&&data.vwap){const q=config.vwap;path(data.vwap.map(x=>x.value),q.color||'#f59e0b',1.8);if(q.showDeviationBands){[['u1','upper1Color'],['l1','lower1Color'],['u2','upper2Color'],['l2','lower2Color']].forEach(([k,c])=>path(data.vwap.map(x=>x[k]),q[c]||'#f59e0b',1,[4,3]))}}
-    if(active.ichimoku&&data.ichi){const q=config.ichimoku,a=data.ichi;const cloudA=[],cloudB=[];a.forEach((v,i)=>{const idx=i+q.displacement;if(idx>=D.length)return;cloudA[idx]=v.spanA;cloudB[idx]=v.spanB});if(q.showCloud){for(let i=Math.max(1,i0);i<=Math.min(i1,D.length-1);i++){if(!Number.isFinite(cloudA[i])||!Number.isFinite(cloudB[i]))continue;const x=xOf(i),y1=py(cloudA[i]),y2=py(cloudB[i]);ctx.fillStyle=cloudA[i]>=cloudB[i]?'rgba(38,166,154,.14)':'rgba(239,83,80,.14)';ctx.fillRect(x-2,Math.min(y1,y2),Math.max(2,Math.abs(xOf(i)-xOf(i-1))),Math.max(1,Math.abs(y2-y1)))}}if(q.showTenkan)path(a.map(x=>x.tenkan),'#2962ff',1.2);if(q.showKijun)path(a.map(x=>x.kijun),'#f23645',1.2);if(q.showChikou){const lag=[];a.forEach((v,i)=>{if(i>=q.displacement)lag[i-q.displacement]=D[i].c});path(lag,'#8e24aa',1.1)}if(q.showCloudOutlines){path(cloudA,'#26a69a',1);path(cloudB,'#ef5350',1)}}
+    if(active.ichimoku&&data.ichi){
+      const q=config.ichimoku,a=data.ichi,disp=bounded(q.displacement,1,500,26);
+      const cloudA=[],cloudB=[];
+      a.forEach((v,i)=>{const idx=i+disp;if(idx<D.length){cloudA[idx]=v.spanA;cloudB[idx]=v.spanB}});
+      if(q.showCloud){
+        // Fill the space between consecutive Senkou points as connected
+        // quadrilaterals. Split a segment at a crossover so its bullish and
+        // bearish halves never receive the wrong color.
+        const polygon=(pts,color)=>{if(pts.length<3)return;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let j=1;j<pts.length;j++)ctx.lineTo(pts[j][0],pts[j][1]);ctx.closePath();ctx.fillStyle=color;ctx.fill()};
+        const up='rgba(38,166,154,.16)',down='rgba(239,83,80,.16)';
+        for(let i=Math.max(1,i0);i<=Math.min(i1,D.length-1);i++){
+          const a0=cloudA[i-1],b0=cloudB[i-1],a1=cloudA[i],b1=cloudB[i];
+          if(![a0,b0,a1,b1].every(Number.isFinite))continue;
+          const x0=xOf(i-1),x1=xOf(i);if(!Number.isFinite(x0)||!Number.isFinite(x1))continue;
+          const d0=a0-b0,d1=a1-b1;
+          if(d0===0||d1===0||Math.sign(d0)===Math.sign(d1)){
+            polygon([[x0,py(a0)],[x1,py(a1)],[x1,py(b1)],[x0,py(b0)]],(d0+d1)>=0?up:down);
+          }else{
+            const f=Math.max(0,Math.min(1,d0/(d0-d1))),xc=x0+(x1-x0)*f,ym=py(a0+(a1-a0)*f);
+            polygon([[x0,py(a0)],[xc,ym],[x0,py(b0)]],d0>0?up:down);
+            polygon([[xc,ym],[x1,py(a1)],[x1,py(b1)]],d1>0?up:down);
+          }
+        }
+      }
+      if(q.showTenkan)path(a.map(x=>x.tenkan),'#2962ff',1.2);
+      if(q.showKijun)path(a.map(x=>x.kijun),'#f23645',1.2);
+      if(q.showChikou){const lag=[];a.forEach((v,i)=>{if(i>=disp)lag[i-disp]=D[i].c});path(lag,'#8e24aa',1.1)}
+      if(q.showCloudOutlines){path(cloudA,'#26a69a',1);path(cloudB,'#ef5350',1)}
+    }
     if(active.fractals){(data.fractals||[]).forEach(f=>{if(f.i<i0||f.i>i1)return;const b=D[f.i],x=xOf(f.i),y=py(f.high?b.h:b.l);ctx.fillStyle=f.high?(config.fractals.highColor||'#ef5350'):(config.fractals.lowColor||'#26a69a');ctx.beginPath();ctx.moveTo(x,y+(f.high?-9:9));ctx.lineTo(x-4,y+(f.high?0:0));ctx.lineTo(x+4,y);ctx.closePath();ctx.fill()})}
     if(active.sessions){const colors=config.sessionColors||{asia:'#64748b',london:'#38bdf8',newyork:'#f97316'};(data.sessions||[]).forEach(s=>{const first=D.findIndex(b=>b.t>=s.start),after=D.findIndex(b=>b.t>=s.end),x1=xOf(Math.max(0,first<0?0:first)),x2=xOf(Math.min(lastIndex,after<0?lastIndex:Math.max(0,after-1)));if(!Number.isFinite(x1)||!Number.isFinite(x2))return;const y1=py(s.high),y2=py(s.low),color=colors[s.key];ctx.save();ctx.globalAlpha=.14;ctx.fillStyle=color;ctx.fillRect(x1,Math.min(y1,y2),Math.max(1,x2-x1),Math.max(1,Math.abs(y2-y1)));ctx.globalAlpha=.85;ctx.strokeStyle=color;ctx.setLineDash([1,3]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);ctx.moveTo(x1,y2);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();if(s.end<=raw[cursorIndex]?.t+60){ctx.fillStyle=color;ctx.font='10px sans-serif';ctx.fillText(s.label,(x1+x2)/2,Math.max(12,Math.min(y1,y2)-5))}})}
     if(active.fvg){(data.fvg||[]).forEach(z=>{const start=z.anchorTime||z.startTime,end=raw[cursorIndex]?.t+60||z.startTime+tf*60,x1=env.timeX?env.timeX(start):xOf(Math.max(0,D.findIndex(b=>b.t>=start))),x2=env.timeX?env.timeX(end):xOf(lastIndex);if(!Number.isFinite(x1)||!Number.isFinite(x2))return;const bullish=z.direction==='bullish',color=z.isIFVG?'#9ca3af':bullish?'#22c55e':'#ef4444';ctx.save();ctx.globalAlpha=z.isIFVG?.12:.16;ctx.fillStyle=color;ctx.fillRect(x1,py(z.top),Math.max(2,x2-x1),py(z.bottom)-py(z.top));ctx.globalAlpha=.85;ctx.strokeStyle=color;ctx.setLineDash([3,3]);ctx.strokeRect(x1,py(z.top),Math.max(2,x2-x1),py(z.bottom)-py(z.top));ctx.restore()})}
