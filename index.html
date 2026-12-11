@@ -355,7 +355,7 @@ input[type="number"]::-webkit-outer-spin-button{
 .mr-ind-overlay{position:fixed;inset:0;z-index:1000000;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}.mr-ind-dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:12px;box-shadow:0 18px 50px #0005}.mr-ind-dialog header,.mr-ind-dialog footer{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bd)}.mr-ind-dialog header strong{font-size:15px}.mr-ind-dialog header button{font-size:22px;color:var(--mu)}.mr-ind-dialog footer{border-top:1px solid var(--bd);border-bottom:0;justify-content:flex-end;gap:8px}.mr-ind-dialog footer button{border:1px solid var(--bd);border-radius:7px;padding:8px 12px}.mr-ind-dialog footer #mr-ind-save{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}.mr-ind-content{padding:12px 16px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}.mr-ind-section{border:1px solid var(--bd);border-radius:8px;padding:9px;min-width:0}.mr-ind-section h3{font-size:11px;margin:0 0 8px;color:var(--tx);font-weight:700}.mr-ind-field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-size:11px;color:var(--mu)}.mr-ind-field input,.mr-ind-field select{width:112px;min-width:0;padding:5px 6px;font-size:11px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:5px}.mr-ind-field input[type=color]{height:26px;padding:2px}.mr-ind-check{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--mu);margin:8px 0}.mr-ind-check input{accent-color:var(--accent)}.mr-ind-help{font-size:11px;line-height:1.5;color:var(--mu)}@media(max-width:560px){.mr-ind-content{grid-template-columns:1fr}}
 </style><style>
 /* Market Replay welcome / marketing screen */
-.mr-brand-mark{width:30px;height:30px;flex:0 0 30px;display:block;stroke:none}
+.mr-brand-mark{width:38px;height:38px;flex:0 0 38px;display:block;background:#151923;border-radius:9px;padding:3px;overflow:visible}
 #app-name{display:flex;align-items:center;gap:9px}
 #landing{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;overflow:auto;padding:0 clamp(22px,6vw,100px);background:radial-gradient(ellipse at 78% 38%,rgba(52,137,200,.10),transparent 36%),var(--bg);color:var(--tx)}
 body:not(.has) #landing{display:flex}
@@ -403,7 +403,7 @@ body.has #landing{display:none}
 body:not(.light) #landing{background:radial-gradient(ellipse at 78% 38%,rgba(52,137,200,.14),transparent 36%),var(--bg)}
 </style></head><body class="light">
 <main id="landing" aria-label="Market Replay home">
- <nav class="landing-nav"><div class="landing-brand"><svg class="mr-brand-mark" viewBox="0 0 36 36" role="img" aria-label="Market Replay logo"><rect x="1" y="1" width="34" height="34" rx="10" fill="#3489c8"/><path d="M9 22V14M9 17h4v9H9zM18 11v14M18 15h4v7h-4zM27 7v18M27 11h4v10h-4z" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m8 28 8-6 6 1 7-9" fill="none" stroke="#dff4ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Market Replay</span></div><div class="landing-nav-note">A focused workspace for historical market practice</div></nav>
+ <nav class="landing-nav"><div class="landing-brand"><svg class="mr-brand-mark" viewBox="0 0 1024 1024" role="img" aria-label="Market Replay logo"><defs><mask id="mr-under-white-bottom-landing" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="374" y1="512" x2="790" y2="760" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask><mask id="mr-under-blue-top-landing" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="234" y1="264" x2="650" y2="512" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask></defs><polygon points="234,264 650,512 234,760" fill="none" stroke="#1F82F6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#mr-under-white-bottom-landing)"/><polygon points="790,264 790,760 374,512" fill="none" stroke="#FFFFFF" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#mr-under-blue-top-landing)"/></svg><span>Market Replay</span></div><div class="landing-nav-note">A focused workspace for historical market practice</div></nav>
  <section class="landing-hero">
   <div class="landing-copy">
    <div class="landing-eyebrow"><span class="landing-pulse"></span> YOUR MARKET. YOUR PACE. YOUR PROCESS.</div>
@@ -437,7 +437,7 @@ body:not(.light) #landing{background:radial-gradient(ellipse at 78% 38%,rgba(52,
  <footer class="landing-footer"><span>Market Replay</span><span>Historical practice. Clear decisions. Better process.</span></footer>
 </main>
 <div id="top">
-<div id="app-name"><svg class="mr-brand-mark" viewBox="0 0 36 36" role="img" aria-label="Market Replay logo"><rect x="1" y="1" width="34" height="34" rx="10" fill="#3489c8"/><path d="M9 22V14M9 17h4v9H9zM18 11v14M18 15h4v7h-4zM27 7v18M27 11h4v10h-4z" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m8 28 8-6 6 1 7-9" fill="none" stroke="#dff4ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Market Replay</span></div>
+<div id="app-name"><svg class="mr-brand-mark" viewBox="0 0 1024 1024" role="img" aria-label="Market Replay logo"><defs><mask id="mr-under-white-bottom-workspace" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="374" y1="512" x2="790" y2="760" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask><mask id="mr-under-blue-top-workspace" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="234" y1="264" x2="650" y2="512" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask></defs><polygon points="234,264 650,512 234,760" fill="none" stroke="#1F82F6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#mr-under-white-bottom-workspace)"/><polygon points="790,264 790,760 374,512" fill="none" stroke="#FFFFFF" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#mr-under-blue-top-workspace)"/></svg><span>Market Replay</span></div>
 <div id="tfs"></div>
 <div class="dd"><button id="bct"><svg id="i-c"></svg><span id="ctn">Candles</span> ▾</button><div class="menu" id="cm"></div></div>
 <div class="dd"><button id="bin"><svg id="i-p"></svg>Indicators</button><div class="menu" id="im"></div></div>
@@ -973,7 +973,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
 (function(){
  var byId=function(id){return document.getElementById(id)};
  var modal=byId('newBacktestModal'),riskModal=byId('riskStopModal');
- var stagedText=null,stagedName='',validInfo=null,config=null,stopped=false,peak=0,dayStart=0,dayStamp='',riskNow={daily:0,max:0,equity:0};
+ var stagedText=null,stagedName='',validInfo=null,config=null,stopped=false,peak=0,dayStart=0,dayStamp='',replayEndIndex=0,riskNow={daily:0,max:0,equity:0};
  var originalLoad=load,originalStart=startReplay,originalStep=step;
  function show(el){el.classList.add('open');el.setAttribute('aria-hidden','false')}
  function hide(el){el.classList.remove('open');el.setAttribute('aria-hidden','true')}
@@ -1060,8 +1060,13 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
  function startBacktest(){
   try{
    var rangeStart=Date.parse(config.start+'T00:00:00Z')/1000,rangeEnd=Date.parse(config.end+'T23:59:59Z')/1000;
-   originalLoad(stagedText,stagedName,rangeStart,rangeEnd);
-   if(!raw||!raw.length)throw new Error('No candles fall inside the selected date range.');
+   // Load the full CSV so earlier candles remain visible as market context.
+   // Replay execution is separately restricted to the configured date range.
+   originalLoad(stagedText,stagedName);
+   if(!raw||!raw.length)throw new Error('No valid candles were found in the CSV.');
+   var firstReplayIndex=lb(raw,rangeStart),lastReplayIndex=lb(raw,rangeEnd+1);
+   if(firstReplayIndex>=raw.length||firstReplayIndex>=lastReplayIndex)throw new Error('No candles fall inside the selected date range.');
+   replayEndIndex=lastReplayIndex;
    acct.init=config.capital;acct.bal=config.capital;TR=[];OP=[];PO=[];tid=1;rep=0;playing=0;Rr=0;pick=0;
    // originalLoad already built the selected-range timeframe and calculated its indicators.
    // Avoid a second aggregation and indicator pass.
@@ -1106,7 +1111,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   stopped=false;playing=0;acc=0;pick=0;
   var firstTs=Date.parse(config.start+'T00:00:00Z')/1000;
   var firstIndex=lb(raw,firstTs);
-  if(firstIndex>=raw.length)throw new Error('No candle exists on the configured starting date.');
+  if(firstIndex>=raw.length||firstIndex>=replayEndIndex)throw new Error('No candle exists inside the configured starting date range.');
   Rr=firstIndex+1;
   rep=1;
   syncReplay();
@@ -1135,7 +1140,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
  step=function(){
   if(stopped)return false;
   if(!config||!rep)return originalStep();
-  if(Rr>=raw.length){playing=0;byId('rpl').textContent='▶';return false}
+  if(Rr>=replayEndIndex){playing=0;byId('rpl').textContent='▶';return false}
   var bar=raw[Rr++];
   var stamp=new Date(bar.t*1000).toISOString().slice(0,10);
   var newDay=stamp!==dayStamp;
