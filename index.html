@@ -337,6 +337,8 @@ input[type="number"]::-webkit-outer-spin-button{
 #rb .rstep-mode[aria-pressed="true"]{border:0!important;color:var(--tx)}
 #rb .rstep-mode[aria-pressed="true"] .rstep-state{background:#2fb78a;color:#fff}
 #rb .rstep-mode:focus-visible{outline:none!important;box-shadow:none!important}
+
+.mr-ind-overlay{position:fixed;inset:0;z-index:1000000;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}.mr-ind-dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:12px;box-shadow:0 18px 50px #0005}.mr-ind-dialog header,.mr-ind-dialog footer{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bd)}.mr-ind-dialog header strong{font-size:15px}.mr-ind-dialog header button{font-size:22px;color:var(--mu)}.mr-ind-dialog footer{border-top:1px solid var(--bd);border-bottom:0;justify-content:flex-end;gap:8px}.mr-ind-dialog footer button{border:1px solid var(--bd);border-radius:7px;padding:8px 12px}.mr-ind-dialog footer #mr-ind-save{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}.mr-ind-content{padding:12px 16px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}.mr-ind-section{border:1px solid var(--bd);border-radius:8px;padding:9px;min-width:0}.mr-ind-section h3{font-size:11px;margin:0 0 8px;color:var(--tx);font-weight:700}.mr-ind-field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-size:11px;color:var(--mu)}.mr-ind-field input,.mr-ind-field select{width:112px;min-width:0;padding:5px 6px;font-size:11px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:5px}.mr-ind-field input[type=color]{height:26px;padding:2px}.mr-ind-check{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--mu);margin:8px 0}.mr-ind-check input{accent-color:var(--accent)}.mr-ind-help{font-size:11px;line-height:1.5;color:var(--mu)}@media(max-width:560px){.mr-ind-content{grid-template-columns:1fr}}
 </style></head><body class="light">
 <div id="top">
 <div id="app-name">Market Replay</div>
@@ -530,7 +532,7 @@ function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight
   line(x,py(b.h),x,py(b.l),col);const y1=py(Math.max(b.o,b.c)),h=Math.max(1,Math.abs(py(b.o)-py(b.c)));if(ctype=='hollow'&&u){cx.strokeRect(x-bw/2,y1,bw,h)}else cx.fillRect(Math.round((x-bw/2)*dp)/dp,Math.round(y1*dp)/dp,Math.max(1/dp,Math.round(bw*dp)/dp),Math.max(1/dp,Math.round(h*dp)/dp))}
  else{cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),py(D[i].c));cx.strokeStyle='#3489c8';cx.lineWidth=2;cx.stroke();
   if(ctype=='area'){cx.lineTo(xOf(i1),M.h);cx.lineTo(xOf(i0),M.h);cx.globalAlpha=.15;cx.fillStyle='#3489c8';cx.fill();cx.globalAlpha=1}}
- if(window.MRIndicators&&raw.length){const indicatorCursor=rep?Math.max(0,Rr-1):raw.length-1;window.MRIndicators.render({ctx:cx,cx,cy:0,py,xOf,D,raw,tf,cursorIndex:indicatorCursor,i0,i1,PW,H,TX,M,css,fp,line,ind,rep,timeX:fx})}
+ if(window.MRIndicators&&raw.length){const indicatorCursor=rep?Math.max(0,Rr-1):raw.length-1;window.MRIndicators.render({ctx:cx,cx,cy:0,py,xOf,D,raw,tf,cursorIndex, N, i0,i1,PW,H,TX,M,css,fp,line,ind,rep,timeX:fx})}
  if(ind.ema){cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),py(I.ema[i]));cx.strokeStyle='#d7a34a';cx.lineWidth=1.5;cx.stroke()}
  const last=D[n-1],lc=last.c>=last.o?UP:DN;line(0,py(last.c),PW,py(last.c),lc,1,[3,3]);
  alerts.forEach(a=>line(0,py(a),PW,py(a),'#d7a34a',1,[6,4]));
@@ -760,6 +762,34 @@ $('#tfs').innerHTML=[['1m',1],['5m',5],['15m',15],['1h',60],['4h',240],['D',1440
 document.querySelectorAll('#tfs button').forEach(b=>b.onclick=()=>{if(N)setTF(Math.max(+b.dataset.m,base))});
 $('#cm').innerHTML=[['candles','Candles'],['hollow','Hollow candles'],['bars','Bars'],['line','Line'],['area','Area']].map(c=>`<button data-c="${c[0]}">${c[1]}</button>`).join('');
 document.querySelectorAll('#cm button').forEach(b=>b.onclick=()=>{ctype=b.dataset.c;$('#ctn').textContent=b.textContent;draw();menus()});
+function openMRIndicatorSettings(){
+ if(!window.MRIndicators)return;
+ const api=window.MRIndicators,q=api.config;
+ const field=(label,path,value,type='number',extra='')=>\`<label class="mr-ind-field"><span>\${label}</span><input type="\${type}" data-mr-path="\${path}" value="\${value??''}" \${extra}></label>\`;
+ const check=(label,path,value)=>\`<label class="mr-ind-check"><input type="checkbox" data-mr-path="\${path}" \${value?'checked':''}><span>\${label}</span></label>\`;
+ const select=(label,path,value,options)=>\`<label class="mr-ind-field"><span>\${label}</span><select data-mr-path="\${path}">\${options.map(o=>\`<option value="\${o[0]}" \${String(o[0])===String(value)?'selected':''}>\${o[1]}</option>\`).join('')}</select></label>\`;
+ const section=(title,body)=>\`<section class="mr-ind-section"><h3>\${title}</h3>\${body}</section>\`;
+ const ma=(q.ma.instances||[]).map((v,i)=>field('Period','ma.instances.'+i+'.period',v.period)+select('Method','ma.instances.'+i+'.method',v.method,[['EMA','EMA'],['SMA','SMA']])+field('Line color','ma.instances.'+i+'.color',v.color,'color')).join('');
+ const bb=(q.bb.instances||[]).map((v,i)=>field('Period','bb.instances.'+i+'.period',v.period)+field('Deviation multiplier','bb.instances.'+i+'.multiplier',v.multiplier,'number','step=".1"')+field('Band color','bb.instances.'+i+'.color',v.color,'color')).join('');
+ const html=\`<div id="mr-ind-overlay" class="mr-ind-overlay"><div class="mr-ind-dialog" role="dialog" aria-modal="true"><header><strong>Indicator settings</strong><button type="button" id="mr-ind-close" aria-label="Close">×</button></header><div class="mr-ind-content">
+ \${section('Moving Average',ma)}
+ \${section('Bollinger Bands',bb)}
+ \${section('Oscillators',field('RSI period','rsi.period',q.rsi.period)+field('ATR period','atr.period',q.atr.period)+field('ADX period','adx.period',q.adx.period))}
+ \${section('VWAP',field('Main line color','vwap.color',q.vwap.color,'color')+check('Show deviation bands','vwap.showDeviationBands',q.vwap.showDeviationBands)+['upper1Color','lower1Color','upper2Color','lower2Color'].map((k)=>field(k,'vwap.'+k,q.vwap[k],'color')).join(''))}
+ \${section('Fractals',field('Bars left','fractals.leftBars',q.fractals.leftBars)+field('Bars right','fractals.rightBars',q.fractals.rightBars)+field('Swing high color','fractals.highColor',q.fractals.highColor,'color')+field('Swing low color','fractals.lowColor',q.fractals.lowColor,'color'))}
+ \${section('Sessions',field('Asia color','sessionColors.asia',q.sessionColors?.asia||'#64748b','color')+field('London color','sessionColors.london',q.sessionColors?.london||'#38bdf8','color')+field('New York color','sessionColors.newyork',q.sessionColors?.newyork||'#f97316','color'))}
+ \${section('Session Bias',\`<p class="mr-ind-help">TradeSharpe logic: bias uses the previous completed daily and 4-hour candles only.</p>\`)}
+ \${section('Fair Value Gaps',check('Show current chart timeframe','fvg.showCurrent',q.fvg.showCurrent)+check('Show higher timeframe','fvg.showHigher',q.fvg.showHigher)+select('Higher timeframe','fvg.higherTimeframe',q.fvg.higherTimeframe,[[5,'5m'],[15,'15m'],[30,'30m'],[60,'1h'],[240,'4h'],[1440,'1D'],[10080,'1W']]))}
+ \${section('HTF Candle Viewer',select('Higher timeframe','htfCandleViewer.timeframe',q.htfCandleViewer.timeframe,[[5,'5m'],[15,'15m'],[60,'1h'],[240,'4h'],[1440,'Daily']])+select('Broker UTC offset','htfCandleViewer.marketOffsetHours',q.htfCandleViewer.marketOffsetHours,Array.from({length:27},(_,i)=>[i-12,'UTC'+(i-12>=0?'+':'')+(i-12)])))}
+ \${section('Previous Candle High/Low',select('Candle timeframe','pdhPdl.timeframe',q.pdhPdl.timeframe,[[5,'5m'],[15,'15m'],[60,'1h'],[240,'4h'],[1440,'Daily']])+check('Show previous high','pdhPdl.showHigh',q.pdhPdl.showHigh)+check('Show previous low','pdhPdl.showLow',q.pdhPdl.showLow)+check('Show previous open','pdhPdl.showOpen',q.pdhPdl.showOpen)+check('Show previous close','pdhPdl.showClose',q.pdhPdl.showClose))}
+ \${section('Ichimoku Cloud',field('Tenkan period','ichimoku.tenkan',q.ichimoku.tenkan)+field('Kijun period','ichimoku.kijun',q.ichimoku.kijun)+field('Senkou B period','ichimoku.senkouB',q.ichimoku.senkouB)+field('Displacement','ichimoku.displacement',q.ichimoku.displacement)+check('Show Tenkan-sen','ichimoku.showTenkan',q.ichimoku.showTenkan)+check('Show Kijun-sen','ichimoku.showKijun',q.ichimoku.showKijun)+check('Show cloud fill','ichimoku.showCloud',q.ichimoku.showCloud)+check('Show cloud outlines','ichimoku.showCloudOutlines',q.ichimoku.showCloudOutlines)+check('Show Chikou span','ichimoku.showChikou',q.ichimoku.showChikou))}
+ </div><footer><button type="button" id="mr-ind-reset">Reset defaults</button><button type="button" id="mr-ind-save">Save settings</button></footer></div></div>\`;
+ let overlay=$('#mr-ind-overlay');if(overlay)overlay.remove();document.body.insertAdjacentHTML('beforeend',html);overlay=$('#mr-ind-overlay');
+ $('#mr-ind-close').onclick=()=>overlay.remove();
+ $('#mr-ind-reset').onclick=()=>{if(!confirm('Reset all indicator settings to their defaults?'))return;localStorage.removeItem('mr-indicator-config');location.reload()};
+ $('#mr-ind-save').onclick=()=>{overlay.querySelectorAll('[data-mr-path]').forEach(el=>{const path=el.dataset.mrPath.split('.');let obj=q;for(let i=0;i<path.length-1;i++){const key=/^\d+$/.test(path[i])?+path[i]:path[i];obj=obj[key]??(obj[key]={})}const last=path[path.length-1],key=/^\d+$/.test(last)?+last:last;obj[key]=el.type==='checkbox'?el.checked:el.type==='number'?Number(el.value):el.value});api.persist();overlay.remove();im();draw()};
+ overlay.addEventListener('pointerdown',e=>{if(e.target===overlay)overlay.remove()});
+}
 function im(){
  const legacy=Object.keys(IN).map(k=>`<button data-i="${k}">${ind[k]?'✔':'&nbsp;&nbsp;'} ${IN[k]}</button>`).join('');
  const ported=window.MRIndicators?window.MRIndicators.definitions.map(([k,label])=>`<button data-mri="${k}">${window.MRIndicators.active[k]?'✔':'＋'} ${label}</button>`).join(''):'';
