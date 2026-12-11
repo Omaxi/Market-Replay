@@ -532,6 +532,7 @@ function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight
   line(x,py(b.h),x,py(b.l),col);const y1=py(Math.max(b.o,b.c)),h=Math.max(1,Math.abs(py(b.o)-py(b.c)));if(ctype=='hollow'&&u){cx.strokeRect(x-bw/2,y1,bw,h)}else cx.fillRect(Math.round((x-bw/2)*dp)/dp,Math.round(y1*dp)/dp,Math.max(1/dp,Math.round(bw*dp)/dp),Math.max(1/dp,Math.round(h*dp)/dp))}
  else{cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),py(D[i].c));cx.strokeStyle='#3489c8';cx.lineWidth=2;cx.stroke();
   if(ctype=='area'){cx.lineTo(xOf(i1),M.h);cx.lineTo(xOf(i0),M.h);cx.globalAlpha=.15;cx.fillStyle='#3489c8';cx.fill();cx.globalAlpha=1}}
+ // Indicators use the chart's real viewport edge so Ichimoku can project forward.
  if(window.MRIndicators&&raw.length){const indicatorCursor=rep?Math.max(0,Rr-1):raw.length-1;window.MRIndicators.render({ctx:cx,cx,cy:0,py,xOf,D,raw,tf,cursorIndex:indicatorCursor,N,i0,i1,viewRight:right,PW,H,TX,M,css,fp,line,ind,rep,timeX:fx})}
  if(ind.ema){cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),py(I.ema[i]));cx.strokeStyle='#d7a34a';cx.lineWidth=1.5;cx.stroke()}
  const last=D[n-1],lc=last.c>=last.o?UP:DN;line(0,py(last.c),PW,py(last.c),lc,1,[3,3]);
