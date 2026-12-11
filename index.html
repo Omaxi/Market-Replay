@@ -613,7 +613,7 @@ function enhanceSelect(sel){
 function enhanceAllSelects(root=document){if(root.matches?.('select'))enhanceSelect(root);root.querySelectorAll?.('select').forEach(enhanceSelect)}
 enhanceAllSelects();
 new MutationObserver(records=>records.forEach(rec=>rec.addedNodes.forEach(n=>{if(n.nodeType===1)enhanceAllSelects(n)}))).observe(document.body,{childList:true,subtree:true});
-document.addEventListener('click',()=>document.querySelectorAll('.select-wrap.open').forEach(w=>{w.classList.remove('open');w.querySelector('.select-trigger')?.setAttribute('aria-expanded','false');const p=w.querySelector('.select-popup');if(p)p.classList.remove('open')}));
+document.addEventListener('click',()=>{document.querySelectorAll('.select-wrap.open').forEach(w=>{w.classList.remove('open');w.querySelector('.select-trigger')?.setAttribute('aria-expanded','false');const p=w.querySelector('.select-popup');if(p)p.classList.remove('open')});document.querySelectorAll('.select-popup.open').forEach(p=>p.classList.remove('open'))});
 $('#bct').onclick=e=>{e.stopPropagation();menus($('#cm'))};$('#bin').onclick=e=>{e.stopPropagation();menus($('#im'))};addEventListener('click',()=>menus());
 $('#bim').onclick=()=>$('#fi').click();
 const rd=f=>{$('#msg').style.display='flex';$('#msg').textContent='Loading '+f.name+' …';const r=new FileReader();r.onload=()=>setTimeout(()=>load(r.result,f.name),40);r.readAsText(f)};
