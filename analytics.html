@@ -15,8 +15,8 @@ main{width:min(100%,960px);margin:0 auto}
 h1{font-size:22px;line-height:1.2;margin:0;font-weight:650}
 h2{font-size:13px;font-weight:600;margin:0 0 6px}
 .sub{font-size:11px;color:var(--muted);margin:4px 0 14px}
-button{background:#282828;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 11px;font-size:11px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-button:hover{background:#303030;border-color:#3a3a3a}
+button{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 11px;font-size:11px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+button:hover{background:#2b2b2b;border-color:var(--border)}
 .kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
 .kpi,.panel,.side-stat{background:var(--panel);border:1px solid var(--border);border-radius:11px;min-width:0}
 .kpi{padding:13px 15px;min-height:72px}
@@ -264,7 +264,7 @@ function drawArea(canvas,values,color,base,labels){
   }
  }
  ctx.beginPath();traceSmooth();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
- ctx.lineTo(X(values.length-1),Y(base));ctx.lineTo(X(0),Y(base));ctx.closePath();var fill=ctx.createLinearGradient(0,padT,0,h-padB);fill.addColorStop(0,'rgba(67,189,150,0.30)');fill.addColorStop(1,'rgba(67,189,150,0.00)');ctx.fillStyle=fill;ctx.fill();
+ ctx.lineTo(X(values.length-1),Y(base));ctx.lineTo(X(0),Y(base));ctx.closePath();var fill=ctx.createLinearGradient(0,padT,0,h-padB);fill.addColorStop(0,'rgba(47,183,138,0.30)');fill.addColorStop(1,'rgba(47,183,138,0.00)');ctx.fillStyle=fill;ctx.fill();
  ctx.textAlign='center';[0,Math.floor((values.length-1)/2),values.length-1].forEach(function(i){var label=labels&&labels[i]?labels[i]:'#'+(i+1);ctx.fillStyle='#929292';ctx.fillText(label,X(i),h-7);});
 }
 function drawBars(canvas,labels,values){
@@ -277,7 +277,7 @@ function drawBars(canvas,labels,values){
 var equityPnl=equity.map(function(v){return v-initial;});
 var equityLabels=trades.map(function(t){return dateText(t.t1).slice(5,10);});
 equityLabels.unshift(dateText(trades[0].t0).slice(5,10));
-drawArea($('#eq'),equityPnl,'var(--green)',0,equityLabels);
+drawArea($('#eq'),equityPnl,'#2fb78a',0,equityLabels);
 drawBars($('#daily'),daily.map(function(x){return x.date.slice(5);}),daily.map(function(x){return x.value;}));
 function groupPanel(title,keys,keyFn){
  var rows=keys.map(function(key){
