@@ -602,7 +602,7 @@ function enhanceSelect(sel){
  const label=document.createElement('span'),chev=document.createElement('span');chev.className='select-chevron';chev.textContent='▾';trigger.append(label,chev);
  const popup=document.createElement('div');popup.className='select-popup';popup.setAttribute('role','listbox');
  const refresh=()=>{const opt=sel.options[sel.selectedIndex];label.textContent=opt?opt.textContent:'';popup.querySelectorAll('.select-option').forEach((b,i)=>b.setAttribute('aria-selected',String(i===sel.selectedIndex)))};
- const placePopup=()=>{const r=trigger.getBoundingClientRect(),margin=8,gap=5;popup.style.position='fixed';popup.style.left=Math.max(margin,Math.min(window.innerWidth-popup.offsetWidth-margin,r.left))+'px';const h=Math.min(popup.scrollHeight||180,window.innerHeight-margin*2),below=window.innerHeight-r.bottom-margin,above=r.top-margin;const top=below>=Math.min(h,180)||below>=above?r.bottom+gap:Math.max(margin,r.top-h-gap);popup.style.top=top+'px';popup.style.maxHeight=Math.max(80,Math.min(window.innerHeight-top-margin,window.innerHeight-margin*2))+'px';};
+ const placePopup=()=>{const r=trigger.getBoundingClientRect(),margin=8,gap=5;popup.style.position='fixed';popup.style.boxSizing='border-box';popup.style.width='110px';popup.style.minWidth='110px';popup.style.maxWidth='110px';popup.style.left=Math.max(margin,Math.min(window.innerWidth-110-margin,r.left))+'px';const h=Math.min(popup.scrollHeight||180,window.innerHeight-margin*2),below=window.innerHeight-r.bottom-margin,above=r.top-margin;const top=below>=Math.min(h,180)||below>=above?r.bottom+gap:Math.max(margin,r.top-h-gap);popup.style.top=top+'px';popup.style.maxHeight=Math.max(80,Math.min(window.innerHeight-top-margin,window.innerHeight-margin*2))+'px';};
  const build=()=>{popup.innerHTML='';Array.from(sel.options).forEach((opt,i)=>{const b=document.createElement('button');b.type='button';b.className='select-option';b.textContent=opt.textContent;b.disabled=opt.disabled;b.setAttribute('role','option');b.setAttribute('aria-selected',String(i===sel.selectedIndex));b.onclick=e=>{e.stopPropagation();sel.selectedIndex=i;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));refresh();wrap.classList.remove('open');popup.classList.remove('open');trigger.setAttribute('aria-expanded','false')};popup.appendChild(b)})};
  build();refresh();wrap.append(trigger,popup);
  if(sel.id==='rsp'){document.body.appendChild(popup);popup.dataset.viewportPortal='1'}
@@ -914,17 +914,16 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   dayStamp=new Date(candle.t*1000).toISOString().slice(0,10);
   dayStart=equityAt(candle.o);peak=Math.max(peak||acct.bal,acct.bal);
   byId('rpl').textContent='▶';
-  // Rebuild the active timeframe from the original UTC+3 CSV, then expose
-  // exactly the candles available through the selected replay bar.
+  // Rebuild the selected timeframe from the UTC+3 source bars, refresh the
+  // partial active candle and indicators, then use the same centering path
+  // as replay start/reset. This makes the chart update on the jump click.
   D=rs(tf);
   syncReplay();
   calc();
-  N=Math.max(1,Math.min(D.length,N));
   yView=null;
   if(!Number.isFinite(vw.bw)||vw.bw<=0)vw.bw=8;
-  replayAnchorX=replayCenterX();
-  vw.right=(N-1)+(PW-replayAnchorX)/vw.bw;
-  rl();draw();
+  resetChartToContext(candle.t);
+  rl();upd();draw();
   wrap.classList.remove('open');menu.classList.remove('open');jump.setAttribute('aria-expanded','false');
  });
 })();
