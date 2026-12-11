@@ -56,8 +56,8 @@ th{color:#888;font-weight:500;position:sticky;top:0;background:var(--panel)}
 .calendar-controls button{width:30px;height:28px;padding:0;font-size:18px;line-height:1}
 .calendar-summary{display:flex;gap:18px;flex-wrap:wrap;padding:8px 0 12px;color:#999;font-size:10px}
 .calendar-summary b{color:#e5e5e5;font-weight:600;margin-left:4px}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.calendar-weekday{color:#858585;text-align:center;font-size:9px;padding:5px 0}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(92px,.9fr);gap:4px}
+.calendar-weekday{color:#858585;text-align:center;font-size:9px;padding:5px 0}.calendar-week-total-head{color:#aaa}.calendar-week-total{min-height:65px;border:1px solid #333;border-radius:5px;background:#202020;padding:7px 8px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end}.calendar-week-total span{font-size:9px;color:#858585}.calendar-week-total strong{font-size:11px;margin-top:5px;color:#e5e5e5}.calendar-week-total strong.up{color:var(--green)}.calendar-week-total strong.dn{color:var(--red)}
 .calendar-day{min-height:65px;border:1px solid #292929;border-radius:5px;background:#141414;padding:7px 6px;min-width:0}
 .calendar-day.empty{background:transparent;border-color:transparent}
 .calendar-day .day-number{font-size:10px;color:#aaa}
@@ -68,7 +68,7 @@ th{color:#888;font-weight:500;position:sticky;top:0;background:var(--panel)}
 .calendar-day.profit .day-pnl{color:var(--green)}
 .calendar-day.loss .day-pnl{color:var(--red)}
 .calendar-day.today{outline:1px solid #668cff;outline-offset:-1px}
-@media(max-width:560px){.calendar-day{min-height:54px;padding:5px 3px}.calendar-day .day-pnl{font-size:9px}.calendar-day .day-count{font-size:8px}.calendar-grid{gap:2px}}
+@media(max-width:560px){.calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr)) minmax(70px,.9fr)}.calendar-week-total{min-height:54px;padding:5px 3px}.calendar-week-total strong{font-size:9px}.calendar-day{min-height:54px;padding:5px 3px}.calendar-day .day-pnl{font-size:9px}.calendar-day .day-count{font-size:8px}.calendar-grid{gap:2px}}
 .trade-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .empty{color:var(--muted);font-size:12px;padding:24px 0}
 @media(max-width:760px){body{padding:20px 12px 40px}.performance-grid{grid-template-columns:1fr}.side-stack{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none}.details-grid,.lower-grid{grid-template-columns:1fr}}
@@ -90,11 +90,6 @@ th{color:#888;font-weight:500;position:sticky;top:0;background:var(--panel)}
   </section>
   <div class="side-stack" id="sideMetrics"></div>
  </div>
- <div class="eyebrow details-label">DETAILS</div>
- <div class="details-grid">
-  <section class="panel"><h2>Results</h2><div class="sub">Session performance breakdown.</div><div class="results-table" id="results"></div></section>
-  <section class="panel daily-panel"><h2>Net Daily P&amp;L</h2><div class="sub">By the replayed market's dates.</div><canvas id="daily"></canvas></section>
- </div>
  <section class="panel calendar-panel" id="calendarPanel">
   <div class="calendar-head"><div><h2>Trading calendar</h2><div class="sub">Daily realized P&amp;L by market date.</div></div>
    <div class="calendar-controls"><button id="calPrev" type="button" aria-label="Previous month">‹</button><strong id="calMonth"></strong><button id="calNext" type="button" aria-label="Next month">›</button></div>
@@ -102,6 +97,12 @@ th{color:#888;font-weight:500;position:sticky;top:0;background:var(--panel)}
   <div class="calendar-summary" id="calSummary"></div>
   <div class="calendar-grid" id="calendarGrid"></div>
  </section>
+ <div class="eyebrow details-label">DETAILS</div>
+ <div class="details-grid">
+  <section class="panel"><h2>Results</h2><div class="sub">Session performance breakdown.</div><div class="results-table" id="results"></div></section>
+  <section class="panel daily-panel"><h2>Net Daily P&amp;L</h2><div class="sub">By the replayed market's dates.</div><canvas id="daily"></canvas></section>
+ </div>
+
  <div class="lower-grid" id="cols"></div>
  <section class="panel trade-panel">
   <div class="trade-head"><h2>Trades log</h2><button id="ex" type="button">Export CSV</button></div>
@@ -178,12 +179,23 @@ function renderCalendar(){
  var best=activeDays.reduce(function(a,k){return a===null||byDate[k]>byDate[a]?k:a;},null);
  $('#calSummary').innerHTML='<span>Monthly P&amp;L <b class="'+cls(monthNet)+'">'+signed(monthNet)+'</b></span><span>Trades <b>'+monthTrades.length+'</b></span><span>Trading days <b>'+activeDays.length+'</b></span><span>Best day <b class="up">'+(best?best.slice(8)+' · '+signed(byDate[best]):'—')+'</b></span>';
  var html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(function(d){return '<div class="calendar-weekday">'+d+'</div>';}).join('');
- for(var blank=0;blank<offset;blank++)html+='<div class="calendar-day empty"></div>';
+ html+='<div class="calendar-weekday calendar-week-total-head">Week P&amp;L</div>';
  var today=new Date(),todayKey=today.getUTCFullYear()+'-'+pad(today.getUTCMonth()+1)+'-'+pad(today.getUTCDate());
- for(var d=1;d<=days;d++){
-  var key=monthKey+'-'+pad(d),has=Object.prototype.hasOwnProperty.call(byDate,key),value=has?byDate[key]:0;
-  html+='<div class="calendar-day'+(has?(value>0?' profit':value<0?' loss':''):'')+(key===todayKey?' today':'')+'"><span class="day-number">'+d+'</span>'+
-   (has?'<span class="day-pnl">'+signed(value)+'</span><span class="day-count">'+(dayCounts[key]||0)+' trade'+((dayCounts[key]||0)===1?'':'s')+'</span>':'')+'</div>';
+ var cellCount=Math.ceil((offset+days)/7)*7,weekTotal=0;
+ for(var cell=0;cell<cellCount;cell++){
+  var day=cell-offset+1;
+  if(day>=1&&day<=days){
+   var key=monthKey+'-'+pad(day),has=Object.prototype.hasOwnProperty.call(byDate,key),value=has?byDate[key]:0;
+   if(has)weekTotal+=value;
+   html+='<div class="calendar-day'+(has?(value>0?' profit':value<0?' loss':''):'')+(key===todayKey?' today':'')+'"><span class="day-number">'+day+'</span>'+
+    (has?'<span class="day-pnl">'+signed(value)+'</span><span class="day-count">'+(dayCounts[key]||0)+' trade'+((dayCounts[key]||0)===1?'':'s')+'</span>':'')+'</div>';
+  }else{
+   html+='<div class="calendar-day empty"></div>';
+  }
+  if((cell+1)%7===0){
+   html+='<div class="calendar-week-total"><span>Weekly total</span><strong class="'+cls(weekTotal)+'">'+signed(weekTotal)+'</strong></div>';
+   weekTotal=0;
+  }
  }
  $('#calendarGrid').innerHTML=html;
 }
@@ -267,11 +279,10 @@ groupPanel('P&amp;L by direction (BUY / SELL)',['BUY','SELL'],function(t){return
 groupPanel('P&amp;L by session (UTC+3)',['Asia','London','New York','Late'],function(t){var h=hour(t);return h<8?'Asia':h<13?'London':h<21?'New York':'Late';});
 groupPanel('P&amp;L by day of week',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],function(t){return weekdays[dateObj(t.t0).getUTCDay()];});
 groupPanel('P&amp;L by month',Array.from(new Set(trades.map(function(t){return dateText(t.t0).slice(0,7);}))).sort(),function(t){return dateText(t.t0).slice(0,7);});
-groupPanel('P&amp;L by exit reason',['TP','SL','Manual'],function(t){return t.why||'Manual';});
+
 var log='<tr><th>#</th><th>Side</th><th>Lots</th><th>Entry time</th><th>Entry</th><th>Exit time</th><th>Exit</th><th>SL</th><th>TP</th><th>Exit by</th><th>P&amp;L</th><th>Balance</th></tr>';
 trades.forEach(function(t,i){log+='<tr><td>'+(i+1)+'</td><td class="'+(t.side==='BUY'?'up':'dn')+'">'+(t.side||'—')+'</td><td>'+fmt(t.lots)+'</td><td>'+dateText(t.t0)+'</td><td>'+t.entry+'</td><td>'+dateText(t.t1)+'</td><td>'+t.exit+'</td><td>'+(t.sl==null?'—':t.sl)+'</td><td>'+(t.tp==null?'—':t.tp)+'</td><td>'+(t.why||'Manual')+'</td><td class="'+cls(num(t.pnl))+'">'+signed(t.pnl)+'</td><td>'+fmt(equity[i+1])+'</td></tr>';});
 $('#log').innerHTML=log;
-document.querySelectorAll('#cols section').forEach(function(section){var heading=(section.querySelector('h2')||{}).textContent||'';if(/P&L by hour of entry|P&L per trade/i.test(heading))section.remove();});
 var pnlVisible=true;
 $('#hidePnl').addEventListener('click',function(){pnlVisible=!pnlVisible;$('#equityPanel').style.display=pnlVisible?'block':'none';this.textContent=pnlVisible?'◉ Hide P&L':'◎ Show P&L';});
 $('#ex').addEventListener('click',function(){
