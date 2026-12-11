@@ -328,6 +328,13 @@ input[type="number"]::-webkit-outer-spin-button{
   }
 }
 
+
+/* Selected-timeframe stepping toggle, placed directly beside Next Bar. */
+#rb .rstep-mode{display:inline-flex;align-items:center;gap:6px;height:30px;padding:3px 8px;border:1px solid var(--bd);background:var(--pn);border-radius:7px;white-space:nowrap;font-size:11px;font-weight:650;color:var(--mu)}
+#rb .rstep-mode .rstep-state{display:inline-flex;align-items:center;justify-content:center;min-width:27px;padding:3px 5px;border-radius:5px;background:var(--hv);color:var(--mu);font-size:10px;font-weight:750;letter-spacing:.2px}
+#rb .rstep-mode[aria-pressed="true"]{border-color:#2fb78a;color:var(--tx)}
+#rb .rstep-mode[aria-pressed="true"] .rstep-state{background:#2fb78a;color:#fff}
+#rb .rstep-mode:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style></head><body class="light">
 <div id="top">
 <div id="app-name">Market Replay</div>
@@ -346,7 +353,7 @@ input[type="number"]::-webkit-outer-spin-button{
 </div></div>
 <div id="bottom-bar">
  <div id="bottom-left"><div id="sym"><span id="symn">SYMBOL</span></div><span id="symbol-timezone">UTC+3</span></div>
- <div id="bottom-center"><div id="rb"><span id="rbGrip" aria-hidden="true">⠿</span><button id="rpl" title="Play / Pause">▶</button><button id="rst1" title="Next bar">⏭</button><select id="rsp"><option value="1">1x</option><option value="2">2x</option><option value="5" selected>5x</option><option value="10">10x</option><option value="30">30x</option><option value="100">100x</option><option value="300">300x</option></select><div id="rbJumpWrap"><button id="rbJump" type="button" aria-expanded="false">Jump <span aria-hidden="true">▾</span></button><div id="rbJumpMenu" role="menu"><button type="button" data-session="asia" role="menuitem">Asia session</button><button type="button" data-session="london" role="menuitem">London session</button><button type="button" data-session="newyork" role="menuitem">New York session</button></div></div></div></div>
+ <div id="bottom-center"><div id="rb"><span id="rbGrip" aria-hidden="true">⠿</span><button id="rpl" title="Play / Pause">▶</button><button id="rst1" title="Next bar">⏭</button><button id="rstep-mode" type="button" class="rstep-mode" aria-pressed="false" title="OFF: advance one 1-minute candle. ON: advance one complete selected-timeframe candle."><span class="rstep-label">TF step</span><span class="rstep-state">OFF</span></button><select id="rsp"><option value="1">1x</option><option value="2">2x</option><option value="5" selected>5x</option><option value="10">10x</option><option value="30">30x</option><option value="100">100x</option><option value="300">300x</option></select><div id="rbJumpWrap"><button id="rbJump" type="button" aria-expanded="false">Jump <span aria-hidden="true">▾</span></button><div id="rbJumpMenu" role="menu"><button type="button" data-session="asia" role="menuitem">Asia session</button><button type="button" data-session="london" role="menuitem">London session</button><button type="button" data-session="newyork" role="menuitem">New York session</button></div></div></div></div>
  <div id="bottom-right"><div class="bottom-metric"><span>Unrealised P&amp;L</span><strong id="bottom-unrealised">0.00</strong></div><div class="bottom-metric"><span>Final balance</span><strong id="bottom-final-balance">0.00</strong></div></div>
 </div>
 <div id="orderModal" class="order-modal" aria-hidden="true">
@@ -1003,7 +1010,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
  window.advanceOneBar=function(){
   if(!rep||stopped)return;
   playing=0;byId('rpl').textContent='▶';
-  try{var advanced=step();if(advanced){rl();draw()}else{upd();draw()}}
+  try{var advanced=false,stepCount=byId('rstep-mode')&&byId('rstep-mode').getAttribute('aria-pressed')==='true'?Math.max(1,Math.round(tf/Math.max(1,base))):1;for(var si=0;si<stepCount;si++){if(!step())break;advanced=true}if(advanced){rl();draw()}else{upd();draw()}}
   catch(err){playing=0;byId('rpl').textContent='▶';console.error('Next bar failed:',err);alert('Could not advance the replay: '+err.message)}
  };
  window.toggleReplay=function(){
@@ -1099,4 +1106,18 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   draw();
  };
 })();
-</script></body></html>
+</script>
+<script>
+(function(){
+ const toggle=document.getElementById('rstep-mode');
+ if(!toggle)return;
+ toggle.addEventListener('click',function(){
+  const enabled=toggle.getAttribute('aria-pressed')!=='true';
+  toggle.setAttribute('aria-pressed',String(enabled));
+  const state=toggle.querySelector('.rstep-state');
+  if(state)state.textContent=enabled?'ON':'OFF';
+  toggle.title=enabled?'ON: Next Bar advances one complete candle at the selected chart timeframe.':'OFF: Next Bar advances one 1-minute candle.';
+ });
+})();
+</script>
+</body></html>
