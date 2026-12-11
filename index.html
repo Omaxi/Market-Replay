@@ -264,7 +264,11 @@ input[type="number"]::-webkit-outer-spin-button{
 }
 
 
-/* Drawing toolbar fallback glyphs: never render an empty tool button. */\n#lt{width:52px!important;min-width:52px!important;flex:0 0 52px!important;display:flex!important;flex-direction:column!important;align-items:center!important;overflow-y:auto!important;overflow-x:hidden!important;background:var(--pn)!important;border-right:1px solid var(--bd)!important}\n#lt .lt-fallback-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;font-size:19px;line-height:1;font-weight:500;color:currentColor}\n#lt button{width:40px!important;height:38px!important;min-width:40px!important;flex:0 0 38px!important;display:flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important}\n/* Final visibility and interaction fixes for the drawing toolbar and docked controls */
+/* Drawing toolbar fallback glyphs: never render an empty tool button. */
+#lt{width:52px!important;min-width:52px!important;flex:0 0 52px!important;display:flex!important;flex-direction:column!important;align-items:center!important;overflow-y:auto!important;overflow-x:hidden!important;background:var(--pn)!important;border-right:1px solid var(--bd)!important}
+#lt .lt-fallback-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;font-size:19px;line-height:1;font-weight:500;color:currentColor}
+#lt button{width:40px!important;height:38px!important;min-width:40px!important;flex:0 0 38px!important;display:flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important}
+/* Final visibility and interaction fixes for the drawing toolbar and docked controls */
 #lt{display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0 52px!important;width:52px!important;min-width:52px!important;z-index:6}
 #lt button{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;width:40px;min-width:40px;height:38px;flex:0 0 38px;padding:8px;color:var(--tx)!important}
 #lt button svg{display:block!important;visibility:visible!important;opacity:1!important;overflow:visible}
@@ -415,7 +419,10 @@ function load(txt,name){
  o.sort((a,b)=>a.t-b.t);raw=o.filter((b,i)=>!i||b.t!=o[i-1].t);
  let m=Infinity;for(let i=1;i<Math.min(raw.length,600);i++)m=Math.min(m,raw[i].t-raw[i-1].t);base=Math.max(1,Math.round((m||60)/60));
  $('#symn').textContent=name.replace(/\.[^.]+$/,'').split(/[_\s-]/)[0].toUpperCase();$('#msg').style.display='none';
- dr=[];hist=[];rdo=[];yView=null;rep=0;playing=0;OP=[];PO=[];document.body.classList.add('has');document.body.classList.remove('rep');setTF(Math.max(tf,base));\n // Start with a readable recent-candle window instead of fitting the entire CSV history into the chart. All bars remain available for panning/replay.\n vw.bw=8;vw.right=N+6;rl();draw()}
+ dr=[];hist=[];rdo=[];yView=null;rep=0;playing=0;OP=[];PO=[];document.body.classList.add('has');document.body.classList.remove('rep');setTF(Math.max(tf,base));
+ // Start with a readable recent-candle window instead of fitting the entire CSV history into the chart.
+ // All bars remain available for panning/replay.
+ vw.bw=8;vw.right=N+6;rl();draw()}
 function rs(n){if(n<=base)return raw;const s=n*60,o=[];let c=null;for(const b of raw){const k=Math.floor(b.t/s)*s;if(c&&c.t==k){c.h=Math.max(c.h,b.h);c.l=Math.min(c.l,b.l);c.c=b.c;c.v+=b.v}else{c={...b,t:k};o.push(c)}}return o}
 // ---------- indicators
 const ema=(a,n)=>{const k=2/(n+1);let p;return a.map((x,i)=>p=i?x*k+p*(1-k):x)};
@@ -686,7 +693,9 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{dp=devicePixelRatio||1;draw()});new ResizeObserver(()=>draw()).observe($('#cv'));
 // ---------- UI
 const TLS=[['cur','Crosshair'],['trend','Trend Line'],['h','Horizontal Line'],['hray','Horizontal Ray'],['vline','Vertical Line'],['rect','Rectangle'],['fib','Fib retracement'],['long','Long position'],['short','Short position'],['text','Text'],'-',['eye','Hide drawings'],['del','Remove all drawings'],'-',['undo','Undo'],['redo','Redo']];
-function tb(){\n const fallback={cur:'↖',trend:'╱',h:'—',hray:'→',vline:'↕',rect:'▱',fib:'F',long:'L',short:'S',text:'T',eye:'◉',del:'⌫',undo:'↶',redo:'↷'};\n $('#lt').innerHTML=TLS.map(t=>{if(t=='-')return '<hr>';const k=t[0],icon=ico(k),hasPath=/<path[^>]+d=[\"'][^\"']+/.test(icon);return `<button type=\"button\" data-k=\"${k}\" title=\"${t[1]}\" aria-label=\"${t[1]}\" class=\"${tool==k||(k=='mag'&&mag)||(k=='keep'&&keep)||(k=='lock'&&lock)||(k=='eye'&&hide)?'on':''}\">${hasPath?icon:`<span class=\"lt-fallback-icon\">${fallback[k]||'•'}</span>`}</button>`}).join('');
+function tb(){
+ const fallback={cur:'↖',trend:'╱',h:'—',hray:'→',vline:'↕',rect:'▱',fib:'F',long:'L',short:'S',text:'T',eye:'◉',del:'⌫',undo:'↶',redo:'↷'};
+ $('#lt').innerHTML=TLS.map(t=>{if(t=='-')return '<hr>';const k=t[0],icon=ico(k),hasPath=/<path[^>]+d=[\"'][^\"']+/.test(icon);return `<button type=\"button\" data-k=\"${k}\" title=\"${t[1]}\" aria-label=\"${t[1]}\" class=\"${tool==k||(k=='mag'&&mag)||(k=='keep'&&keep)||(k=='lock'&&lock)||(k=='eye'&&hide)?'on':''}\">${hasPath?icon:`<span class=\"lt-fallback-icon\">${fallback[k]||'•'}</span>`}</button>`}).join('');
  document.querySelectorAll('#lt button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;pend=null;if(k=='mag')mag^=1;else if(k=='keep')keep^=1;else if(k=='lock')lock^=1;else if(k=='eye')hide^=1;else if(k=='del'){snapH();dr=[];sel=null}else if(k=='undo')undo();else if(k=='redo')redo();else tool=k;tb();draw()})}
 $('#tfs').innerHTML=[['1m',1],['5m',5],['15m',15],['1h',60],['4h',240],['D',1440]].map(t=>`<button data-m="${t[1]}" class="${t[1]==1?'on':''}">${t[0]}</button>`).join('');
 document.querySelectorAll('#tfs button').forEach(b=>b.onclick=()=>{if(N)setTF(Math.max(+b.dataset.m,base))});
