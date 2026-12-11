@@ -97,23 +97,23 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 
 /* New Backtest workflow */
 #brp{display:none!important}
-#bim{background:#2962ff;color:#fff;font-weight:700!important;padding:9px 14px;border-radius:8px}
-#bim:hover{background:#1e53d5}
+#bim{background:#456b91;color:#fff;font-weight:700!important;padding:9px 14px;border-radius:8px}
+#bim:hover{background:#395c80}
 #tp .account-strip{margin-bottom:10px}
-.nb-overlay{display:none;position:fixed;inset:0;z-index:500;background:#080b12b8;align-items:center;justify-content:center;padding:18px}
+.nb-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(25,35,48,.34);align-items:center;justify-content:center;padding:18px}
 .nb-overlay.open{display:flex}
-.nb-dialog{width:min(820px,calc(100vw - 28px));max-height:calc(100vh - 36px);overflow:auto;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:15px;box-shadow:0 22px 70px #0008}
-.nb-head{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;background:#1859cf;color:#fff}
-.nb-head strong{font-size:18px}.nb-head button{color:#fff;font-size:22px}
+.nb-dialog{width:min(820px,calc(100vw - 28px));max-height:calc(100vh - 36px);overflow:auto;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:12px;box-shadow:0 18px 48px rgba(30,41,59,.18)}
+.nb-head{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;background:var(--pn);color:var(--tx);border-bottom:1px solid var(--bd)}
+.nb-head strong{font-size:18px}.nb-head button{color:var(--mu);font-size:22px}
 .nb-steps{display:flex;align-items:center;gap:8px;padding:18px 24px 10px;color:var(--mu);font-weight:600}
 .nb-step{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .nb-num{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--hv);font-weight:700}
-.nb-step.active{color:#2962ff}.nb-step.active .nb-num{background:#2962ff;color:white}
+.nb-step.active{color:#456b91}.nb-step.active .nb-num{background:#e8eef4;color:#456b91}
 .nb-line{height:1px;background:var(--bd);flex:1}
 .nb-content{padding:8px 24px 20px}
 .nb-upload-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
-.nb-drop{min-height:158px;border:1.5px dashed #7b8ca8;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;cursor:pointer;padding:16px}
-.nb-drop:hover,.nb-drop.drag{border-color:#2962ff;background:#2962ff0b}
+.nb-drop{min-height:158px;border:1.5px dashed #aeb8c4;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;cursor:pointer;padding:16px}
+.nb-drop:hover,.nb-drop.drag{border-color:#7894ad;background:#7894ad0b}
 .nb-drop .cloud{font-size:34px;color:var(--mu)}
 .nb-muted{font-size:12px;color:var(--mu);line-height:1.5}
 .nb-validation{border:1px solid var(--bd);border-radius:10px;padding:14px;line-height:1.8;font-size:13px}
@@ -136,7 +136,7 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 .nb-report-stats div{border:1px solid var(--bd);border-radius:8px;padding:10px}
 .nb-report-stats small{display:block;color:var(--mu);margin-bottom:4px}
 @media(max-width:650px){.nb-upload-grid,.nb-fields{grid-template-columns:1fr}.nb-info{grid-column:auto}.nb-steps{padding-left:12px;padding-right:12px;font-size:11px}.nb-content{padding-left:14px;padding-right:14px}.nb-actions{padding-left:14px;padding-right:14px}}
-</style></head><body>
+</style></head><body class="light">
 <div id="top">
 <div id="sym"><svg id="i-s"></svg><span id="symn">SYMBOL</span></div>
 <div id="tfs"></div>
@@ -507,8 +507,8 @@ cv.addEventListener('pointermove',e=>{const m=gp(e);mouse=m;
 cv.addEventListener('pointerup',e=>{const m=gp(e);if(pend&&Math.hypot(m.x-pend.x,m.y-pend.y)>8){const d=mkD(pend.k,pend.a,{t:ft(m.x),p:snap(m)});snapH();dr.push(d);sel=d;pend=null;if(!keep)tool='cur';tb()}
  if(drag&&drag.ord){rl();save()}drag=null;draw()});
 cv.addEventListener('pointerleave',()=>{mouse=null;draw()});cv.addEventListener('dblclick',e=>{if(!N)return;const m=gp(e);if(m.x>=PW){yView=null;draw();return;}if(tool!='cur')return;const h=hit(m.x,m.y);if(!h)return;e.preventDefault();sel=h.d;openDrawingSettings(h.d,m.x+12,m.y+12);draw()});
-cv.addEventListener('wheel',e=>{e.preventDefault();if(!N)return;const m=gp(e),factor=Math.exp(e.deltaY*.0015);
- if(m.x>=PW||e.shiftKey){const anchor=yp(m.y),lo=M.lo,hi=M.hi;yView=[anchor+(lo-anchor)*factor,anchor+(hi-anchor)*factor]}
+$('#cv').addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(!N)return;const m=gp(e),factor=Math.exp(e.deltaY*.0018);
+ if(m.x>=PW||e.shiftKey||e.ctrlKey){const anchor=yp(m.y),lo=M.lo,hi=M.hi;yView=[anchor+(lo-anchor)*factor,anchor+(hi-anchor)*factor]}
  else{const f=vw.right-(PW-m.x)/vw.bw;vw.bw=Math.max(1.5,Math.min(60,vw.bw/factor));vw.right=f+(PW-m.x)/vw.bw}
  draw()},{passive:false});
 addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;
@@ -665,10 +665,17 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   try{
    hide(modal);originalLoad(stagedText,stagedName);
    if(!raw||!raw.length)throw new Error('No candles were loaded.');
-   acct.init=config.capital;acct.bal=config.capital;TR=[];OP=[];PO=[];tid=1;rep=0;playing=0;Rr=0;pick=1;
-   setTF(tf);D=rs(tf);N=D.length;vw.right=N+6;
+   var rangeStart=Date.parse(config.start+'T00:00:00Z')/1000,rangeEnd=Date.parse(config.end+'T23:59:59Z')/1000;
+   raw=raw.filter(function(bar){return bar.t>=rangeStart&&bar.t<=rangeEnd});
+   if(!raw.length)throw new Error('No candles fall inside the selected date range.');
+   acct.init=config.capital;acct.bal=config.capital;TR=[];OP=[];PO=[];tid=1;rep=0;playing=0;Rr=0;pick=0;
+   setTF(tf);D=rs(tf);N=D.length;
+   var firstDayCount=Math.max(1,lb(D,rangeStart+86400));
    peak=config.capital;dayStart=config.capital;dayStamp='';riskNow={daily:0,max:0,equity:config.capital};stopped=false;
-   save();rl();draw();byId('pk').style.display='block';byId('pk').textContent='Select a candle to start. Full loaded chart data is available for context; replay reveals candles progressively.';
+   save();rl();draw();
+   startReplay(0);
+   N=firstDayCount;vw.right=N+6;draw();
+   byId('pk').style.display='none';
    stagedText=null;
   }catch(err){alert('Unable to start backtest: '+err.message)}
  }
