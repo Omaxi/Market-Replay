@@ -114,6 +114,29 @@ body.light .eyebrow{color:#758195}
 body.light .calendar-day{background:#f7f9fc;border-color:#e2e7ef}
 body.light .calendar-day.profit{background:#e8f5ef;border-color:#c9e9da}
 body.light .calendar-day.loss{background:#fbecef;border-color:#f2d0d7}
+
+/* Force the light palette onto the full document canvas, not only dashboard cards. */
+html.light,
+html.light body,
+body.light {
+  background-color:#f3f6fb !important;
+  color:#182230 !important;
+}
+html.light {
+  color-scheme:light !important;
+  min-height:100%;
+}
+html.light body {
+  min-height:100vh;
+  background-image:none !important;
+}
+html.light body::before,
+html.light body::after {
+  background:transparent !important;
+}
+html.light main {
+  background:transparent !important;
+}
 </style>
 </head>
 <body>
