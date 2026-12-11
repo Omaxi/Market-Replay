@@ -882,7 +882,8 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   let day=Date.UTC(currentDate.getUTCFullYear(),currentDate.getUTCMonth(),currentDate.getUTCDate());
   let target=day/1000+hours[name]*3600;
   if(target<=current)target+=86400;
-  const lastDate=new Date(raw[raw.length-1].t*1000);\n  const lastDay=Date.UTC(lastDate.getUTCFullYear(),lastDate.getUTCMonth(),lastDate.getUTCDate())/1000;
+  const lastDate=new Date(raw[raw.length-1].t*1000);
+  const lastDay=Date.UTC(lastDate.getUTCFullYear(),lastDate.getUTCMonth(),lastDate.getUTCDate())/1000;
   let index=raw.length;
   // Find the first available candle at/after the session open on that same
   // calendar day. If the CSV has a holiday/data gap, try the next day.
