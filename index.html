@@ -94,6 +94,48 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 #dsBody .dsrow{display:flex;gap:6px;margin-top:10px}
 #dsBody .dsrow button{flex:1;justify-content:center;border:1px solid var(--bd)}
 #cv{touch-action:none}
+
+/* New Backtest workflow */
+#brp{display:none!important}
+#bim{background:#2962ff;color:#fff;font-weight:700!important;padding:9px 14px;border-radius:8px}
+#bim:hover{background:#1e53d5}
+#tp .account-strip{margin-bottom:10px}
+.nb-overlay{display:none;position:fixed;inset:0;z-index:500;background:#080b12b8;align-items:center;justify-content:center;padding:18px}
+.nb-overlay.open{display:flex}
+.nb-dialog{width:min(820px,calc(100vw - 28px));max-height:calc(100vh - 36px);overflow:auto;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:15px;box-shadow:0 22px 70px #0008}
+.nb-head{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;background:#1859cf;color:#fff}
+.nb-head strong{font-size:18px}.nb-head button{color:#fff;font-size:22px}
+.nb-steps{display:flex;align-items:center;gap:8px;padding:18px 24px 10px;color:var(--mu);font-weight:600}
+.nb-step{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.nb-num{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--hv);font-weight:700}
+.nb-step.active{color:#2962ff}.nb-step.active .nb-num{background:#2962ff;color:white}
+.nb-line{height:1px;background:var(--bd);flex:1}
+.nb-content{padding:8px 24px 20px}
+.nb-upload-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+.nb-drop{min-height:158px;border:1.5px dashed #7b8ca8;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;cursor:pointer;padding:16px}
+.nb-drop:hover,.nb-drop.drag{border-color:#2962ff;background:#2962ff0b}
+.nb-drop .cloud{font-size:34px;color:var(--mu)}
+.nb-muted{font-size:12px;color:var(--mu);line-height:1.5}
+.nb-validation{border:1px solid var(--bd);border-radius:10px;padding:14px;line-height:1.8;font-size:13px}
+.nb-validation.ok{background:#16a34a12;border-color:#16a34a66}
+.nb-validation.bad{background:#ef444412;border-color:#ef444466}
+.nb-validation strong{display:block;margin-bottom:5px}
+.nb-section{border-top:1px solid var(--bd);margin-top:16px;padding-top:15px}
+.nb-section-title{font-weight:700;margin-bottom:12px}
+.nb-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.nb-field{display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--mu)}
+.nb-field input{width:100%;height:38px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:8px 10px}
+.nb-info{grid-column:span 1;border:1px solid #2962ff55;background:#2962ff12;border-radius:8px;padding:10px;font-size:12px;line-height:1.6}
+.nb-actions{display:flex;justify-content:space-between;gap:10px;padding:14px 24px 20px;border-top:1px solid var(--bd)}
+.nb-actions button{min-width:112px;justify-content:center;border:1px solid var(--bd);border-radius:8px;padding:11px 16px}
+.nb-actions .primary{background:#2962ff;color:#fff;border-color:#2962ff;font-weight:700}
+.nb-actions .primary:disabled{opacity:.4;cursor:not-allowed}
+.nb-report{width:min(480px,calc(100vw - 28px))}
+.nb-report .nb-content{line-height:1.6}
+.nb-report-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.nb-report-stats div{border:1px solid var(--bd);border-radius:8px;padding:10px}
+.nb-report-stats small{display:block;color:var(--mu);margin-bottom:4px}
+@media(max-width:650px){.nb-upload-grid,.nb-fields{grid-template-columns:1fr}.nb-info{grid-column:auto}.nb-steps{padding-left:12px;padding-right:12px;font-size:11px}.nb-content{padding-left:14px;padding-right:14px}.nb-actions{padding-left:14px;padding-right:14px}}
 </style></head><body>
 <div id="top">
 <div id="sym"><svg id="i-s"></svg><span id="symn">SYMBOL</span></div>
@@ -120,6 +162,42 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
   <label>Take profit<input id="o-t" placeholder="Take-profit price"></label>
   <div id="tm" role="status" class="order-status">Prices copied from the position drawing. Review and confirm.</div>
   <div class="bs"><button id="bbuy" type="button">BUY / LONG</button><button id="bsell" type="button">SELL / SHORT</button></div>
+ </div>
+</div>
+
+<div id="newBacktestModal" class="nb-overlay" aria-hidden="true">
+ <div class="nb-dialog" role="dialog" aria-modal="true" aria-labelledby="nbTitle">
+  <div class="nb-head"><div><strong id="nbTitle">＋ New Backtest</strong><div class="nb-muted" style="color:#dce7ff;margin-top:5px">Import market data and configure your risk limits</div></div><button id="nbClose" type="button" aria-label="Close">×</button></div>
+  <div class="nb-steps"><div class="nb-step active" id="nbStep1"><span class="nb-num">1</span> Import CSV</div><div class="nb-line"></div><div class="nb-step" id="nbStep2"><span class="nb-num">2</span> Account Settings</div><div class="nb-line"></div><div class="nb-step" id="nbStep3"><span class="nb-num">3</span> Start Backtest</div></div>
+  <div class="nb-content">
+   <section id="nbImport">
+    <div class="nb-upload-grid">
+     <div class="nb-drop" id="nbDrop"><div class="cloud">⇧</div><strong id="nbFileLabel">Drag &amp; drop your CSV file here</strong><span>or <span style="color:#2962ff">click to browse</span></span><div class="nb-muted">Supports CSV / TXT · OHLCV with or without a header</div><input id="nbFile" type="file" accept=".csv,.txt,text/csv" hidden></div>
+     <div class="nb-validation" id="nbValidation"><strong>Waiting for CSV file</strong>Select a file to validate its data integrity.</div>
+    </div>
+    <div class="nb-muted" style="margin-top:10px">Validation checks date/time parsing, numeric OHLC values, candle consistency, duplicates and missing intervals. Data timestamps are kept exactly as supplied; no timezone conversion is applied.</div>
+   </section>
+   <section id="nbSettings" class="nb-section">
+    <div class="nb-section-title">⚙ Account Settings</div>
+    <div class="nb-fields">
+     <label class="nb-field">Starting Date<input id="nbStart" type="date"></label>
+     <label class="nb-field">Ending Date<input id="nbEnd" type="date"></label>
+     <label class="nb-field">Initial Capital<input id="nbCapital" type="number" min="1" step="100" value="10000"></label>
+     <label class="nb-field">Daily Drawdown (%)<input id="nbDaily" type="number" min="0.1" max="100" step="0.1" value="5"></label>
+     <label class="nb-field">Maximum Drawdown (%)<input id="nbMax" type="number" min="0.1" max="100" step="0.1" value="20"></label>
+     <div class="nb-info"><strong>Backtest protection</strong><br>Trading stops automatically when daily or maximum equity drawdown reaches its configured limit. Floating losses are included.</div>
+    </div>
+   </section>
+   <section id="nbStartSection" class="nb-section" style="display:none"><div class="nb-section-title">Ready to start</div><div id="nbSummary" class="nb-muted"></div></section>
+  </div>
+  <div class="nb-actions"><button id="nbCancel" type="button">Cancel</button><button id="nbNext" class="primary" type="button" disabled>Validate CSV first</button></div>
+ </div>
+</div>
+<div id="riskStopModal" class="nb-overlay" aria-hidden="true">
+ <div class="nb-dialog nb-report" role="dialog" aria-modal="true" aria-labelledby="riskTitle">
+  <div class="nb-head" style="background:#b42332"><strong id="riskTitle">Backtest stopped — Risk limit exceeded</strong></div>
+  <div class="nb-content"><div id="riskMessage">A configured drawdown limit has been breached.</div><div class="nb-report-stats"><div><small>Daily drawdown</small><strong id="riskDaily">—</strong></div><div><small>Maximum drawdown</small><strong id="riskMax">—</strong></div><div><small>Equity</small><strong id="riskEquity">—</strong></div><div><small>Initial capital</small><strong id="riskCapital">—</strong></div></div><div class="nb-muted">Your completed trades and account history will be preserved in the analytics report.</div></div>
+  <div class="nb-actions"><button id="riskSave" class="primary" type="button">Save Analytics Report</button><button id="riskRestart" type="button">Restart Backtest</button></div>
  </div>
 </div>
 <input type="file" id="fi" accept=".csv,.txt" hidden>
@@ -496,4 +574,134 @@ $('#tp').addEventListener('click',e=>{const t=e.target;if(t.dataset.c){const p=O
 $('#s-b').value=acct.init;$('#s-c').value=acct.cs;$('#s-c').oninput=e=>{acct.cs=+e.target.value||1;save()};
 $('#rstb').onclick=()=>{acct.init=+$('#s-b').value||10000;acct.bal=acct.init;TR=[];OP=[];PO=[];save();rl();draw()};
 tb();im();rl();dp=devicePixelRatio||1;draw();
+
+// ---------- New Backtest wizard and risk controls
+(()=>{
+ const q=id=>document.getElementById(id),modal=q('newBacktestModal'),riskModal=q('riskStopModal');
+ const oldLoad=load;let staged=null,stagedName='',validation=null,sessionCfg=null,riskStopped=false,peakEquity=0,dayKey='',dayStartEquity=0,lastRisk={daily:0,max:0,equity:0};
+ const fmtPct=v=>(v*100).toFixed(2)+'%';
+ const open=m=>{m.classList.add('open');m.setAttribute('aria-hidden','false')};
+ const close=m=>{m.classList.remove('open');m.setAttribute('aria-hidden','true')};
+ q('brp').remove();
+ q('bim').textContent='+ New Backtest';
+ q('bim').onclick=()=>{staged=null;stagedName='';validation=null;q('nbFileLabel').textContent='Drag & drop your CSV file here';q('nbValidation').className='nb-validation';q('nbValidation').innerHTML='<strong>Waiting for CSV file</strong>Select a file to validate its data integrity.';q('nbNext').disabled=true;q('nbNext').textContent='Validate CSV first';q('nbStartSection').style.display='none';q('nbStart').value='';q('nbEnd').value='';open(modal)};
+ const accountCard=[...document.querySelectorAll('#tp .bx')].find(x=>x.textContent.includes('Account settings'));
+ if(accountCard)accountCard.remove();
+ q('nbClose').onclick=q('nbCancel').onclick=()=>close(modal);
+ modal.addEventListener('click',e=>{if(e.target===modal)close(modal)});
+ q('nbDrop').onclick=()=>q('nbFile').click();
+ q('nbFile').onchange=e=>{const f=e.target.files[0];if(f){readForValidation(f);e.target.value=''}};
+ q('nbDrop').addEventListener('dragover',e=>{e.preventDefault();q('nbDrop').classList.add('drag')});
+ q('nbDrop').addEventListener('dragleave',()=>q('nbDrop').classList.remove('drag'));
+ q('nbDrop').addEventListener('drop',e=>{e.preventDefault();q('nbDrop').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)readForValidation(f)});
+ function splitRow(line,delimiter){const out=[];let v='',quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&quoted){v+='"';i++}else if(c==='"')quoted=!quoted;else if(c===delimiter&&!quoted){out.push(v.trim());v=''}else v+=c}out.push(v.trim());return out}
+ function validateCSV(txt,name){
+  const lines=txt.split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)throw Error('The file does not contain enough rows.');
+  const delim=[',',';','\t'].map(d=>({d,n:splitRow(lines[0],d).length})).sort((a,b)=>b.n-a.n)[0].d;
+  let heads=splitRow(lines[0],delim).map(x=>x.toLowerCase().replace(/[^a-z]/g,''));
+  const hasHeader=heads.some(x=>['date','datetime','timestamp','time','open','high','low','close'].includes(x));
+  if(!hasHeader)throw Error('A header row is required. Include date/time and open, high, low, close columns.');
+  const ix=(...names)=>heads.findIndex(x=>names.includes(x));
+  const di=ix('date','datetime','timestamp','dt'),ti=ix('time'),oi=ix('open','o'),hi=ix('high','h'),li=ix('low','l'),ci=ix('close','c');
+  if(di<0||oi<0||hi<0||li<0||ci<0)throw Error('Required columns: date/time, open, high, low and close. Volume is optional.');
+  let valid=0,invalid=0,duplicates=0,ohlcErrors=0,missing=0,prev=null,minT=Infinity,maxT=-Infinity,minStep=Infinity;
+  const seen=new Set(),samples=[];
+  for(let i=1;i<lines.length;i++){
+   const p=splitRow(lines[i],delim),dt=p[di]||'',tm=ti>=0?p[ti]:'';
+   const stamp=pdt(dt,tm,'dmy');const vals=[+p[oi],+p[hi],+p[li],+p[ci]];
+   if(!Number.isFinite(stamp)||vals.some(v=>!Number.isFinite(v))){invalid++;continue}
+   const [o,h,l,c]=vals;if(h<Math.max(o,c,l)||l>Math.min(o,c,h)||h<l){ohlcErrors++;continue}
+   const key=String(stamp);if(seen.has(key)){duplicates++;continue}seen.add(key);
+   valid++;minT=Math.min(minT,stamp);maxT=Math.max(maxT,stamp);
+   if(prev!==null){const delta=stamp-prev;if(delta>0){minStep=Math.min(minStep,delta);if(delta>Math.max(60,minStep)*1.5)missing+=Math.max(1,Math.round(delta/Math.max(60,minStep))-1)}}prev=stamp;
+   if(samples.length<4)samples.push(stamp);
+  }
+  if(!valid)throw Error('No valid OHLC rows found. Check the date/time and price columns.');
+  const dates={start:new Date(minT*1000).toISOString().slice(0,10),end:new Date(maxT*1000).toISOString().slice(0,10)};
+  return {name,valid,invalid,duplicates,ohlcErrors,missing,dates,delimiter:delim,errors:invalid+ohlcErrors};
+ }
+ function readForValidation(f){
+  if(!/\.(csv|txt)$/i.test(f.name)){showValidationError('Please choose a .csv or .txt file.');return}
+  const reader=new FileReader();q('nbFileLabel').textContent=f.name+' · '+(f.size/1048576).toFixed(2)+' MB';
+  q('nbValidation').className='nb-validation';q('nbValidation').innerHTML='<strong>Validating file…</strong>Reading and checking OHLC data.';
+  reader.onload=()=>{try{staged=reader.result;stagedName=f.name;validation=validateCSV(staged,stagedName);const v=validation;
+   q('nbValidation').className='nb-validation '+(v.errors?'bad':'ok');
+   q('nbValidation').innerHTML='<strong>'+(v.errors?'⚠ CSV needs attention':'✓ CSV file validated')+'</strong>'+
+    'Symbol: <b>'+escapeHTML(f.name.replace(/\.[^.]+$/,'').split(/[_\s-]/)[0].toUpperCase())+'</b><br>'+
+    'Valid bars: '+v.valid.toLocaleString()+'<br>Date range: '+v.dates.start+' → '+v.dates.end+'<br>'+
+    'Duplicates: '+v.duplicates+' · Missing intervals: '+v.missing+'<br>Invalid rows: '+v.invalid+' · OHLC errors: '+v.ohlcErrors;
+   q('nbStart').value=v.dates.start;q('nbEnd').value=v.dates.end;
+   q('nbNext').disabled=!!v.errors;q('nbNext').textContent=v.errors?'Fix CSV errors before continuing':'Continue to Account Settings';
+  }catch(err){staged=null;validation=null;showValidationError(err.message)}};
+  reader.onerror=()=>showValidationError('The selected file could not be read.');reader.readAsText(f);
+ }
+ function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function showValidationError(msg){q('nbValidation').className='nb-validation bad';q('nbValidation').innerHTML='<strong>CSV validation failed</strong>'+escapeHTML(msg);q('nbNext').disabled=true}
+ function showStep(n){['nbImport','nbSettings','nbStartSection'].forEach((id,i)=>q(id).style.display=(i+1===n?'block':'none'));[1,2,3].forEach(i=>{q('nbStep'+i).classList.toggle('active',i===n)});q('nbNext').textContent=n===1?'Continue to Account Settings':n===2?'Start Backtest':'Start Backtest';if(n===3){q('nbSummary').textContent=validation.dates.start+' to '+validation.dates.end+' · '+validation.valid.toLocaleString()+' candles · Initial capital '+(+q('nbCapital').value).toLocaleString()+' · Daily DD '+q('nbDaily').value+'% · Max DD '+q('nbMax').value+'%'}}
+ q('nbNext').onclick=()=>{
+  if(!validation||!staged)return;
+  if(q('nbImport').style.display!=='none'){showStep(2);return}
+  const a=q('nbStart').value,b=q('nbEnd').value,capital=+q('nbCapital').value,daily=+q('nbDaily').value,max=+q('nbMax').value;
+  if(!a||!b||a>b||a<validation.dates.start||b>validation.dates.end||!(capital>0)||!(daily>0&&daily<=100)||!(max>0&&max<=100)){alert('Please check the date range, initial capital and drawdown percentages.');return}
+  sessionCfg={start:a,end:b,capital,daily,max,symbol:stagedName.replace(/\.[^.]+$/,'').split(/[_\s-]/)[0].toUpperCase()};
+  showStep(3);q('nbNext').textContent='▶ Start Backtest';
+  q('nbNext').onclick=startNewBacktest;
+ };
+ function startNewBacktest(){
+  if(!staged||!sessionCfg)return;
+  close(modal);
+  try{
+   oldLoad(staged,stagedName);
+   const from=Date.parse(sessionCfg.start+'T00:00:00Z')/1000,to=Date.parse(sessionCfg.end+'T23:59:59Z')/1000;
+   raw=raw.filter(b=>b.t>=from&&b.t<=to);
+   if(!raw.length)throw Error('No candles exist inside the selected date range.');
+   acct.init=sessionCfg.capital;acct.bal=sessionCfg.capital;acct.cs=acct.cs||100;
+   TR=[];OP=[];PO=[];tid=1;rep=0;playing=0;Rr=0;pick=0;riskStopped=false;
+   base=Math.max(1,base);setTF(tf);D=rs(tf);N=D.length;
+   peakEquity=sessionCfg.capital;dayKey='';dayStartEquity=sessionCfg.capital;lastRisk={daily:0,max:0,equity:sessionCfg.capital};
+   vw.right=Math.min(N,Math.max(80,Math.ceil(PW/Math.max(4,vw.bw))))+6;
+   save();rl();draw();pick=1;q('pk').style.display='block';q('pk').textContent='Select a candle to begin the backtest. Full historical day data remains loaded for chart context.';
+   staged=null;validation=null;
+  }catch(err){alert('Could not start backtest: '+err.message)}
+ }
+ // The chart continues to hold the complete selected CSV day/range; replay execution only consumes bars as they advance.
+ const originalStartReplay=startReplay;
+ startReplay=function(i){riskStopped=false;playing=0;originalStartReplay(i);const b=raw[Rr-1];dayKey=new Date(b.t*1000).toISOString().slice(0,10);dayStartEquity=acct.bal+floatingAt(b.c);peakEquity=Math.max(peakEquity,dayStartEquity);lastRisk={daily:0,max:0,equity:dayStartEquity}};
+ };
+ function floatingAt(price){return OP.reduce((sum,p)=>sum+fl(p,price),0)}
+ function checkRisk(b){
+  if(!sessionCfg||riskStopped)return;
+  const key=new Date(b.t*1000).toISOString().slice(0,10),equity=acct.bal+floatingAt(b.c);
+  if(key!==dayKey){dayKey=key;dayStartEquity=equity}
+  peakEquity=Math.max(peakEquity,equity);
+  const dailyLoss=dayStartEquity>0?Math.max(0,(dayStartEquity-equity)/dayStartEquity):0;
+  const maxLoss=peakEquity>0?Math.max(0,(peakEquity-equity)/peakEquity):0;
+  lastRisk={daily:dailyLoss,max:maxLoss,equity};
+  if(dailyLoss+1e-9>=sessionCfg.daily/100||maxLoss+1e-9>=sessionCfg.max/100){
+   riskStopped=true;playing=0;q('rpl').textContent='▶';
+   const which=dailyLoss>=sessionCfg.daily/100?'Daily drawdown limit':'Maximum drawdown limit';
+   q('riskMessage').textContent=which+' exceeded. Trading has been stopped and no further candles will be processed.';
+   q('riskDaily').textContent=fmtPct(dailyLoss)+' / '+sessionCfg.daily+'%';
+   q('riskMax').textContent=fmtPct(maxLoss)+' / '+sessionCfg.max+'%';
+   q('riskEquity').textContent=fmt(equity);q('riskCapital').textContent=fmt(sessionCfg.capital);
+   open(riskModal);
+  }
+ }
+ const oldStep=step;
+ step=function(){if(riskStopped)return false;const ok=oldStep();if(ok&&rep&&Rr>0)checkRisk(raw[Rr-1]);return ok};
+ q('riskSave').onclick=()=>{
+  save();localStorage.setItem('cl_last_risk_report',JSON.stringify({config:sessionCfg,risk:lastRisk,trades:TR,init:acct.init,symbol:sessionCfg.symbol,stoppedAt:raw[Rr-1]?.t||null}));
+  const d={trades:TR,init:acct.init,symbol:sessionCfg.symbol,risk:{...lastRisk},config:sessionCfg};
+  window.open('analytics.html','CL:'+Date.now()+':'+encodeURIComponent(JSON.stringify(d)));
+  close(riskModal);
+ };
+ q('riskRestart').onclick=()=>{
+  close(riskModal);riskStopped=false;playing=0;TR=[];OP=[];PO=[];acct.bal=acct.init=sessionCfg.capital;tid=1;save();rl();
+  peakEquity=sessionCfg.capital;dayKey='';dayStartEquity=sessionCfg.capital;lastRisk={daily:0,max:0,equity:sessionCfg.capital};
+  const first=raw.length?Math.max(0,lb(D,raw[0].t)):0;if(raw.length)startReplay(first);
+ };
+ // keep chart replay buttons functional; the top Replay entry point is intentionally removed.
+ const oldExit=exitReplay;exitReplay=function(){playing=0;oldExit();riskStopped=false};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close(modal)});
+})();
 </script></body></html>
