@@ -489,7 +489,7 @@ function calc(){const C=D.map(b=>b.c);let A=0,fu,fl,dir=1;I.st={l:[],d:[]};
  D.forEach((b,i)=>{const pc=i?D[i-1].c:b.c,tr=Math.max(b.h-b.l,Math.abs(b.h-pc),Math.abs(b.l-pc));A=i?(A*9+tr)/10:tr;const m=(b.h+b.l)/2,bu=m+3*A,bl=m-3*A;
   if(i){fu=(bu<fu||pc>fu)?bu:fu;fl=(bl>fl||pc<fl)?bl:fl;dir=dir==1?(b.c<fl?-1:1):(b.c>fu?1:-1)}else{fu=bu;fl=bl}I.st.l.push(dir==1?fl:fu);I.st.d.push(dir)});
  const e26=ema(C,26),e12=ema(C,12),mm=C.map((_,i)=>e12[i]-e26[i]),sg=ema(mm,9);I.macd={m:mm,s:sg,h:mm.map((x,i)=>x-sg[i])};
- I.ema=ema(C,20);let ag=0,al=0;I.rsi=C.map((c,i)=>{if(!i)return 50;const d=c-C[i-1];ag=(ag*13+Math.max(d,0))/14;al=(al*13+Math.max(-d,0))/14;return al?100-100/(1+ag/al):100})}
+ I.ema=ema(C,20);let ag=0,al=0;I.rsi=C.map((c,i)=>{if(!i)return null;const d=c-C[i-1],gain=Math.max(d,0),loss=Math.max(-d,0);if(i<14){ag+=gain;al+=loss;return null}if(i===14){ag=(ag+gain)/14;al=(al+loss)/14}else{ag=(ag*13+gain)/14;al=(al*13+loss)/14}return al===0?(ag===0?50:100):100-100/(1+ag/al)})}
 function setTF(n){tf=n;D=rs(n);calc();N=D.length;yView=null;if(rep)syncReplay();vw.right=N+6;draw();document.querySelectorAll('#tfs button').forEach(b=>b.classList.toggle('on',+b.dataset.m==tf))}
 // ---------- canvas & helpers
 const cv=$('canvas'),cx=cv.getContext('2d');let W,H,PW,TX=26,AX=66,P=[],M,dp=1;
@@ -560,7 +560,7 @@ function subPane(p,i0,i1,UP,DN,mu,gr){const k=p.k,mr=k.startsWith('mr_'),mk=mr?k
  const ex=i=>k=='macd'?[I.macd.m[i],I.macd.s[i],I.macd.h[i]]:[get(i)];for(let i=i0;i<=i1;i++)for(const v of ex(i)){if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
  if(k=='rsi'||k=='mr_rsi'){lo=0;hi=100}if(k=='vol')lo=0;if(k=='macd'){lo=Math.min(lo,0);hi=Math.max(hi,0)}if(!Number.isFinite(lo)||!Number.isFinite(hi)){lo=0;hi=1}const pad=(hi-lo)*.1||1;if(k!='rsi'&&k!='mr_rsi'){hi+=pad;if(k!='vol')lo-=pad}
  const y=v=>p.y+8+(p.h-16)*(hi-v)/(hi-lo);cx.save();cx.beginPath();cx.rect(0,p.y,PW,p.h);cx.clip();
- const ln=(a,c)=>{cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),y(a[i]));cx.strokeStyle=c;cx.lineWidth=1.5;cx.stroke()};
+ const ln=(a,c)=>{cx.beginPath();let started=false;for(let i=i0;i<=i1;i++){const v=a[i];if(!Number.isFinite(v)){started=false;continue}if(!started){cx.moveTo(xOf(i),y(v));started=true}else cx.lineTo(xOf(i),y(v))}cx.strokeStyle=c;cx.lineWidth=1.5;cx.stroke()};
  if(k=='macd'){const h=I.macd.h;for(let i=i0;i<=i1;i++){const u=h[i]>=0,g=i&&Math.abs(h[i])>Math.abs(h[i-1]);cx.globalAlpha=g?1:.5;cx.fillStyle=u?UP:DN;cx.fillRect(xOf(i)-Math.max(1,vw.bw*.35),Math.min(y(0),y(h[i])),Math.max(1,vw.bw*.7),Math.abs(y(h[i])-y(0))||1)}cx.globalAlpha=1;ln(I.macd.m,'#3489c8');ln(I.macd.s,'#d7a34a');line(0,y(0),PW,y(0),mu,1,[4,4])}
  if(k=='rsi'){ln(I.rsi,'#8b78c6');[30,70].forEach(v=>line(0,y(v),PW,y(v),mu,1,[4,4]))}
  if(k=='mr_rsi'){ln(md.rsi||[],'#38bdf8');[30,70].forEach(v=>line(0,y(v),PW,y(v),mu,1,[4,4]))}
