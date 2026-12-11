@@ -263,6 +263,20 @@ input[type="number"]::-webkit-outer-spin-button{
  .bottom-metric strong{font-size:11px}
 }
 
+
+/* Final visibility and interaction fixes for the drawing toolbar and docked controls */
+#lt{display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0 52px!important;width:52px!important;min-width:52px!important;z-index:6}
+#lt button{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;width:40px;min-width:40px;height:38px;flex:0 0 38px;padding:8px;color:var(--tx)!important}
+#lt button svg{display:block!important;visibility:visible!important;opacity:1!important;overflow:visible}
+#lt button.on{color:var(--accent)!important;background:var(--hv)!important}
+#rbJumpWrap{position:relative!important;display:inline-flex!important;overflow:visible!important}
+#rbJump{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;gap:8px;min-width:74px;height:30px;padding:5px 10px;color:var(--tx)!important;border:1px solid var(--bd)!important;background:var(--pn)!important}
+#rbJump:hover{background:var(--hv)!important}
+#rbJumpMenu.open{display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:column!important}
+#rbJumpMenu{background:var(--pn)!important;color:var(--tx)!important;border:1px solid var(--bd)!important;box-shadow:0 8px 24px #0005!important}
+#bottom-left #sym{border:0!important;padding:0!important;width:auto!important;min-width:0!important}
+#bottom-left #sym svg{display:none!important}
+
 </style></head><body class="light">
 <div id="top">
 <div id="app-name">Market Replay</div>
@@ -280,7 +294,7 @@ input[type="number"]::-webkit-outer-spin-button{
 <div class="bx"><div class="hd">Account settings</div><label>Initial balance<input id="s-b"></label><label>Contract size<input id="s-c"></label><button id="rstb" style="width:100%;justify-content:center;border:1px solid var(--bd)">Reset account &amp; history</button></div>
 </div></div>
 <div id="bottom-bar">
- <div id="bottom-left"><div id="sym"><svg id="i-s"></svg><span id="symn">SYMBOL</span></div><span id="symbol-timezone">UTC+3</span></div>
+ <div id="bottom-left"><div id="sym"><span id="symn">SYMBOL</span></div><span id="symbol-timezone">UTC+3</span></div>
  <div id="bottom-center"><div id="rb"><span id="rbGrip" aria-hidden="true">⠿</span><button id="rpl" title="Play / Pause">▶</button><button id="rst1" title="Next bar">⏭</button><select id="rsp"><option value="1">1x</option><option value="2">2x</option><option value="5" selected>5x</option><option value="10">10x</option><option value="30">30x</option><option value="100">100x</option><option value="300">300x</option></select><div id="rbJumpWrap"><button id="rbJump" type="button" aria-expanded="false">Jump <span aria-hidden="true">▾</span></button><div id="rbJumpMenu" role="menu"><button type="button" data-session="asia" role="menuitem">Asia session</button><button type="button" data-session="london" role="menuitem">London session</button><button type="button" data-session="newyork" role="menuitem">New York session</button></div></div></div></div>
  <div id="bottom-right"><div class="bottom-metric"><span>Unrealised P&amp;L</span><strong id="bottom-unrealised">0.00</strong></div><div class="bottom-metric"><span>Final balance</span><strong id="bottom-final-balance">0.00</strong></div></div>
 </div>
@@ -369,7 +383,7 @@ const BIG='cur trend h rect fib long short meas text mag keep lock eye del undo 
 const ico=k=>{
  if(DRAW_ICONS[k])return `<svg class="oac-tool-icon" viewBox="0 0 24 24"><path d="${DRAW_ICONS[k]}"/></svg>`;
  if(CHROME_ICONS[k])return `<svg class="oac-chrome-icon" viewBox="0 0 16 16"><path d="${CHROME_ICONS[k]}"/></svg>`;
- const z=BIG.includes(k)?28:24;return `<svg viewBox="0 0 ${z} ${z}">${IC[k]}</svg>`;
+ const z=BIG.includes(k)?28:24;return `<svg class="oac-tool-icon" viewBox="0 0 ${z} ${z}">${IC[k]||""}</svg>`;
 };
 IC.rp='<path d="M6 7v10M10 12l9-5v10z"/>';for(const k of['s','c','p','cam','set','sun','rp'])$('#i-'+k).outerHTML=ico(k).replace('<svg','<svg id="i-'+k+'"');
 // ---------- state
@@ -711,7 +725,7 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 $('#bgo').onclick=()=>{if(!N)return;const s=prompt('Go to date (e.g. 2026-03-15 14:30):');if(!s)return;const t=pdt(s.split(/[ T]/)[0],s.split(/[ T]/)[1]||'','dmy');if(isNaN(t))return alert('Date not recognised');let i=lb(D.slice(0,N),t);if(i>=N)i=N-1;vw.right=i+PW/vw.bw/2;draw()};
 $('#bal').onclick=()=>{if(!N)return;const v=prompt('Alert price (leave empty to clear all):');if(v===null)return;if(v==='')alerts=[];else if(!isNaN(+v))alerts.push(+v);draw()};
 $('#bcam').onclick=()=>{const a=document.createElement('a');a.download=$('#symn').textContent+'.png';a.href=cv.toDataURL();a.click()};
-$('#bgr').onclick=()=>{grid^=1;draw()};$('#bth').onclick=()=>{document.body.classList.toggle('light');draw()};
+$('#bgr').onclick=()=>{grid^=1;draw()};
 $('#brp').onclick=()=>{if(!N)return alert('Import a CSV first');if(rep)return;pick=1;$('#pk').style.display='block'};
 $('#bnl').onclick=()=>{const d={trades:TR,init:acct.init,symbol:$('#symn').textContent};save();window.open('analytics.html','CL:'+Date.now()+':'+encodeURIComponent(JSON.stringify(d)))};
 let lt=0,acc=0;$('#rpl').onclick=()=>{playing^=1;lt=performance.now();$('#rpl').textContent=playing?'❚❚':'▶'};
@@ -937,84 +951,84 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
  resetWizard();
 })();
 
-/* Replay toolbar: drag handle and session jump menu. Session hours use the chart's UTC+3 data clock. */
+/* Docked replay controls: keep Jump menu attached to the bottom bar. */
 (function(){
- const bar=document.getElementById('rb'), grip=document.getElementById('rbGrip'), wrap=document.getElementById('rbJumpWrap'), jump=document.getElementById('rbJump'), menu=document.getElementById('rbJumpMenu'), host=document.getElementById('cv');
- if(!bar||!grip||!wrap||!jump||!menu||!host)return;
- // Portal the menu to body so fixed positioning is relative to the real viewport,
- // not the transformed replay toolbar/chart container.
- document.body.appendChild(menu);
- let dragging=null;
- grip.addEventListener('pointerdown',function(e){
-  if(e.button!==0)return;
+ const bar=document.getElementById('rb'),jump=document.getElementById('rbJump'),wrap=document.getElementById('rbJumpWrap'),menu=document.getElementById('rbJumpMenu');
+ if(!bar||!jump||!wrap||!menu)return;
+ // Keep the menu in the footer DOM so its placement and visibility are deterministic.
+ menu.style.position='absolute';
+ menu.style.left='auto';
+ menu.style.right='0';
+ menu.style.bottom='calc(100% + 8px)';
+ menu.style.top='auto';
+ menu.style.zIndex='100000';
+ menu.style.minWidth='180px';
+ menu.style.maxHeight='min(260px, calc(100vh - 90px))';
+ menu.style.overflowY='auto';
+ menu.style.display='none';
+ menu.classList.remove('open');
+ jump.setAttribute('aria-haspopup','menu');
+ jump.setAttribute('aria-expanded','false');
+ jump.addEventListener('click',function(e){
   e.preventDefault();e.stopPropagation();
-  const r=bar.getBoundingClientRect(),p=host.getBoundingClientRect();
-  if(bar.style.left===''||bar.style.top===''){
-   bar.style.left=(r.left-p.left)+'px';bar.style.top=(r.top-p.top)+'px';
-   bar.style.bottom='auto';bar.style.transform='none';
-  }
-  dragging={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};
-  grip.setPointerCapture(e.pointerId);
+  const opening=!menu.classList.contains('open');
+  menu.classList.toggle('open',opening);
+  menu.style.display=opening?'flex':'none';
+  jump.setAttribute('aria-expanded',String(opening));
  });
- grip.addEventListener('pointermove',function(e){
-  if(!dragging||dragging.id!==e.pointerId)return;
-  const p=host.getBoundingClientRect(),w=bar.offsetWidth,h=bar.offsetHeight;
-  const left=Math.max(0,Math.min(host.clientWidth-w,e.clientX-p.left-dragging.dx));
-  const top=Math.max(0,Math.min(host.clientHeight-h,e.clientY-p.top-dragging.dy));
-  bar.style.left=left+'px';bar.style.top=top+'px';bar.style.right='auto';bar.style.bottom='auto';bar.style.transform='none';
- });
- function stopDrag(e){if(dragging&&dragging.id===e.pointerId)dragging=null}
- grip.addEventListener('pointerup',stopDrag);grip.addEventListener('pointercancel',stopDrag);
- function placeJumpMenu(){
-  const r=jump.getBoundingClientRect(),gap=7,margin=8,w=Math.max(180,menu.offsetWidth||180),h=Math.min(menu.scrollHeight||150,window.innerHeight-margin*2);
-  const left=Math.max(margin,Math.min(window.innerWidth-w-margin,r.left));
-  const below=window.innerHeight-r.bottom-margin,above=r.top-margin;
-  const openBelow=below>=Math.min(h,150)||below>=above;
-  const top=openBelow?Math.min(window.innerHeight-margin-80,r.bottom+gap):Math.max(margin,r.top-h-gap);
-  menu.style.left=left+'px';menu.style.top=top+'px';menu.style.maxHeight=Math.max(80,Math.min(window.innerHeight-top-margin,window.innerHeight-margin*2))+'px';
- }
- jump.addEventListener('click',function(e){e.stopPropagation();const open=wrap.classList.toggle('open');menu.classList.toggle('open',open);jump.setAttribute('aria-expanded',String(open));if(open)requestAnimationFrame(placeJumpMenu)});
- window.addEventListener('resize',function(){if(wrap.classList.contains('open'))placeJumpMenu()});
- window.addEventListener('scroll',function(){if(wrap.classList.contains('open'))placeJumpMenu()},true);
- document.addEventListener('pointerdown',function(e){if(!wrap.contains(e.target)&&!menu.contains(e.target)){wrap.classList.remove('open');menu.classList.remove('open');jump.setAttribute('aria-expanded','false')}});
  menu.addEventListener('click',function(e){
-  const item=e.target.closest('button[data-session]');if(!item)return;
+  const item=e.target.closest('button[data-session]');
+  if(!item)return;
   const hours={asia:3,london:11,newyork:16},name=item.dataset.session;
-  if(!raw.length||!rep||!Rr||!hours[name]){wrap.classList.remove('open');menu.classList.remove('open');jump.setAttribute('aria-expanded','false');return;}
-  const current=raw[Math.max(0,Math.min(raw.length-1,Rr-1))].t;
-  // CSV date/time values are already expressed in the user's UTC+3 chart clock.
-  // The parser stores those wall-clock fields without applying another offset.
-  const currentDate=new Date(current*1000);
-  let day=Date.UTC(currentDate.getUTCFullYear(),currentDate.getUTCMonth(),currentDate.getUTCDate());
-  let target=day/1000+hours[name]*3600;
-  if(target<=current)target+=86400;
-  const lastDate=new Date(raw[raw.length-1].t*1000);
-  const lastDay=Date.UTC(lastDate.getUTCFullYear(),lastDate.getUTCMonth(),lastDate.getUTCDate())/1000;
-  let index=raw.length;
-  // Find the first available candle at/after the session open on that same
-  // calendar day. If the CSV has a holiday/data gap, try the next day.
-  while(target<=lastDay+86399){
-   const candidate=lb(raw,target);
-   if(candidate<raw.length&&raw[candidate].t<target+86400){index=candidate;break}
-   target+=86400;
+  if(raw.length&&rep&&Rr&&hours[name]){
+   const current=raw[Math.max(0,Math.min(raw.length-1,Rr-1))].t;
+   const date=new Date(current*1000);
+   let target=Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())/1000+hours[name]*3600;
+   if(target<=current)target+=86400;
+   const lastDate=new Date(raw[raw.length-1].t*1000);
+   const lastDay=Date.UTC(lastDate.getUTCFullYear(),lastDate.getUTCMonth(),lastDate.getUTCDate())/1000;
+   let index=raw.length;
+   while(target<=lastDay+86399){
+    const candidate=lb(raw,target);
+    if(candidate<raw.length&&raw[candidate].t<target+86400){index=candidate;break}
+    target+=86400;
+   }
+   if(index<raw.length){Rr=index+1;syncReplay();rl();draw()}
   }
-  if(index>=raw.length){alert('No later '+item.textContent+' is available in the imported data.');return}
-  playing=0;acc=0;stopped=false;Rr=index+1;
-  const candle=raw[index];
-  dayStamp=new Date(candle.t*1000).toISOString().slice(0,10);
-  dayStart=equityAt(candle.o);peak=Math.max(peak||acct.bal,acct.bal);
-  byId('rpl').textContent='▶';
-  // Rebuild the selected timeframe from the UTC+3 source bars, refresh the
-  // partial active candle and indicators, then use the same centering path
-  // as replay start/reset. This makes the chart update on the jump click.
-  D=rs(tf);
-  syncReplay();
-  calc();
-  yView=null;
-  if(!Number.isFinite(vw.bw)||vw.bw<=0)vw.bw=8;
-  resetChartToContext(candle.t);
-  rl();upd();draw();
-  wrap.classList.remove('open');menu.classList.remove('open');jump.setAttribute('aria-expanded','false');
+  menu.classList.remove('open');menu.style.display='none';jump.setAttribute('aria-expanded','false');
  });
+ document.addEventListener('pointerdown',function(e){
+  if(!wrap.contains(e.target)){menu.classList.remove('open');menu.style.display='none';jump.setAttribute('aria-expanded','false')}
+ });
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'){menu.classList.remove('open');menu.style.display='none';jump.setAttribute('aria-expanded','false')}});
+})();
+ 
+// Rebuild the drawing toolbar after the final layout is mounted; enforce visible icon contrast.
+(function(){
+ const root=document.getElementById('lt');
+ if(root&&typeof tb==='function'){
+  tb();
+  root.querySelectorAll('button svg').forEach(function(svg){
+   svg.style.display='block';svg.style.visibility='visible';svg.style.opacity='1';
+   svg.style.width='20px';svg.style.height='20px';svg.style.flex='0 0 20px';
+   svg.style.stroke='currentColor';svg.style.fill='none';svg.style.strokeWidth='1.7';
+  });
+ }
+})();
+ 
+// Theme toggle is bound last so later setup cannot replace its handler.
+(function(){
+ const button=document.getElementById('bth');
+ if(!button)return;
+ button.type='button';
+ button.setAttribute('aria-label','Toggle theme');
+ button.title='Toggle theme';
+ button.onclick=function(e){
+  e.preventDefault();e.stopPropagation();
+  document.body.classList.toggle('light');
+  const light=document.body.classList.contains('light');
+  button.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');
+  draw();
+ };
 })();
 </script></body></html>
