@@ -506,7 +506,7 @@ function axLbl(txt,y,bg,fg='#fff'){cx.fillStyle=bg;cx.fillRect(PW,y-10,AX,20);cx
 function drawIndicatorDelete(key,x1,y,x2){const bx=x2+15,over=!!(mouse&&Math.abs(mouse.y-y)<=11&&((mouse.x>=x1&&mouse.x<=x2)||(Math.abs(mouse.x-bx)<=10))),r={key,x1,y1:y-11,x2,y2:y+11,bx,by:y,visible:over};indHitRects.push(r);if(over){cx.save();cx.strokeStyle='#df5965';cx.lineWidth=1.5;cx.beginPath();cx.arc(r.bx,r.by,8,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(r.bx-3,r.by-3);cx.lineTo(r.bx+3,r.by+3);cx.moveTo(r.bx+3,r.by-3);cx.lineTo(r.bx-3,r.by+3);cx.stroke();cx.restore()}}
 function line(x1,y1,x2,y2,c,w=1,dash=[]){cx.strokeStyle=c;cx.lineWidth=w;cx.setLineDash(dash);cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();cx.setLineDash([])}
 // ---------- draw
-function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);PW=W-AX;if(rep&&replayFollow){replayAnchorX=replayCenterX();vw.right=replayIndex()+(PW-replayAnchorX)/Math.max(.35,vw.bw)}
+function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);PW=W-AX;if(rep){replayFollow=true;replayAnchorX=replayCenterX();vw.right=replayIndex()+(PW-replayAnchorX)/Math.max(.35,vw.bw)}
  const bg=css('--bg'),gr=css('--gr'),tx=css('--tx'),mu=css('--mu'),UP=css('--up'),DN=css('--dn');cx.fillStyle=bg;cx.fillRect(0,0,W,H);if(!N)return;
  if(!Number.isFinite(vw.bw)||vw.bw<=0)vw.bw=8;vw.bw=Math.max(.35,Math.min(60,vw.bw));setViewRight(vw.right);layout();
  const n=N,left=vw.right-PW/vw.bw,right=vw.right;
