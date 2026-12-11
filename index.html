@@ -790,7 +790,7 @@ addEventListener('drop',e=>{
 $('#bcam').onclick=()=>{const a=document.createElement('a');a.download=$('#symn').textContent+'.png';a.href=cv.toDataURL();a.click()};
 $('#bgr').onclick=()=>{grid^=1;draw()};
 $('#brp').onclick=()=>{if(!N)return alert('Import a CSV first');if(rep)return;pick=1;$('#pk').style.display='block'};
-$('#bnl').onclick=()=>{const d={trades:TR,init:acct.init,symbol:$('#symn').textContent};save();window.open('analytics.html','CL:'+Date.now()+':'+encodeURIComponent(JSON.stringify(d)))};
+$('#bnl').onclick=()=>{const d={trades:TR,init:acct.init,symbol:$('#symn').textContent,theme:document.body.classList.contains('light')?'light':'dark'};save();window.open('analytics.html','CL:'+Date.now()+':'+encodeURIComponent(JSON.stringify(d)))};
 let lt=0,acc=0;$('#rpl').onclick=()=>{playing^=1;lt=performance.now();$('#rpl').textContent=playing?'❚❚':'▶'};
 $('#rst1').onclick=()=>{playing=0;$('#rpl').textContent='▶';step();rl();draw()};$('#rsp').onchange=e=>speed=+e.target.value;
 setInterval(()=>{if(!playing||!rep)return;const n=performance.now();acc+=Math.min(n-lt,250)*speed/1e3;lt=n;let k=Math.floor(acc),ch=0;acc-=k;while(k-->0&&step())ch=1;if(ch){rl();draw()}},40);
