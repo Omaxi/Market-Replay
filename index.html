@@ -1065,6 +1065,21 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
    originalLoad(stagedText,stagedName);
    if(!raw||!raw.length)throw new Error('No valid candles were found in the CSV.');
    var firstReplayIndex=lb(raw,rangeStart),lastReplayIndex=lb(raw,rangeEnd+1);
+   // If the selected start date is also the first date in the CSV, there is
+   // no earlier history to provide context. Use that first available trading
+   // day as a read-only context day and begin execution on the next available
+   // trading day (not necessarily the next calendar day, e.g. after a weekend).
+   if(firstReplayIndex===0){
+    var firstDataDate=new Date(raw[0].t*1000);
+    var contextDayEnd=Date.UTC(firstDataDate.getUTCFullYear(),firstDataDate.getUTCMonth(),firstDataDate.getUTCDate()+1)/1000;
+    var contextDate=firstDataDate.toISOString().slice(0,10);
+    firstReplayIndex=lb(raw,contextDayEnd);
+    if(firstReplayIndex>=raw.length||firstReplayIndex>=lastReplayIndex){
+     throw new Error('The first available data day ('+contextDate+') can be used as context, but there is no later trading day inside the selected backtest range. Extend the end date to include the next available trading day.');
+    }
+    config.contextDate=contextDate;
+    config.start=new Date(raw[firstReplayIndex].t*1000).toISOString().slice(0,10);
+   }
    if(firstReplayIndex>=raw.length||firstReplayIndex>=lastReplayIndex)throw new Error('No candles fall inside the selected date range.');
    replayEndIndex=lastReplayIndex;
    acct.init=config.capital;acct.bal=config.capital;TR=[];OP=[];PO=[];tid=1;rep=0;playing=0;Rr=0;pick=0;
