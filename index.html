@@ -506,7 +506,7 @@ function axLbl(txt,y,bg,fg='#fff'){cx.fillStyle=bg;cx.fillRect(PW,y-10,AX,20);cx
 function drawIndicatorDelete(key,x1,y,x2){const bx=x2+15,over=!!(mouse&&Math.abs(mouse.y-y)<=11&&((mouse.x>=x1&&mouse.x<=x2)||(Math.abs(mouse.x-bx)<=10))),r={key,x1,y1:y-11,x2,y2:y+11,bx,by:y,visible:over};indHitRects.push(r);if(over){cx.save();cx.strokeStyle='#df5965';cx.lineWidth=1.5;cx.beginPath();cx.arc(r.bx,r.by,8,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(r.bx-3,r.by-3);cx.lineTo(r.bx+3,r.by+3);cx.moveTo(r.bx+3,r.by-3);cx.lineTo(r.bx-3,r.by+3);cx.stroke();cx.restore()}}
 function line(x1,y1,x2,y2,c,w=1,dash=[]){cx.strokeStyle=c;cx.lineWidth=w;cx.setLineDash(dash);cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();cx.setLineDash([])}
 // ---------- draw
-function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);PW=W-AX;if(rep&&replayFollow){replayAnchorX=replayCenterX();vw.right=replayIndex()+(PW-replayAnchorX)/Math.max(.35,vw.bw)}
+function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);PW=W-AX;if(rep&&Number.isFinite(replayAnchorX)){vw.right=replayIndex()+(PW-replayAnchorX)/Math.max(.35,vw.bw)}
  const bg=css('--bg'),gr=css('--gr'),tx=css('--tx'),mu=css('--mu'),UP=css('--up'),DN=css('--dn');cx.fillStyle=bg;cx.fillRect(0,0,W,H);if(!N)return;
  if(!Number.isFinite(vw.bw)||vw.bw<=0)vw.bw=8;vw.bw=Math.max(.35,Math.min(60,vw.bw));setViewRight(vw.right);layout();
  const n=N,left=vw.right-PW/vw.bw,right=vw.right;
@@ -716,11 +716,11 @@ cv.addEventListener('pointerdown',e=>{if(!N)return;const m=gp(e);mouse=m;const p
  if(!hide){for(const h of HITS)if(h.l.x&&m.x>h.x0&&m.x<h.x1&&Math.abs(m.y-h.y)<11){closeRef(h.l);return}
   for(const h of HITS)if(h.l.f&&m.x<PW&&Math.abs(m.y-h.y)<6){drag={ord:h.l.ref,f:h.l.f};return}}
  const h=lock||hide?null:hit(m.x,m.y);
- if(h){sel=h.d;snapH();drag={...h,t:ft(m.x),p:yp(m.y),o:clone(h.d)}}else{sel=null;drag={pan:1,x:m.x,y:m.y,r:vw.right,lo:M.lo,hi:M.hi};if(rep){replayFollow=false;replayAnchorX=null}}draw()});
+ if(h){sel=h.d;snapH();drag={...h,t:ft(m.x),p:yp(m.y),o:clone(h.d)}}else{sel=null;drag={pan:1,x:m.x,y:m.y,r:vw.right,lo:M.lo,hi:M.hi,anchorX:replayAnchorX};if(rep){replayFollow=false;if(!Number.isFinite(replayAnchorX))replayAnchorX=xOf(N-1)}}draw()});
 cv.addEventListener('pointermove',e=>{const m=gp(e);mouse=m;
  if(drag&&drag.axisY){yAutoFollow=false;const span=(drag.hi-drag.lo)*Math.exp((m.y-drag.y)*.012),mid=(drag.hi+drag.lo)/2;yView=[mid-span/2,mid+span/2]}
- else if(drag&&drag.axisX){vw.bw=Math.max(1.5,Math.min(60,drag.bw*Math.exp(-(m.x-drag.x)*.012)));setViewRight(drag.anchor+(PW-m.x)/vw.bw)}
- else if(drag&&drag.pan){setViewRight(drag.r-(m.x-drag.x)/vw.bw);const shift=(m.y-drag.y)*(drag.hi-drag.lo)/(M.h-20);if(Math.abs(m.y-drag.y)>1)yAutoFollow=false;yView=[drag.lo+shift,drag.hi+shift]}
+ else if(drag&&drag.axisX){const oldBw=vw.bw;vw.bw=Math.max(1.5,Math.min(60,drag.bw*Math.exp(-(m.x-drag.x)*.012)));if(rep&&Number.isFinite(replayAnchorX))replayAnchorX=m.x+(replayAnchorX-m.x)*(vw.bw/oldBw);setViewRight(rep&&Number.isFinite(replayAnchorX)?replayIndex()+(PW-replayAnchorX)/vw.bw:drag.anchor+(PW-m.x)/vw.bw)}
+ else if(drag&&drag.pan){if(rep&&Number.isFinite(drag.anchorX)){replayAnchorX=drag.anchorX+(m.x-drag.x);vw.right=replayIndex()+(PW-replayAnchorX)/vw.bw}else setViewRight(drag.r-(m.x-drag.x)/vw.bw);const shift=(m.y-drag.y)*(drag.hi-drag.lo)/(M.h-20);if(Math.abs(m.y-drag.y)>1)yAutoFollow=false;yView=[drag.lo+shift,drag.hi+shift]}
  else if(drag&&drag.ord){drag.ord[drag.f]=+yp(m.y).toFixed(dec)}
  else if(drag){const d=drag.d,o=drag.o,dt=ft(m.x)-drag.t,dp=yp(m.y)-drag.p;
   if(d.k=='pos'){if(drag.m=='m'){d.t1=o.t1+dt;d.t2=o.t2+dt;d.e=o.e+dp;d.s=o.s+dp;d.g=o.g+dp}else if(drag.m=='w')d.t2=Math.max(d.t1+iv(),o.t2+dt);else d[drag.m]=o[drag.m]+dp}
@@ -738,7 +738,7 @@ cv.addEventListener('wheel',e=>{
  }else{
   const oldBw=vw.bw,anchorIndex=vw.right-(PW-m.x)/oldBw;
   const nextBw=Math.max(.35,Math.min(60,oldBw/factor));
-  vw.bw=nextBw;setViewRight(anchorIndex+(PW-m.x)/nextBw);
+  vw.bw=nextBw;if(rep&&Number.isFinite(replayAnchorX))replayAnchorX=m.x+(replayAnchorX-m.x)*(nextBw/oldBw);setViewRight(rep&&Number.isFinite(replayAnchorX)?replayIndex()+(PW-replayAnchorX)/nextBw:anchorIndex+(PW-m.x)/nextBw);
  }
  draw();
 },{passive:false});
@@ -986,11 +986,10 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   draw();
  }
  function followReplayCursor(){
-  if(!replayFollow||!N||!Number.isFinite(vw.bw)||vw.bw<=0||!Number.isFinite(PW)||PW<=0)return;
-  // Keep every newly revealed candle at the horizontal midpoint. Updating
-  // the logical right edge by the same amount as the new bar advances
-  // prevents the candle from drifting toward the price axis.
-  replayAnchorX=replayCenterX();
+  if(!N||!Number.isFinite(vw.bw)||vw.bw<=0||!Number.isFinite(PW)||PW<=0)return;
+  // Keep the active candle at the user's last chosen screen coordinate.
+  // Playback advances the data while preserving the user's pan and zoom.
+  if(!Number.isFinite(replayAnchorX))replayAnchorX=replayCenterX();
   vw.right=replayIndex()+(PW-replayAnchorX)/vw.bw;
  }
  window.resetChartToContext=resetChartToContext;
@@ -1036,8 +1035,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   // Rebuild the visible replay candle from completed 1-minute bars only.
   // The initial day remains fully populated until the first replay advance.
   syncReplay();
-  if(newDay)resetChartToContext(bar.t);
-  else followReplayCursor();
+  followReplayCursor();
   engine(bar);
   var equity=equityAt(bar.c);
   if(equity>peak)peak=equity;
