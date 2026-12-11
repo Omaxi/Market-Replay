@@ -212,6 +212,19 @@ if(!trades.length){
 var net=trades.reduce(function(s,t){return s+num(t.pnl);},0);
 var wins=trades.filter(function(t){return num(t.pnl)>0;});
 var losses=trades.filter(function(t){return num(t.pnl)<0;});
+var winningStreak=0,losingStreak=0,currentWinStreak=0,currentLossStreak=0;
+trades.forEach(function(t){
+ var result=num(t.pnl);
+ if(result>0){
+  currentWinStreak++;currentLossStreak=0;
+  if(currentWinStreak>winningStreak)winningStreak=currentWinStreak;
+ }else if(result<0){
+  currentLossStreak++;currentWinStreak=0;
+  if(currentLossStreak>losingStreak)losingStreak=currentLossStreak;
+ }else{
+  currentWinStreak=0;currentLossStreak=0;
+ }
+});
 var grossProfit=wins.reduce(function(s,t){return s+num(t.pnl);},0);
 var grossLoss=-losses.reduce(function(s,t){return s+num(t.pnl);},0);
 var avgWin=wins.length?grossProfit/wins.length:0;
@@ -292,8 +305,8 @@ var dayLosses=daily.filter(function(x){return x.value<0;}).length;
 var bestDay=daily.reduce(function(a,b){return !a||b.value>a.value?b:a;},null);
 var worstDay=daily.reduce(function(a,b){return !a||b.value<a.value?b:a;},null);
 var resultRows=[
- ['Avg Win / Loss',winLoss?winLoss.toFixed(2):'—',''],
- ['Trade Expectancy',signed(net/trades.length),cls(net)],
+ ['Winning streak',String(winningStreak),'up'],
+ ['Losing streak',String(losingStreak),'dn'],
  ['Average Win',signed(avgWin),'up'],
  ['Average Loss',signed(-avgLoss),'dn'],
  ['Best Win',signed(Math.max.apply(null,trades.map(function(t){return num(t.pnl);})).toFixed(2)),'up'],
