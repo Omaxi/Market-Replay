@@ -149,37 +149,38 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 .nb-report-stats small{display:block;color:var(--mu);margin-bottom:4px}
 @media(max-width:650px){.nb-upload-grid,.nb-fields{grid-template-columns:1fr}.nb-info,.nb-capital-field{grid-column:auto}.nb-steps{padding-left:12px;padding-right:12px;font-size:11px}.nb-content{padding-left:14px;padding-right:14px}.nb-actions{padding-left:14px;padding-right:14px}}
 
-/* Dense New Backtest layout — compact controls, no modal scrolling on desktop */
-.nb-dialog{width:min(780px,calc(100vw - 28px));max-height:calc(100vh - 24px);overflow-y:auto}
-.nb-head{padding:8px 16px}
-.nb-head strong{font-size:14px}
-.nb-head button{font-size:18px}
-.nb-subtitle{font-size:10px;margin-top:1px}
-.nb-steps{padding:6px 16px 4px;gap:5px;font-size:11px}
-.nb-step{gap:5px}
-.nb-num{width:20px;height:20px;font-size:10px}
-.nb-content{padding:4px 16px 7px}
-.nb-drop{min-height:88px;padding:8px;gap:4px;font-size:12px}
-.nb-drop .cloud{font-size:21px}
-.nb-validation{padding:6px 8px;font-size:10px;line-height:1.4}
-.nb-validation strong{margin-bottom:2px}
-.nb-muted{font-size:9px;line-height:1.3}
-.nb-section{margin-top:6px;padding-top:6px}
-.nb-section-title{font-size:12px;margin-bottom:6px}
-.nb-fields{gap:7px 12px}
-.nb-field{font-size:10px;gap:3px}
-.nb-field input{height:30px;padding:4px 8px;font-size:11px;border-radius:6px}
-.nb-info{padding:5px 8px;font-size:10px;line-height:1.3;border-radius:7px}
-.nb-actions{padding:6px 16px 8px;gap:6px}
-.nb-actions button{min-width:80px;padding:5px 10px;font-size:11px;border-radius:6px}
+/* New Backtest modal — restore a comfortable default size while keeping controls compact */
+.nb-dialog{width:min(1180px,calc(100vw - 64px));max-height:calc(100vh - 48px);overflow-y:auto}
+.nb-head{padding:12px 20px}
+.nb-head strong{font-size:17px}
+.nb-head button{font-size:20px}
+.nb-subtitle{font-size:12px;margin-top:3px}
+.nb-steps{padding:12px 22px 8px;gap:8px;font-size:13px}
+.nb-step{gap:7px}
+.nb-num{width:24px;height:24px;font-size:12px}
+.nb-content{padding:8px 22px 12px}
+.nb-drop{min-height:132px;padding:12px;gap:6px;font-size:13px}
+.nb-drop .cloud{font-size:27px}
+.nb-validation{padding:10px 12px;font-size:12px;line-height:1.55}
+.nb-validation strong{margin-bottom:4px}
+.nb-muted{font-size:11px;line-height:1.4}
+.nb-section{margin-top:10px;padding-top:10px}
+.nb-section-title{font-size:13px;margin-bottom:9px}
+.nb-fields{gap:10px 16px}
+.nb-field{font-size:12px;gap:5px}
+.nb-field input{height:40px;padding:7px 10px;font-size:13px;border-radius:8px}
+.nb-info{padding:8px 11px;font-size:12px;line-height:1.4;border-radius:9px}
+.nb-actions{padding:10px 20px 12px;gap:8px}
+.nb-actions button{min-width:96px;padding:8px 13px;font-size:12px;border-radius:7px}
 @media(max-width:650px){
- .nb-dialog{max-height:calc(100vh - 12px)}
- .nb-head{padding:7px 10px}
- .nb-steps{padding:6px 8px 4px;font-size:9px}
- .nb-content{padding:4px 10px 6px}
- .nb-fields{gap:6px}
- .nb-field input{height:30px}
- .nb-actions{padding:5px 10px 7px}
+ .nb-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}
+ .nb-head{padding:9px 12px}
+ .nb-steps{padding:8px 10px 6px;font-size:10px}
+ .nb-content{padding:7px 12px 9px}
+ .nb-upload-grid,.nb-fields{grid-template-columns:1fr}
+ .nb-fields>.nb-field:nth-child(n){grid-column:1;grid-row:auto}
+ .nb-info{grid-column:1;grid-row:auto}
+ .nb-actions{padding:7px 12px 9px}
 }
 </style></head><body class="light">
 <div id="top">
