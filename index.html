@@ -193,6 +193,32 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 .order-dialog #bbuy{background:var(--accent)}
 .order-dialog #bsell{background:#df5965}
 .order-dialog #bsell:hover{background:#ca4e5a}
+
+/* Global form-control polish: consistent 1px borders and quiet focus states. */
+:root{--field-border:#383e46;--field-focus:#59636f}
+body.light{--field-border:#d5dce8;--field-focus:#3489c8}
+body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+body textarea,
+body select{
+  border:1px solid var(--field-border)!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+body textarea:focus,
+body select:focus{
+  border:1px solid var(--field-focus)!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+input[type="number"]{-moz-appearance:textfield!important;appearance:textfield!important}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  margin:0!important;
+}
+
 </style></head><body class="light">
 <div id="top">
 <div id="sym"><svg id="i-s"></svg><span id="symn">SYMBOL</span></div>
