@@ -498,7 +498,7 @@ let replayAnchorX=null,replayFollow=true;const replayCenterX=()=>Math.max(40,Mat
 function fx(t){const n=N;if(t>=D[n-1].t)return xOf(n-1+(t-D[n-1].t)/iv());if(t<=D[0].t)return xOf((t-D[0].t)/iv());let lo=0,hi=n-1;while(hi-lo>1){const m=lo+hi>>1;D[m].t<=t?lo=m:hi=m}return xOf(lo+(t-D[lo].t)/(D[hi].t-D[lo].t))}
 function ft(x){const f=rep&&Number.isFinite(replayAnchorX)?replayIndex()+(x-replayAnchorX)/vw.bw:vw.right-(PW-x)/vw.bw,n=N;if(f<=0)return D[0].t+f*iv();if(f>=n-1)return D[n-1].t+(f-n+1)*iv();const i=Math.floor(f);return D[i].t+(f-i)*(D[i+1].t-D[i].t)}
 const py=p=>M.y+10+(M.h-20)*(M.hi-p)/(M.hi-M.lo),yp=y=>M.hi-(y-M.y-10)/(M.h-20)*(M.hi-M.lo),fp=p=>p.toFixed(dec);
-function layout(){const s=['macd','rsi','vol'].filter(k=>ind[k]),tot=H-TX,sh=s.length?Math.min(.5,s.length*.22)*tot/s.length:0,mh=tot-sh*s.length;P=[{k:'main',y:0,h:mh}];s.forEach((k,i)=>P.push({k,y:mh+i*sh,h:sh}));M=P[0]}
+function layout(){const s=['macd','rsi','vol'].filter(k=>ind[k]).concat(['rsi','atr','adx'].filter(k=>window.MRIndicators?.active[k]).map(k=>'mr_'+k)),tot=H-TX,sh=s.length?Math.min(.5,s.length*.22)*tot/s.length:0,mh=tot-sh*s.length;P=[{k:'main',y:0,h:mh}];s.forEach((k,i)=>P.push({k,y:mh+i*sh,h:sh}));M=P[0]}
 function nice(r){const e=Math.pow(10,Math.floor(Math.log10(r))),f=r/e;return(f<1.5?1:f<3?2:f<7?5:10)*e}
 function rng(a,b){let lo=Infinity,hi=-Infinity;for(let i=a;i<=b;i++){const k=D[i];if(k.l<lo)lo=k.l;if(k.h>hi)hi=k.h}const p=(hi-lo)*.08||1;return[lo-p,hi+p]}
 function pill(txt,x,y,bg,fg='#fff'){cx.font='600 12px sans-serif';const w=cx.measureText(txt).width+12;cx.fillStyle=bg;cx.beginPath();cx.roundRect(x-w/2,y-11,w,22,4);cx.fill();cx.fillStyle=fg;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,x,y)}
@@ -556,19 +556,21 @@ function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight
   const pn=P.find(p=>mouse.y>=p.y&&mouse.y<p.y+p.h);if(pn&&pn.k=='main')axLbl(fp(yp(mouse.y)),mouse.y,'#363a45');
   const t=ft(mouse.x),d=new Date(t*1e3);pill(`${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]} ${d.getUTCDate()} ${MN[d.getUTCMonth()]} '${String(d.getUTCFullYear()).slice(2)}  ${pd(d.getUTCHours())}:${pd(d.getUTCMinutes())}`,Math.max(80,Math.min(PW-80,mouse.x)),H-TX/2,'#363a45')}
 }
-function subPane(p,i0,i1,UP,DN,mu,gr){const k=p.k,get=i=>k=='macd'?I.macd.h[i]:k=='rsi'?I.rsi[i]:D[i].v;let lo=Infinity,hi=-Infinity;
- const ex=i=>k=='macd'?[I.macd.m[i],I.macd.s[i],I.macd.h[i]]:[get(i)];for(let i=i0;i<=i1;i++)for(const v of ex(i)){lo=Math.min(lo,v);hi=Math.max(hi,v)}
- if(k=='rsi'){lo=0;hi=100}if(k=='vol')lo=0;if(k=='macd'){lo=Math.min(lo,0);hi=Math.max(hi,0)}const pad=(hi-lo)*.1||1;if(k!='rsi'){hi+=pad;if(k!='vol')lo-=pad}
+function subPane(p,i0,i1,UP,DN,mu,gr){const k=p.k,mr=k.startsWith('mr_'),mk=mr?k.slice(3):'',md=window.MRIndicators?.latestData||{},get=i=>k=='macd'?I.macd.h[i]:k=='rsi'?I.rsi[i]:k=='vol'?D[i].v:md[mk]?.[i];let lo=Infinity,hi=-Infinity;
+ const ex=i=>k=='macd'?[I.macd.m[i],I.macd.s[i],I.macd.h[i]]:[get(i)];for(let i=i0;i<=i1;i++)for(const v of ex(i)){if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+ if(k=='rsi'||k=='mr_rsi'){lo=0;hi=100}if(k=='vol')lo=0;if(k=='macd'){lo=Math.min(lo,0);hi=Math.max(hi,0)}if(!Number.isFinite(lo)||!Number.isFinite(hi)){lo=0;hi=1}const pad=(hi-lo)*.1||1;if(k!='rsi'&&k!='mr_rsi'){hi+=pad;if(k!='vol')lo-=pad}
  const y=v=>p.y+8+(p.h-16)*(hi-v)/(hi-lo);cx.save();cx.beginPath();cx.rect(0,p.y,PW,p.h);cx.clip();
  const ln=(a,c)=>{cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),y(a[i]));cx.strokeStyle=c;cx.lineWidth=1.5;cx.stroke()};
  if(k=='macd'){const h=I.macd.h;for(let i=i0;i<=i1;i++){const u=h[i]>=0,g=i&&Math.abs(h[i])>Math.abs(h[i-1]);cx.globalAlpha=g?1:.5;cx.fillStyle=u?UP:DN;cx.fillRect(xOf(i)-Math.max(1,vw.bw*.35),Math.min(y(0),y(h[i])),Math.max(1,vw.bw*.7),Math.abs(y(h[i])-y(0))||1)}cx.globalAlpha=1;ln(I.macd.m,'#3489c8');ln(I.macd.s,'#d7a34a');line(0,y(0),PW,y(0),mu,1,[4,4])}
  if(k=='rsi'){ln(I.rsi,'#8b78c6');[30,70].forEach(v=>line(0,y(v),PW,y(v),mu,1,[4,4]))}
+ if(k=='mr_rsi'){ln(md.rsi||[],'#38bdf8');[30,70].forEach(v=>line(0,y(v),PW,y(v),mu,1,[4,4]))}
+ if(k=='mr_atr')ln(md.atr||[],'#fb923c');if(k=='mr_adx')ln(md.adx||[],'#c084fc');
  if(k=='vol')for(let i=i0;i<=i1;i++){cx.globalAlpha=.5;cx.fillStyle=D[i].c>=D[i].o?UP:DN;cx.fillRect(xOf(i)-Math.max(1,vw.bw*.35),y(get(i)),Math.max(1,vw.bw*.7),y(0)-y(get(i)))}
  cx.restore();cx.globalAlpha=1;cx.fillStyle=css('--pn');cx.fillRect(PW,p.y+1,AX,p.h);cx.fillStyle=mu;cx.font='12px sans-serif';cx.textAlign='left';cx.textBaseline='middle';
  [hi,(hi+lo)/2,lo].forEach(v=>cx.fillText(Math.abs(v)>999?v.toFixed(0):v.toFixed(2),PW+8,y(v)));
  const o=Math.min(i1,mouse&&mouse.i>=0?mouse.i:i1),f=v=>v.toFixed(2);cx.fillStyle=mu;cx.fillText('●',12,p.y+16);cx.fillStyle=css('--tx');
- cx.fillText(k=='macd'?'MACD  12 26 9 close':k=='rsi'?'RSI  14':'Volume',28,p.y+16);drawIndicatorDelete(k,8,p.y+16,k=='macd'?205:125);const x0=k=='macd'?170:k=='rsi'?95:90;
- if(k=='macd'){cx.fillStyle=I.macd.h[o]>=0?UP:DN;cx.fillText(f(I.macd.h[o]),x0,p.y+16);cx.fillStyle='#3489c8';cx.fillText(f(I.macd.m[o]),x0+55,p.y+16);cx.fillStyle='#d7a34a';cx.fillText(f(I.macd.s[o]),x0+115,p.y+16)}else{cx.fillStyle='#8b78c6';cx.fillText(f(get(o)),x0,p.y+16)}}
+ cx.fillText(k=='macd'?'MACD  12 26 9 close':k=='rsi'?'RSI  14':k=='mr_rsi'?'RSI '+(window.MRIndicators.config.rsi.period||14):k=='mr_atr'?'ATR '+(window.MRIndicators.config.atr.period||14):k=='mr_adx'?'ADX '+(window.MRIndicators.config.adx.period||14):'Volume',28,p.y+16);drawIndicatorDelete(k,8,p.y+16,k=='macd'?205:125);const x0=k=='macd'?170:k=='rsi'||k=='mr_rsi'||k=='mr_atr'||k=='mr_adx'?130:90;
+ if(k=='macd'){cx.fillStyle=I.macd.h[o]>=0?UP:DN;cx.fillText(f(I.macd.h[o]),x0,p.y+16);cx.fillStyle='#3489c8';cx.fillText(f(I.macd.m[o]),x0+55,p.y+16);cx.fillStyle='#d7a34a';cx.fillText(f(I.macd.s[o]),x0+115,p.y+16)}else{cx.fillStyle=k=='mr_rsi'?'#38bdf8':k=='mr_atr'?'#fb923c':k=='mr_adx'?'#c084fc':'#8b78c6';cx.fillText(Number.isFinite(get(o))?f(get(o)):'—',x0,p.y+16)}}
 // ---------- drawings
 const snap=m=>{let p=yp(m.y);if(mag&&m.i>=0&&m.i<N){const b=D[m.i];p=[b.o,b.h,b.l,b.c].reduce((a,c)=>Math.abs(c-p)<Math.abs(a-p)?c:a)}return p};
 const mkD=(k,a,b)=>({k,a,b,style:{color:'#3489c8',opacity:1,width:1.6,outline:'#3489c8',outlineWidth:1.6,fill:'#3489c8',fillOpacity:.15}}),RISK=1000,TWO=['trend','rect','fib','meas'];
