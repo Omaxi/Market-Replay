@@ -122,14 +122,14 @@
     if(active.ichimoku&&data.ichi){
       const q=config.ichimoku,a=data.ichi,disp=integer(q.displacement,1,500,26);
       const cloudA=[],cloudB=[];
-      a.forEach((v,i)=>{const idx=i+disp;if(idx<D.length){cloudA[idx]=v.spanA;cloudB[idx]=v.spanB}});
+      a.forEach((v,i)=>{const idx=i+disp;if(idx<D.length+disp){cloudA[idx]=v.spanA;cloudB[idx]=v.spanB}});
       if(q.showCloud){
         // Fill the space between consecutive Senkou points as connected
         // quadrilaterals. Split a segment at a crossover so its bullish and
         // bearish halves never receive the wrong color.
         const polygon=(pts,color)=>{if(pts.length<3)return;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let j=1;j<pts.length;j++)ctx.lineTo(pts[j][0],pts[j][1]);ctx.closePath();ctx.fillStyle=color;ctx.fill()};
         const up='rgba(38,166,154,.16)',down='rgba(239,83,80,.16)';
-        for(let i=Math.max(1,i0);i<=Math.min(i1,D.length-1);i++){
+        for(let i=Math.max(1,i0);i<=Math.min(i1,D.length+disp-1);i++){
           const a0=cloudA[i-1],b0=cloudB[i-1],a1=cloudA[i],b1=cloudB[i];
           if(![a0,b0,a1,b1].every(Number.isFinite))continue;
           const x0=xOf(i-1),x1=xOf(i);if(!Number.isFinite(x0)||!Number.isFinite(x1))continue;
