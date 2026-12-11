@@ -569,11 +569,12 @@ cv.addEventListener('wheel',e=>{
 },{passive:false});
 document.addEventListener('keydown',e=>{
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;
- if(e.key==='r'||e.key==='R'){if(rep&&raw.length){e.preventDefault();resetChartToContext(raw[Math.max(0,Rr-1)].t)}}
+ const key=e.key.toLowerCase();
+ if((key==='r')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&rep&&raw.length&&typeof window.resetChartToContext==='function'){e.preventDefault();e.stopPropagation();window.resetChartToContext(raw[Math.max(0,Rr-1)].t)}
  if(e.key==='Delete'&&sel){e.preventDefault();snapH();dr=dr.filter(d=>d!=sel);sel=null;draw()}
  if(e.key==='Escape'){pend=null;pick=0;$('#pk').style.display='none';tool='cur';tb();draw()}
- if((e.key===' '||e.code==='Space')&&rep){e.preventDefault();if(window.toggleReplay)window.toggleReplay()}
- if(e.key==='ArrowRight'&&rep){e.preventDefault();if(window.advanceOneBar)window.advanceOneBar()}
+ if((e.code==='Space'||e.key===' ')&&rep&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();if(typeof window.toggleReplay==='function')window.toggleReplay()}
+ if(e.code==='ArrowRight'&&rep&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();if(typeof window.advanceOneBar==='function')window.advanceOneBar()}
  if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
  if(e.ctrlKey&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}
 });
@@ -755,6 +756,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   vw.right=Math.max(0,end-1)+width/(2*vw.bw);
   draw();
  }
+ window.resetChartToContext=resetChartToContext;
  startReplay=function(i){
   if(!config){originalStart(i);return}
   stopped=false;playing=0;acc=0;pick=0;
