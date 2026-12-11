@@ -329,9 +329,9 @@ function setTF(n){tf=n;D=rs(n);calc();N=D.length;yView=null;if(rep)syncReplay();
 // ---------- canvas & helpers
 const cv=$('canvas'),cx=cv.getContext('2d');let W,H,PW,TX=26,AX=66,P=[],M,dp=1;
 const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim(),iv=()=>Math.max(tf,base)*60;
-const setViewRight=v=>{vw.right=Number.isFinite(v)?Math.max(-1e12,Math.min(1e12,v)):(N+6)};const xOf=i=>PW-(vw.right-i)*vw.bw;
+let replayAnchorX=null;const setViewRight=v=>{vw.right=Number.isFinite(v)?Math.max(-1e12,Math.min(1e12,v)):(N+6)};const xOf=i=>rep&&Number.isFinite(replayAnchorX)?replayAnchorX+(i-(N-1))*vw.bw:PW-(vw.right-i)*vw.bw;
 function fx(t){const n=N;if(t>=D[n-1].t)return xOf(n-1+(t-D[n-1].t)/iv());if(t<=D[0].t)return xOf((t-D[0].t)/iv());let lo=0,hi=n-1;while(hi-lo>1){const m=lo+hi>>1;D[m].t<=t?lo=m:hi=m}return xOf(lo+(t-D[lo].t)/(D[hi].t-D[lo].t))}
-function ft(x){const f=vw.right-(PW-x)/vw.bw,n=N;if(f<=0)return D[0].t+f*iv();if(f>=n-1)return D[n-1].t+(f-n+1)*iv();const i=Math.floor(f);return D[i].t+(f-i)*(D[i+1].t-D[i].t)}
+function ft(x){const f=rep&&Number.isFinite(replayAnchorX)?N-1+(x-replayAnchorX)/vw.bw:vw.right-(PW-x)/vw.bw,n=N;if(f<=0)return D[0].t+f*iv();if(f>=n-1)return D[n-1].t+(f-n+1)*iv();const i=Math.floor(f);return D[i].t+(f-i)*(D[i+1].t-D[i].t)}
 const py=p=>M.y+10+(M.h-20)*(M.hi-p)/(M.hi-M.lo),yp=y=>M.hi-(y-M.y-10)/(M.h-20)*(M.hi-M.lo),fp=p=>p.toFixed(dec);
 function layout(){const s=['macd','rsi','vol'].filter(k=>ind[k]),tot=H-TX,sh=s.length?Math.min(.5,s.length*.22)*tot/s.length:0,mh=tot-sh*s.length;P=[{k:'main',y:0,h:mh}];s.forEach((k,i)=>P.push({k,y:mh+i*sh,h:sh}));M=P[0]}
 function nice(r){const e=Math.pow(10,Math.floor(Math.log10(r))),f=r/e;return(f<1.5?1:f<3?2:f<7?5:10)*e}
@@ -341,7 +341,7 @@ function axLbl(txt,y,bg,fg='#fff'){cx.fillStyle=bg;cx.fillRect(PW,y-10,AX,20);cx
 function drawIndicatorDelete(key,x1,y,x2){const bx=x2+15,over=!!(mouse&&Math.abs(mouse.y-y)<=11&&((mouse.x>=x1&&mouse.x<=x2)||(Math.abs(mouse.x-bx)<=10))),r={key,x1,y1:y-11,x2,y2:y+11,bx,by:y,visible:over};indHitRects.push(r);if(over){cx.save();cx.strokeStyle='#ef5350';cx.lineWidth=1.5;cx.beginPath();cx.arc(r.bx,r.by,8,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(r.bx-3,r.by-3);cx.lineTo(r.bx+3,r.by+3);cx.moveTo(r.bx+3,r.by-3);cx.lineTo(r.bx-3,r.by+3);cx.stroke();cx.restore()}}
 function line(x1,y1,x2,y2,c,w=1,dash=[]){cx.strokeStyle=c;cx.lineWidth=w;cx.setLineDash(dash);cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();cx.setLineDash([])}
 // ---------- draw
-function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);PW=W-AX;
+function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);PW=W-AX;if(rep&&Number.isFinite(replayAnchorX)){replayAnchorX=PW*.5;vw.right=(N-1)+(PW-replayAnchorX)/Math.max(.35,vw.bw)}
  const bg=css('--bg'),gr=css('--gr'),tx=css('--tx'),mu=css('--mu'),UP=css('--up'),DN=css('--dn');cx.fillStyle=bg;cx.fillRect(0,0,W,H);if(!N)return;
  if(!Number.isFinite(vw.bw)||vw.bw<=0)vw.bw=8;vw.bw=Math.max(.35,Math.min(60,vw.bw));setViewRight(vw.right);layout();
  const n=N,left=vw.right-PW/vw.bw,right=vw.right;
@@ -527,7 +527,7 @@ function rl(){$('#pl').innerHTML=OP.map(p=>`<div class="it"><b class="${p.side}"
 function save(){try{localStorage.setItem('cl_data',JSON.stringify({trades:TR,init:acct.init,bal:acct.bal,cs:acct.cs}))}catch(e){}}
 try{const o=JSON.parse(localStorage.getItem('cl_data'));if(o){TR=o.trades||[];acct={init:o.init||10000,bal:o.bal||o.init||10000,cs:o.cs||100};tid=TR.reduce((m,t)=>Math.max(m,t.id),0)+1}}catch(e){}
 // ---------- events
-const gp=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return{x,y,i:Math.max(-1,Math.min(N-1,Math.round(vw.right-(PW-x)/vw.bw)))}};
+const gp=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,f=rep&&Number.isFinite(replayAnchorX)?N-1+(x-replayAnchorX)/vw.bw:vw.right-(PW-x)/vw.bw;return{x,y,i:Math.max(-1,Math.min(N-1,Math.round(f)))}};
 cv.addEventListener('pointerdown',e=>{if(!N)return;const m=gp(e);mouse=m;const placeHit=POS_BUTTONS.find(r=>m.x>=r.x1&&m.x<=r.x2&&m.y>=r.y1&&m.y<=r.y2);if(placeHit){preparePositionOrder(placeHit.d);return;}
  if($('#drawSettings').contains(e.target))return;
  if(m.x>=PW){cv.setPointerCapture(e.pointerId);drag={axisY:1,y:m.y,lo:M.lo,hi:M.hi};return}
@@ -756,10 +756,11 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   var end=Math.min(D.length,lb(D,bucketTs)+1);
   N=Math.max(1,end);yView=null;
   var width=Math.max(240,(byId('cv').clientWidth||1000)-66);
-  // Use a stable, readable candle width and center the active replay
-  // candle in the chart viewport from the very first replay frame.
+  // Lock the active candle to the chart's horizontal midpoint. Older candles
+  // move left as replay advances; the active candle never drifts sideways.
   vw.bw=Math.max(6,Math.min(12,width/Math.min(Math.max(1,N),100)));
-  vw.right=Math.max(0,N-1)+(PW*.5)/vw.bw;
+  replayAnchorX=PW*.5;
+  vw.right=Math.max(0,N-1)+(PW-replayAnchorX)/vw.bw;
   draw();
  }
  function followReplayCursor(){
@@ -767,7 +768,8 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   // Keep every newly revealed candle at the horizontal midpoint. Updating
   // the logical right edge by the same amount as the new bar advances
   // prevents the candle from drifting toward the price axis.
-  vw.right=(N-1)+(PW*.5)/vw.bw;
+  replayAnchorX=PW*.5;
+  vw.right=(N-1)+(PW-replayAnchorX)/vw.bw;
  }
  window.resetChartToContext=resetChartToContext;
  startReplay=function(i){
