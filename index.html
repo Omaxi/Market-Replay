@@ -23,7 +23,7 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 .bs{display:flex;gap:6px;margin-top:8px}.bs button{flex:1;justify-content:center;font-weight:700;color:#fff;padding:11px}#bsell{background:#ef5350}#bbuy{background:#26a69a}#tm{color:#f5a623;min-height:16px;margin-top:6px}
 .BUY{color:#26a69a}.SELL{color:#ef5350}.it{font-size:12px}.it span{margin-left:auto}i{color:var(--mu)}
 #rb{display:none;position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:4px 8px;gap:4px;z-index:5;align-items:center}body.rep #rb{display:flex}
-#lt{overflow:auto}#lt svg{width:28px;height:28px;stroke-width:1.4}
+#lt{overflow:auto}#lt svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}#lt .oac-tool-icon{width:20px;height:20px;stroke-width:1.6}#lt .oac-chrome-icon{width:16px;height:16px;stroke-width:1.3}
 </style></head><body>
 <div id="top">
 <div id="sym"><svg id="i-s"></svg><span id="symn">SYMBOL</span></div>
@@ -44,7 +44,36 @@ meas:'<path d="M14 5v18M10 9l4-4 4 4M10 19l4 4 4-4M6 14h5M17 14h5"/>',text:'<pat
 mag:'<path d="M8 6v8a6 6 0 0012 0V6h-3.6v8a2.4 2.4 0 01-4.8 0V6zM8 10h3.6M16.4 10H20"/>',keep:'<path d="M12 16l4-4M10.5 13.5l-2 2a3 3 0 004.2 4.2l2-2M17.5 14.5l2-2a3 3 0 00-4.2-4.2l-2 2"/>',
 lock:'<rect x="8" y="13" width="12" height="9" rx="1.5"/><path d="M11 13v-3a3 3 0 015.8-1"/>',eye:'<circle cx="14" cy="14" r="9"/><path d="M8 14s2.5-4 6-4 6 4 6 4-2.5 4-6 4-6-4-6-4z"/><circle cx="14" cy="14" r="1.6"/>',
 del:'<path d="M7 9h14M11 9V6h6v3M9 9l1 13h8l1-13"/>',undo:'<path d="M11 8L6 13l5 5M6 13h10a5 5 0 010 10h-3"/>',redo:'<path d="M17 8l5 5-5 5M22 13H12a5 5 0 000 10h3"/>'};
-const BIG='cur trend h rect fib long short meas text mag keep lock eye del undo redo'.split(' '),ico=k=>{const z=BIG.includes(k)?28:24;return `<svg viewBox="0 0 ${z} ${z}">${IC[k]}</svg>`};
+const oacNum=v=>String(Math.round(v*100)/100);
+const oacDot=(x,y,r=1)=>`M${oacNum(x-r)} ${oacNum(y)}a${r} ${r} 0 0 0 ${2*r} 0a${r} ${r} 0 0 0 ${-2*r} 0z`;
+const oacRing=(x,y,r=2)=>oacDot(x,y,r);
+const oacLink=(x1,y1,x2,y2,a=0,b=0)=>{const l=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/l,uy=(y2-y1)/l;return `M${oacNum(x1+ux*a)} ${oacNum(y1+uy*a)} ${oacNum(x2-ux*b)} ${oacNum(y2-uy*b)}`};
+const DRAW_ICONS={
+ cur:'M6 3.5v14.5l3.9-3.6 2.6 6.1 2.3-1-2.6-6h5.3z',
+ trend:oacLink(4.5,19.5,19.5,4.5,2,2)+oacRing(4.5,19.5)+oacRing(19.5,4.5),
+ h:'M2.5 12H10M14 12h7.5'+oacRing(12,12),
+ rect:'M6.5 6H18a1.5 1.5 0 0 1 1.5 1.5V16M17.5 18H6a1.5 1.5 0 0 1-1.5-1.5V8'+oacRing(4.5,6)+oacRing(19.5,18),
+ fib:'M6.5 4.5h15M2.5 10h19M2.5 14h19M2.5 19.5h15'+oacRing(4.5,4.5)+oacRing(19.5,19.5),
+ long:'M5.5 4.5h16M5.5 13.5h16M5.5 19.5h16M13.5 11V7M11 9.5l2.5-2.5 2.5 2.5'+oacRing(4,4.5,1.5)+oacRing(4,13.5,1.5)+oacRing(4,19.5,1.5),
+ short:'M5.5 19.5h16M5.5 10.5h16M5.5 4.5h16M13.5 13v4M11 14.5l2.5 2.5 2.5-2.5'+oacRing(4,19.5,1.5)+oacRing(4,10.5,1.5)+oacRing(4,4.5,1.5),
+ meas:'M16.6 3.2 20.8 7.4 7.4 20.8 3.2 16.6zM6.55 13.25l1.4 1.4M9.9 9.9l1.8 1.8M13.25 6.55l1.4 1.4',
+ text:'M5 7V4.5h14V7M12 4.5v15M9 19.5h6',
+ mag:'M5 7.5V12a7 7 0 0 0 14 0V7.5M9 7.5V12a3 3 0 0 0 6 0V7.5M5 3.5h4v4H5zM15 3.5h4v4h-4z'
+};
+const CHROME_ICONS={
+ keep:'M5 2h6M6 2v5l-2 3h8l-2-3V2M8 10v4',
+ lock:'M3 8h10v6H3zM5 8V6a3 3 0 0 1 6 0v2',
+ eye:'M2 8c2-3 4-5 6-5s4 2 6 5c-2 3-4 5-6 5s-4-2-6-5zM6 8a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+ del:'M2 4h12M6 4V2h4v2M3 4l1 10h8l1-10',
+ undo:'M3 6h7a4 4 0 0 1 0 8H6M6 3 3 6l3 3',
+ redo:'M13 6H6a4 4 0 0 0 0 8h4M10 3l3 3-3 3'
+};
+const BIG='cur trend h rect fib long short meas text mag keep lock eye del undo redo'.split(' ');
+const ico=k=>{
+ if(DRAW_ICONS[k])return `<svg class="oac-tool-icon" viewBox="0 0 24 24"><path d="${DRAW_ICONS[k]}"/></svg>`;
+ if(CHROME_ICONS[k])return `<svg class="oac-chrome-icon" viewBox="0 0 16 16"><path d="${CHROME_ICONS[k]}"/></svg>`;
+ const z=BIG.includes(k)?28:24;return `<svg viewBox="0 0 ${z} ${z}">${IC[k]}</svg>`;
+};
 IC.rp='<path d="M6 7v10M10 12l9-5v10z"/>';for(const k of['s','c','p','cam','set','sun','rp'])$('#i-'+k).outerHTML=ico(k).replace('<svg','<svg id="i-'+k+'"');
 // ---------- state
 let raw=[],D=[],N=0,rep=0,Rr=0,playing=0,speed=5,pick=0,OP=[],PO=[],TR=[],HITS=[],TLs=[],keep=0,tid=1,acct={init:10000,bal:10000,cs:100},tf=1,base=1,dec=2,ctype='candles',vw={bw:8,right:0},tool='cur',dr=[],sel=null,hist=[],rdo=[],mag=0,lock=0,hide=0,grid=1,mouse=null,drag=null,pend=null,alerts=[];
