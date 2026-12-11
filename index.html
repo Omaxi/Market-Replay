@@ -727,10 +727,17 @@ enhanceAllSelects();
 new MutationObserver(records=>records.forEach(rec=>rec.addedNodes.forEach(n=>{if(n.nodeType===1)enhanceAllSelects(n)}))).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',()=>{document.querySelectorAll('.select-wrap.open').forEach(w=>{w.classList.remove('open');w.querySelector('.select-trigger')?.setAttribute('aria-expanded','false');const p=w.querySelector('.select-popup');if(p)p.classList.remove('open')});document.querySelectorAll('.select-popup.open').forEach(p=>p.classList.remove('open'))});
 $('#bct').onclick=e=>{e.stopPropagation();menus($('#cm'))};$('#bin').onclick=e=>{e.stopPropagation();menus($('#im'))};addEventListener('click',()=>menus());
-$('#bim').onclick=()=>$('#fi').click();
-const rd=f=>{$('#msg').style.display='flex';$('#msg').textContent='Loading '+f.name+' …';const r=new FileReader();r.onload=()=>setTimeout(()=>load(r.result,f.name),40);r.readAsText(f)};
-$('#fi').onchange=e=>{const f=e.target.files[0];if(f){rd(f);e.target.value=''}};
-addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)rd(f)});
+$('#bim').onclick=()=>{const m=$('#newBacktestModal');if(m){m.classList.add('open');m.setAttribute('aria-hidden','false')}};
+// Route every CSV drop through the New Backtest wizard so integrity validation and account settings cannot be bypassed.
+addEventListener('dragover',e=>{if(e.target&&e.target.closest&&e.target.closest('#newBacktestModal'))e.preventDefault()});
+addEventListener('drop',e=>{
+ if(e.target&&e.target.closest&&e.target.closest('#newBacktestModal'))return;
+ e.preventDefault();
+ const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;
+ const m=$('#newBacktestModal');if(m){m.classList.add('open');m.setAttribute('aria-hidden','false')}
+ const input=$('#nbFile');
+ if(input&&typeof DataTransfer!=='undefined'){const transfer=new DataTransfer();transfer.items.add(f);input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}))}
+});
 $('#bgo').onclick=()=>{if(!N)return;const s=prompt('Go to date (e.g. 2026-03-15 14:30):');if(!s)return;const t=pdt(s.split(/[ T]/)[0],s.split(/[ T]/)[1]||'','dmy');if(isNaN(t))return alert('Date not recognised');let i=lb(D.slice(0,N),t);if(i>=N)i=N-1;vw.right=i+PW/vw.bw/2;draw()};
 $('#bal').onclick=()=>{if(!N)return;const v=prompt('Alert price (leave empty to clear all):');if(v===null)return;if(v==='')alerts=[];else if(!isNaN(+v))alerts.push(+v);draw()};
 $('#bcam').onclick=()=>{const a=document.createElement('a');a.download=$('#symn').textContent+'.png';a.href=cv.toDataURL();a.click()};
@@ -821,7 +828,10 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
     var v=validInfo,hasErrors=v.invalid+v.ohlc;
     byId('nbValidation').className='nb-validation '+(hasErrors?'bad':'ok');
     byId('nbValidation').innerHTML='<strong>'+(hasErrors?'CSV contains invalid rows':'✓ CSV integrity check passed')+'</strong>Valid candles: '+v.valid.toLocaleString()+'<br>Date range: '+v.start+' → '+v.end+'<br>Duplicates: '+v.duplicates+' · Missing intervals: '+v.missing+'<br>Invalid rows: '+v.invalid+' · OHLC errors: '+v.ohlc;
-    byId('nbStart').value=v.start;byId('nbEnd').value=v.end;
+    var monthStart=new Date(v.start+'T00:00:00Z');
+    var monthEnd=new Date(Date.UTC(monthStart.getUTCFullYear(),monthStart.getUTCMonth()+1,0));
+    var defaultEnd=monthEnd.toISOString().slice(0,10);if(defaultEnd>v.end)defaultEnd=v.end;
+    byId('nbStart').value=v.start;byId('nbEnd').value=defaultEnd;
     byId('nbNext').disabled=hasErrors>0;byId('nbNext').textContent=hasErrors?'Correct CSV errors first':'Continue to Account Settings';
    }catch(err){showError(err.message)}
   };
@@ -841,7 +851,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
  }
  function startBacktest(){
   try{
-   hide(modal);originalLoad(stagedText,stagedName);
+   originalLoad(stagedText,stagedName);
    if(!raw||!raw.length)throw new Error('No candles were loaded.');
    var rangeStart=Date.parse(config.start+'T00:00:00Z')/1000,rangeEnd=Date.parse(config.end+'T23:59:59Z')/1000;
    raw=raw.filter(function(bar){return bar.t>=rangeStart&&bar.t<=rangeEnd});
@@ -855,6 +865,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
    startReplay(0);
    byId('pk').style.display='none';
    stagedText=null;
+   hide(modal);
   }catch(err){alert('Unable to start backtest: '+err.message)}
  }
  function equityAt(price){var floating=0;for(var i=0;i<OP.length;i++)floating+=fl(OP[i],price);return acct.bal+floating}
@@ -894,6 +905,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   if(firstIndex>=raw.length)throw new Error('No candle exists on the configured starting date.');
   Rr=firstIndex+1;
   rep=1;
+  syncReplay();
   dayStamp=new Date(raw[firstIndex].t*1000).toISOString().slice(0,10);
   dayStart=acct.bal;peak=acct.bal;
   document.body.classList.add('rep');
