@@ -59,7 +59,7 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 .seg{display:flex;gap:4px}.seg button{flex:1;justify-content:center;border:1px solid var(--bd)}.seg button.on{background:#2962ff;color:#fff}
 .bs{display:flex;gap:6px;margin-top:8px}.bs button{flex:1;justify-content:center;font-weight:700;color:#fff;padding:11px}#bsell{background:#ef5350}#bbuy{background:#26a69a}.bs button:disabled{opacity:.28;filter:grayscale(.5);cursor:not-allowed}#tm{color:#f5a623;min-height:16px;margin-top:6px}
 .BUY{color:#26a69a}.SELL{color:#ef5350}.it{font-size:12px}.it span{margin-left:auto}i{color:var(--mu)}
-#rb{display:none;position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:4px 8px;gap:4px;z-index:25;align-items:center;user-select:none;box-shadow:0 2px 10px #00000012}body.rep #rb{display:flex}#rbGrip{display:inline-flex;align-items:center;justify-content:center;width:18px;height:30px;color:var(--mu);font-size:18px;line-height:1;cursor:grab;touch-action:none;border-radius:5px}#rbGrip:active{cursor:grabbing;background:var(--hv)}#rbJumpWrap{position:relative;display:inline-flex}#rbJumpMenu{display:none;position:absolute;right:0;bottom:calc(100% + 8px);min-width:165px;padding:6px;background:var(--pn);border:1px solid var(--bd);border-radius:9px;box-shadow:0 8px 24px #0003;z-index:100}#rbJumpWrap.open #rbJumpMenu{display:flex;flex-direction:column}#rbJumpMenu button{width:100%;padding:9px 11px;text-align:left;white-space:nowrap;border-radius:6px;color:var(--tx)}#rbJumpMenu button:hover{background:var(--hv)}#rbJump{white-space:nowrap}
+#rb{display:none;position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:4px 8px;gap:4px;z-index:25;align-items:center;user-select:none;box-shadow:0 2px 10px #00000012}body.rep #rb{display:flex}#rbGrip{display:inline-flex;align-items:center;justify-content:center;width:18px;height:30px;color:var(--mu);font-size:18px;line-height:1;cursor:grab;touch-action:none;border-radius:5px}#rbGrip:active{cursor:grabbing;background:var(--hv)}#rbJumpWrap{position:relative;display:inline-flex}#rbJumpMenu{display:none;position:absolute;right:0;bottom:calc(100% + 8px);min-width:165px;padding:6px;background:var(--pn);border:1px solid var(--bd);border-radius:9px;box-shadow:0 8px 24px #0003;z-index:100}#rbJumpWrap.open #rbJumpMenu{display:flex;flex-direction:column}#rbJumpMenu button{width:100%;padding:9px 11px;text-align:left;white-space:nowrap;border-radius:6px;color:var(--tx)}#rbJumpMenu button:hover{background:var(--hv)}#rbJump{white-space:nowrap}#rb .select-wrap{min-width:86px;width:86px;flex:0 0 86px}#rb .select-trigger{min-width:0;padding:7px 9px}#rb .select-popup{top:auto;bottom:calc(100% + 5px);left:0;right:auto;min-width:100%;width:100%;max-width:110px}
 #lt{overflow:auto}#lt svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}#lt .oac-tool-icon{width:20px;height:20px;stroke-width:1.6}#lt .oac-chrome-icon{width:16px;height:16px;stroke-width:1.3}
 
 /* Unified dropdown appearance: match the chart-type and indicator menus */
@@ -192,7 +192,7 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 <button id="brp"><svg id="i-rp"></svg>Replay</button><button id="bim" style="font-weight:600">Import CSV</button><button id="bnl" style="font-weight:600">Analytics</button><span class="sp"></span>
 <button id="bgo">Go to</button><button id="bal">Alerts</button><button id="bcam"><svg id="i-cam"></svg></button><button id="bgr"><svg id="i-set"></svg></button><button id="bth"><svg id="i-sun"></svg></button>
 </div>
-<div id="main"><div id="lt"></div><div id="cv"><canvas></canvas><div id="pk" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#2962ff;color:#fff;padding:9px 16px;border-radius:8px;z-index:5">Click a bar to start the replay from there</div><div id="rb"><span id="rbGrip" title="Drag playback controls" aria-label="Drag playback controls">⠿</span><button id="rpl">▶</button><button id="rst1" title="Next bar (→)">⏭</button><select id="rsp"><option value="1">1x</option><option value="2">2x</option><option value="5" selected>5x</option><option value="10">10x</option><option value="30">30x</option><option value="100">100x</option><option value="300">300x</option></select><button id="rse">Select bar</button><div id="rbJumpWrap"><button id="rbJump" type="button" aria-expanded="false">Jump <span aria-hidden="true">▾</span></button><div id="rbJumpMenu" role="menu"><button type="button" data-session="asia" role="menuitem">Asia session</button><button type="button" data-session="london" role="menuitem">London session</button><button type="button" data-session="newyork" role="menuitem">New York session</button></div></div><button id="rex">Exit</button></div><div id="drawSettings"><div id="dsHead"><span>Drawing settings</span><button id="dsClose" type="button">✕</button></div><div id="dsBody"></div></div><div id="msg">Click “Import CSV” or drop a file here<br>columns: date, time, open, high, low, close, volume</div></div><div id="tp">
+<div id="main"><div id="lt"></div><div id="cv"><canvas></canvas><div id="pk" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#2962ff;color:#fff;padding:9px 16px;border-radius:8px;z-index:5">Click a bar to start the replay from there</div><div id="rb"><span id="rbGrip" title="Drag playback controls" aria-label="Drag playback controls">⠿</span><button id="rpl">▶</button><button id="rst1" title="Next bar (→)">⏭</button><select id="rsp"><option value="1">1x</option><option value="2">2x</option><option value="5" selected>5x</option><option value="10">10x</option><option value="30">30x</option><option value="100">100x</option><option value="300">300x</option></select><div id="rbJumpWrap"><button id="rbJump" type="button" aria-expanded="false">Jump <span aria-hidden="true">▾</span></button><div id="rbJumpMenu" role="menu"><button type="button" data-session="asia" role="menuitem">Asia session</button><button type="button" data-session="london" role="menuitem">London session</button><button type="button" data-session="newyork" role="menuitem">New York session</button></div></div></div><div id="drawSettings"><div id="dsHead"><span>Drawing settings</span><button id="dsClose" type="button">✕</button></div><div id="dsBody"></div></div><div id="msg">Click “Import CSV” or drop a file here<br>columns: date, time, open, high, low, close, volume</div></div><div id="tp">
 <section class="ticket-head"><div><div class="ticket-kicker">TRADE EXECUTION</div><div class="ticket-title">Order ticket</div></div><span class="ticket-live">HISTORICAL</span></section>
 <div class="bx account-strip"><div><span>Balance</span><b id="a-bal"></b></div><div><span>Equity</span><b id="a-eq"></b></div><div><span>Floating P&amp;L</span><b id="a-fl"></b></div><div><span>Closed trades</span><b id="a-n"></b></div></div>
 <div class="bx"><div class="hd">Open positions<button id="cla">Close all</button></div><div id="pl"></div></div>
@@ -624,8 +624,6 @@ $('#brp').onclick=()=>{if(!N)return alert('Import a CSV first');if(rep)return;pi
 $('#bnl').onclick=()=>{const d={trades:TR,init:acct.init,symbol:$('#symn').textContent};save();window.open('analytics.html','CL:'+Date.now()+':'+encodeURIComponent(JSON.stringify(d)))};
 let lt=0,acc=0;$('#rpl').onclick=()=>{playing^=1;lt=performance.now();$('#rpl').textContent=playing?'❚❚':'▶'};
 $('#rst1').onclick=()=>{playing=0;$('#rpl').textContent='▶';step();rl();draw()};$('#rsp').onchange=e=>speed=+e.target.value;
-$('#rse').onclick=()=>{playing=0;$('#rpl').textContent='▶';const b=raw[Rr-1];OP.slice().forEach(p=>closePos(p,b.c,b.t,'Manual'));PO=[];rep=0;document.body.classList.remove('rep');setTF(tf);pick=1;$('#pk').style.display='block'};
-$('#rex').onclick=exitReplay;
 setInterval(()=>{if(!playing||!rep)return;const n=performance.now();acc+=Math.min(n-lt,250)*speed/1e3;lt=n;let k=Math.floor(acc),ch=0;acc-=k;while(k-->0&&step())ch=1;if(ch){rl();draw()}},40);
 $('#o-p').disabled=true;
 $('#orderClose').onclick=closeOrderModal;
@@ -876,17 +874,28 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
  menu.addEventListener('click',function(e){
   const item=e.target.closest('button[data-session]');if(!item)return;
   const hours={asia:3,london:11,newyork:16},name=item.dataset.session;
-  if(!raw||!raw.length||!Rr)return;
+  if(!raw.length||!rep||!Rr||!hours[name])return;
   const current=raw[Math.max(0,Math.min(raw.length-1,Rr-1))].t;
-  const d=new Date(current*1000);
-  const targetDate=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),hours[name],0,0));
-  let target=targetDate.getTime()/1000;
+  // CSV date/time values are already expressed in the user's UTC+3 chart clock.
+  // The parser stores those wall-clock fields without applying another offset.
+  const currentDate=new Date(current*1000);
+  let day=Date.UTC(currentDate.getUTCFullYear(),currentDate.getUTCMonth(),currentDate.getUTCDate());
+  let target=day+hours[name]*3600;
   if(target<=current)target+=86400;
-  const index=lb(raw,target);
-  if(index>=raw.length){alert('There are no more candles for that session in the imported data.');return}
-  playing=0;stopped=false;Rr=index+1;
-  const candle=raw[index],stamp=new Date(candle.t*1000).toISOString().slice(0,10);
-  dayStamp=stamp;dayStart=equityAt(candle.o);peak=Math.max(peak||acct.bal,acct.bal);
+  const lastDay=Date.UTC(new Date(raw[raw.length-1].t*1000).getUTCFullYear(),new Date(raw[raw.length-1].t*1000).getUTCMonth(),new Date(raw[raw.length-1].t*1000).getUTCDate());
+  let index=raw.length;
+  // Find the first available candle at/after the session open on that same
+  // calendar day. If the CSV has a holiday/data gap, try the next day.
+  while(target<=lastDay+86399){
+   const candidate=lb(raw,target);
+   if(candidate<raw.length&&raw[candidate].t<target+86400){index=candidate;break}
+   target+=86400;
+  }
+  if(index>=raw.length){alert('No later '+item.textContent+' is available in the imported data.');return}
+  playing=0;acc=0;stopped=false;Rr=index+1;
+  const candle=raw[index];
+  dayStamp=new Date(candle.t*1000).toISOString().slice(0,10);
+  dayStart=equityAt(candle.o);peak=Math.max(peak||acct.bal,acct.bal);
   byId('rpl').textContent='▶';
   syncReplay();
   resetChartToContext(candle.t);
