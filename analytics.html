@@ -271,7 +271,7 @@ groupPanel('P&amp;L by exit reason',['TP','SL','Manual'],function(t){return t.wh
 var log='<tr><th>#</th><th>Side</th><th>Lots</th><th>Entry time</th><th>Entry</th><th>Exit time</th><th>Exit</th><th>SL</th><th>TP</th><th>Exit by</th><th>P&amp;L</th><th>Balance</th></tr>';
 trades.forEach(function(t,i){log+='<tr><td>'+(i+1)+'</td><td class="'+(t.side==='BUY'?'up':'dn')+'">'+(t.side||'—')+'</td><td>'+fmt(t.lots)+'</td><td>'+dateText(t.t0)+'</td><td>'+t.entry+'</td><td>'+dateText(t.t1)+'</td><td>'+t.exit+'</td><td>'+(t.sl==null?'—':t.sl)+'</td><td>'+(t.tp==null?'—':t.tp)+'</td><td>'+(t.why||'Manual')+'</td><td class="'+cls(num(t.pnl))+'">'+signed(t.pnl)+'</td><td>'+fmt(equity[i+1])+'</td></tr>';});
 $('#log').innerHTML=log;
-document.querySelectorAll('#cols section').forEach(function(section){var heading=(section.querySelector('h2')||{}).textContent||'';if(/P\\&L by hour of entry|P\\&L per trade/i.test(heading))section.remove();});
+document.querySelectorAll('#cols section').forEach(function(section){var heading=(section.querySelector('h2')||{}).textContent||'';if(/P&L by hour of entry|P&L per trade/i.test(heading))section.remove();});
 var pnlVisible=true;
 $('#hidePnl').addEventListener('click',function(){pnlVisible=!pnlVisible;$('#equityPanel').style.display=pnlVisible?'block':'none';this.textContent=pnlVisible?'◉ Hide P&L':'◎ Show P&L';});
 $('#ex').addEventListener('click',function(){
