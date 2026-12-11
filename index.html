@@ -48,7 +48,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .order-dialog input{width:100%;height:39px;padding:8px 10px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:7px;font:inherit;font-variant-numeric:tabular-nums}
 .order-dialog input:disabled{opacity:.65;background:var(--hv)}
 .order-dialog .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.order-status{min-height:20px;margin:12px 0 4px;color:#e2a93b;font-size:12px;line-height:1.45}
+.order-status{min-height:20px;margin:12px 0 4px;color:#e2a93b;font-size:12px;line-height:1.45}.order-status:empty{display:none}
 .order-dialog .bs{display:flex;gap:8px;margin-top:14px}
 .order-dialog .bs button{flex:1;min-height:44px;justify-content:center;border-radius:8px;font-size:13px;font-weight:700;color:#fff}
 .order-dialog #bbuy{background:#26a69a}.order-dialog #bsell{background:#ef5350}
@@ -207,7 +207,7 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
   <label>Entry price<input id="o-p" placeholder="Market price" disabled></label>
   <label>Stop loss<input id="o-s" placeholder="Stop-loss price"></label>
   <label>Take profit<input id="o-t" placeholder="Take-profit price"></label>
-  <div id="tm" role="status" class="order-status">Prices copied from the position drawing. Review and confirm.</div>
+  <div id="tm" role="status" class="order-status"></div>
   <div class="bs"><button id="bbuy" type="button">BUY / LONG</button><button id="bsell" type="button">SELL / SHORT</button></div>
  </div>
 </div>
@@ -516,7 +516,7 @@ function preparePositionOrder(d){
  $('#o-s').value=fp(d.s);$('#o-t').value=fp(d.g);
  $('#o-l').value=suggestedLots(d.e,d.s).toFixed(2);
  updateSideButtons();
- msg(rep?'Review the copied prices and confirm your order.':'Prices copied from the drawing. Start Replay and select a start bar before submitting.');
+ msg('');
  openOrderModal();draw()
 }
 function exitReplay(){if(!rep)return;const b=raw[Rr-1];OP.slice().forEach(p=>closePos(p,b.c,b.t,'Manual'));PO=[];rep=0;playing=0;Rr=0;pick=0;$('#pk').style.display='none';document.body.classList.remove('rep');setTF(tf);rl()}
