@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Replay</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Replay</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M14 12L42 32L14 52Z' fill='none' stroke='%231F82F6' stroke-width='5' stroke-linejoin='miter'/%3E%3Cpath d='M50 12V52L22 32Z' fill='none' stroke='%238793A6' stroke-width='5' stroke-linejoin='miter'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#151923;--pn:#1b202c;--bd:#2b3242;--tx:#cbd1dc;--mu:#7f899b;--hv:#242c3b;--gr:#252d3b;--up:#35a889;--dn:#c85c6b;--accent:#3978d8;--warn:#c99a54;--info:#5a8fcf;--ok:#35a889;--danger:#c85c6b;--focus:#3978d8}
 body.light{color-scheme:light;--bg:#fff;--pn:#fff;--bd:#d1ceea;--tx:#171b24;--mu:#6b7280;--hv:#edf2fe;--gr:#e5e7eb;--accent:#4351e7;--warn:#b7791f;--info:#4351e7;--ok:#0f9f78;--danger:#e5485b;--up:#0f9f78;--dn:#e5485b}
@@ -373,7 +373,7 @@ input[type="number"]::-webkit-outer-spin-button{
 .mr-brand-mark polygon:nth-of-type(2){stroke:#1F82F6!important}
 body.light .mr-brand-mark polygon:first-of-type{stroke:#171B24!important}
 #app-name{display:flex;align-items:center;gap:9px}
-#landing{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;overflow:auto;padding:0 clamp(22px,6vw,100px);background:radial-gradient(ellipse at 78% 38%,rgba(52,137,200,.10),transparent 36%),var(--bg);color:var(--tx)}
+#landing{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;overflow:hidden;padding:0 clamp(22px,6vw,100px);background:radial-gradient(ellipse at 78% 38%,rgba(52,137,200,.10),transparent 36%),var(--bg);color:var(--tx)}
 body:not(.has) #landing{display:flex}
 body:not(.has) #top,body:not(.has) #main,body:not(.has) #bottom-bar{display:none!important}
 body.has #landing{display:none}
@@ -381,7 +381,7 @@ body.has #landing{display:none}
 .landing-brand{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:760;letter-spacing:-.45px}
 .landing-brand .mr-brand-mark{width:36px;height:36px;flex-basis:36px}
 .landing-nav-note{font-size:12px;color:var(--mu);letter-spacing:.2px}
-.landing-hero{width:min(1160px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,.92fr);gap:clamp(36px,6vw,90px);align-items:center;padding:65px 0 58px}
+.landing-hero{width:min(1160px,100%);flex:1;min-height:0;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,.92fr);gap:clamp(36px,6vw,90px);align-items:center;padding:28px 0}
 .landing-copy{max-width:570px}
 .landing-eyebrow{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:750;letter-spacing:1.65px;color:var(--accent);margin-bottom:22px}
 .landing-pulse{width:7px;height:7px;border-radius:50%;background:#2fb78a;box-shadow:0 0 0 4px rgba(47,183,138,.12)}
@@ -398,7 +398,7 @@ body.has #landing{display:none}
 .visual-top span:first-child{display:flex;align-items:center;gap:7px;color:var(--tx)}
 .visual-top b{width:6px;height:6px;border-radius:50%;background:#2fb78a}
 .visual-top span:last-child{font-size:8px}
-.visual-chart{height:250px;position:relative;margin:20px 0 16px;overflow:hidden;border-radius:8px;background:linear-gradient(180deg,rgba(52,137,200,.035),transparent)}
+.visual-chart{height:clamp(160px,32vh,250px);position:relative;margin:20px 0 16px;overflow:hidden;border-radius:8px;background:linear-gradient(180deg,rgba(52,137,200,.035),transparent)}
 .visual-grid{position:absolute;inset:0;background-image:linear-gradient(to right,var(--bd) 1px,transparent 1px),linear-gradient(to bottom,var(--bd) 1px,transparent 1px);background-size:20% 25%;opacity:.6}
 .visual-chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .visual-price{position:absolute;right:8px;top:13px;background:#2fb78a;color:#fff;padding:6px 9px;border-radius:4px;font-size:11px;font-weight:700}
@@ -407,15 +407,8 @@ body.has #landing{display:none}
 .visual-bottom{padding-top:13px;border-top:1px solid var(--bd);letter-spacing:.2px;font-size:10px}
 .visual-bottom b{color:var(--accent);margin-right:6px}
 .visual-glow{position:absolute;width:190px;height:190px;right:-110px;bottom:-120px;border-radius:50%;background:rgba(52,137,200,.12);filter:blur(30px);pointer-events:none}
-.landing-features{width:min(1160px,100%);margin:0 auto 40px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.landing-features article{display:flex;gap:14px;align-items:flex-start;padding:19px 18px;border:1px solid var(--bd);border-radius:11px;background:var(--pn)}
-.feature-icon{width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:rgba(52,137,200,.11);color:var(--accent);display:grid;place-items:center;font-size:20px;font-weight:700}
-.landing-features strong{font-size:13px;font-weight:700}
-.landing-features p{margin:7px 0 0;color:var(--mu);font-size:11px;line-height:1.55}
-.landing-footer{width:min(1160px,100%);margin:0 auto;padding:18px 0 23px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;color:var(--mu);font-size:10px;letter-spacing:.2px}
-.landing-footer span:first-child{font-weight:700;color:var(--tx)}
-@media(max-width:850px){#landing{padding:0 24px}.landing-hero{grid-template-columns:1fr;gap:35px;padding:52px 0 40px}.landing-copy{max-width:680px}.landing-visual{max-width:620px;width:100%;margin:auto}.landing-features{grid-template-columns:1fr;gap:10px}.landing-features article{padding:15px}.landing-nav{height:70px;min-height:70px}}
-@media(max-width:520px){#landing{padding:0 17px}.landing-nav-note{display:none}.landing-copy h1{font-size:43px;letter-spacing:-1.8px}.landing-lead{font-size:14px}.landing-hero{padding:40px 0 30px}.visual-chart{height:190px}.landing-trust{gap:6px;font-size:10px}.landing-footer{gap:10px;flex-direction:column}}
+@media(max-width:850px){#landing{padding:0 24px}.landing-hero{grid-template-columns:1fr;gap:18px;padding:18px 0}.landing-copy{max-width:680px}.landing-visual{display:none}.landing-nav{height:70px;min-height:70px}}
+@media(max-width:520px){#landing{padding:0 17px}.landing-nav-note{display:none}.landing-copy h1{font-size:40px;letter-spacing:-1.8px}.landing-lead{font-size:14px;line-height:1.55}.landing-hero{padding:12px 0}.landing-trust{gap:6px;font-size:10px}}
 body:not(.light) #landing{background:radial-gradient(ellipse at 78% 38%,rgba(52,137,200,.14),transparent 36%),var(--bg)}
 </style><style id="phoenix-light-palette">
 /* Phoenix Academy reference palette — light mode only. */
@@ -481,12 +474,6 @@ body.light .chart-setting-divider{background:var(--bd)}
    <div class="visual-glow"></div>
   </div>
  </section>
- <section class="landing-features" aria-label="How it works">
-  <article><div class="feature-icon">↥</div><div><strong>Bring your own data</strong><p>Import CSV or TXT OHLCV files and choose the period you want to practice.</p></div></article>
-  <article><div class="feature-icon">Ⅱ</div><div><strong>Control the replay</strong><p>Play, pause, or advance bar by bar while keeping the market context in view.</p></div></article>
-  <article><div class="feature-icon">◎</div><div><strong>Practice with structure</strong><p>Set account limits, place historical trades, and review your decisions.</p></div></article>
- </section>
- <footer class="landing-footer"><span>Market Replay</span><span>Historical practice. Clear decisions. Better process.</span></footer>
 </main>
 <div id="top">
 <div id="app-name"><svg class="mr-brand-mark" viewBox="0 0 1024 1024" role="img" aria-label="Market Replay logo"><defs><mask id="mr-under-white-bottom-workspace" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="374" y1="512" x2="790" y2="760" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask><mask id="mr-under-blue-top-workspace" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="234" y1="264" x2="650" y2="512" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask></defs><polygon points="234,264 650,512 234,760" fill="none" stroke="#1F82F6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#mr-under-white-bottom-workspace)"/><polygon points="790,264 790,760 374,512" fill="none" stroke="#8793A6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#mr-under-blue-top-workspace)"/></svg><span>Market Replay</span></div>
