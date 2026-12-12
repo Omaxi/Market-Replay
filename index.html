@@ -49,6 +49,16 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .order-dialog input{width:100%;height:39px;padding:8px 10px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:7px;font:inherit;font-variant-numeric:tabular-nums}
 .order-dialog input:disabled{opacity:.65;background:var(--hv)}
 .order-dialog .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.order-dialog .order-rr-field{margin-top:13px}
+.order-dialog #o-rr{width:100%;height:39px;padding:8px 10px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:7px;font:inherit}
+.order-management{margin-top:15px;padding:12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg)}
+.order-management-title{margin-bottom:9px;color:var(--tx);font-size:12px;font-weight:700}
+.order-dialog .order-check{display:flex;flex-direction:row;align-items:flex-start;gap:9px;margin:10px 0 0;color:var(--tx);cursor:pointer}
+.order-dialog .order-check input{width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;accent-color:var(--accent)}
+.order-dialog .order-check span{display:flex;flex-direction:column;gap:3px}
+.order-dialog .order-check b{font-size:12px;font-weight:600;color:var(--tx)}
+.order-dialog .order-check small{font-size:11px;line-height:1.35;color:var(--mu)}
+
 .order-status{min-height:20px;margin:12px 0 4px;color:var(--warn);font-size:12px;line-height:1.45}.order-status:empty{display:none}
 .order-dialog .bs{display:flex;gap:8px;margin-top:14px}
 .order-dialog .bs button{flex:1;min-height:44px;justify-content:center;border-radius:8px;font-size:13px;font-weight:700;color:#fff}
@@ -498,9 +508,15 @@ body.light .chart-setting-divider{background:var(--bd)}
   <div class="order-dialog-head"><div><div class="ticket-kicker">TRADE EXECUTION</div><div class="ticket-title" id="orderDialogTitle">Confirm order</div></div><button id="orderClose" type="button" aria-label="Close">✕</button></div>
   <div class="order-meta"><span id="order-side-badge">LONG</span><span>Detected order type: <b id="order-type-display">MARKET</b></span></div>
   <div class="field-grid"><label>Risk %<input id="o-risk" type="number" min="0.01" max="100" step="0.1" value="1"></label><label>Position size (lots)<input id="o-l" type="number" min="0.01" step="0.01" value="0.10"></label></div>
+  <label class="order-rr-field">Risk / Reward ratio<select id="o-rr"><option value="1">1 : 1</option><option value="2" selected>1 : 2</option><option value="3">1 : 3</option><option value="4">1 : 4</option><option value="5">1 : 5</option></select></label>
   <label>Entry price<input id="o-p" placeholder="Market price" disabled></label>
   <label>Stop loss<input id="o-s" placeholder="Stop-loss price"></label>
   <label>Take profit<input id="o-t" placeholder="Take-profit price"></label>
+  <section class="order-management" aria-label="Trade management">
+   <div class="order-management-title">Trade management</div>
+   <label class="order-check"><input id="o-be" type="checkbox" checked><span><b>Breakeven</b><small>Move stop loss to entry at 1 : 1R</small></span></label>
+   <label class="order-check"><input id="o-partial" type="checkbox" checked><span><b>Partial take profit</b><small>Close 50% of the position at 1 : 2R</small></span></label>
+  </section>
   <div id="tm" role="status" class="order-status"></div>
   <div class="bs"><button id="bbuy" type="button">BUY / LONG</button><button id="bsell" type="button">SELL / SHORT</button></div>
  </div>
@@ -811,12 +827,31 @@ function engine(b){let ch=0;
  for(const o of PO.slice()){const buy=o.side=='BUY';let f=null;
   if(o.type=='LIMIT'){if(buy&&b.l<=o.price)f=Math.min(o.price,b.o);if(!buy&&b.h>=o.price)f=Math.max(o.price,b.o)}
   else{if(buy&&b.h>=o.price)f=Math.max(o.price,b.o);if(!buy&&b.l<=o.price)f=Math.min(o.price,b.o)}
-  if(f!=null){PO=PO.filter(x=>x!=o);openPos(o.side,o.lots,f,b.t,o.sl,o.tp);ch=1}}
- for(const p of OP.slice()){const buy=p.side=='BUY';
-  if(p.sl!=null&&(buy?b.l<=p.sl:b.h>=p.sl)){closePos(p,buy?Math.min(p.sl,b.o):Math.max(p.sl,b.o),b.t,'SL');ch=1}
-  else if(p.tp!=null&&(buy?b.h>=p.tp:b.l<=p.tp)){closePos(p,p.tp,b.t,'TP');ch=1}}
+  if(f!=null){PO=PO.filter(x=>x!=o);openPos(o.side,o.lots,f,b.t,o.sl,o.tp,o.management);ch=1}}
+ for(const p of OP.slice()){
+  const buy=p.side=='BUY',stopHit=p.sl!=null&&(buy?b.l<=p.sl:b.h>=p.sl);
+  if(stopHit){closePos(p,buy?Math.min(p.sl,b.o):Math.max(p.sl,b.o),b.t,p.beMoved?'BE':'SL');ch=1;continue}
+  const risk=Number(p.initialRisk)||0;
+  const tpHit=p.tp!=null&&(buy?b.h>=p.tp:b.l<=p.tp);
+  const partialPrice=p.entry+(buy?1:-1)*risk*2;
+  const partialHit=!!(p.partialEnabled&&!p.partialTaken&&risk>0&&(buy?b.h>=partialPrice:b.l<=partialPrice));
+  const tpDistance=p.tp==null?Infinity:Math.abs(p.tp-p.entry);
+  if(tpHit&&(!partialHit||tpDistance<=risk*2)){closePos(p,p.tp,b.t,'TP');ch=1;continue}
+  if(p.breakevenEnabled&&!p.beMoved&&risk>0&&(buy?b.h>=p.entry+risk:b.l<=p.entry-risk)){
+   p.sl=p.entry;p.beMoved=true;ch=1;
+   if(buy?b.l<=p.entry:b.h>=p.entry){closePos(p,p.entry,b.t,'BE');ch=1;continue}
+  }
+  if(partialHit&&OP.includes(p)){closePartial(p,partialPrice,b.t);ch=1}
+  if(tpHit&&OP.includes(p)){closePos(p,p.tp,b.t,'TP');ch=1}
+ }
  if(ch)rl()}
-function openPos(side,lots,entry,t,sl,tp){OP.push({id:tid++,side,lots,entry,t,sl,tp});rl();save()}
+function openPos(side,lots,entry,t,sl,tp,management){
+ const m=management||{breakeven:true,partial:true},risk=sl==null?0:Math.abs(entry-sl);
+ OP.push({id:tid++,side,lots,entry,t,sl,tp,initialRisk:risk,breakevenEnabled:m.breakeven!==false,partialEnabled:m.partial!==false,beMoved:false,partialTaken:false});rl();save()}
+function closePartial(p,x,t){
+ const lots=Math.round(p.lots*.5*1e8)/1e8;if(!(lots>0)||lots>=p.lots)return;
+ const pnl=(p.side=='BUY'?x-p.entry:p.entry-x)*lots*acct.cs;acct.bal+=pnl;p.lots=Math.round((p.lots-lots)*1e8)/1e8;p.partialTaken=true;
+ TR.push({id:p.id,side:p.side,lots,entry:p.entry,exit:x,t0:p.t,t1:t,pnl,why:'Partial TP (2R)',sl:p.sl,tp:p.tp});rl();save()}
 function closePos(p,x,t,why){const pnl=(p.side=='BUY'?x-p.entry:p.entry-x)*p.lots*acct.cs;acct.bal+=pnl;
  TR.push({id:p.id,side:p.side,lots:p.lots,entry:p.entry,exit:x,t0:p.t,t1:t,pnl,why,sl:p.sl,tp:p.tp});OP=OP.filter(o=>o!=p);rl();save()}
 const closeRef=l=>{const b=raw[Rr-1];if(l.pos)closePos(l.ref,b.c,b.t,'Manual');else PO=PO.filter(o=>o!=l.ref);rl();draw()};
@@ -828,13 +863,32 @@ function order(side){if(!rep)return msg('Press Replay and pick a start bar first
  if(!(lots>0))return msg('Enter a valid lot size');if(!(px>0))return msg('Enter the entry price');
  if(ty=='LIMIT'&&(buy?px>=c:px<=c))return msg(`Limit ${side} must be ${buy?'below':'above'} ${fp(c)}`); if(ty=='STOP'&&(buy?px<=c:px>=c))return msg(`Stop ${side} must be ${buy?'above':'below'} ${fp(c)}`);
  if((sl!=null&&(buy?sl>=px:sl<=px))||(tp!=null&&(buy?tp<=px:tp>=px)))return msg('Stop loss / take profit are on the wrong side');
- msg('');if(ty=='MARKET')openPos(side,lots,c,raw[Rr-1].t,sl,tp);else{PO.push({id:tid++,side,type:ty,lots,price:px,sl,tp});rl()}positionToolSide=null;activePositionTool=null;updateSideButtons();closeOrderModal();draw()}
+ const management={breakeven:$('#o-be').checked,partial:$('#o-partial').checked};
+ msg('');if(ty=='MARKET')openPos(side,lots,c,raw[Rr-1].t,sl,tp,management);else{PO.push({id:tid++,side,type:ty,lots,price:px,sl,tp,management});rl()}positionToolSide=null;activePositionTool=null;updateSideButtons();closeOrderModal();draw()}
 const msg=t=>{$('#tm').textContent=t};let ty='MARKET';
 function updateSideButtons(){const buyBlocked=positionToolSide==='SELL',sellBlocked=positionToolSide==='BUY';$('#bbuy').disabled=buyBlocked;$('#bsell').disabled=sellBlocked;$('#bbuy').title=buyBlocked?'Disabled for this Short setup':'';$('#bsell').title=sellBlocked?'Disabled for this Long setup':''}
 function chooseOrderType(side,entry,market){if(Math.abs(entry-market)<1e-9)return'MARKET';if(side==='BUY')return entry>market?'STOP':'LIMIT';return entry>market?'LIMIT':'STOP'}
 function suggestedLots(entry,stop){const riskPct=Math.max(.01,+$('#o-risk').value||1),riskCash=(acct.bal||acct.init)*riskPct/100,distance=Math.abs(entry-stop);return distance>0?riskCash/(distance*(acct.cs||1)):0}
 function openOrderModal(){const m=$('#orderModal');m.classList.add('open');m.setAttribute('aria-hidden','false')}
 function closeOrderModal(){const m=$('#orderModal');m.classList.remove('open');m.setAttribute('aria-hidden','true')}
+function savedOrderRR(){try{const v=Number(localStorage.getItem('mr-order-rr'));return [1,2,3,4,5].includes(v)?v:2}catch(e){return 2}}
+function saveOrderRR(v){if([1,2,3,4,5].includes(Number(v)))try{localStorage.setItem('mr-order-rr',String(v))}catch(e){}}
+function applyOrderRR(){
+ const rr=$('#o-rr').value;if(rr==='custom')return;
+ const entry=ty==='MARKET'?raw[Rr-1]?.c:Number($('#o-p').value),stop=Number($('#o-s').value),risk=Math.abs(entry-stop);
+ if(!(entry>0)||!(stop>0)||!(risk>0))return;
+ const side=positionToolSide||($('#order-side-badge').textContent==='LONG'?'BUY':'SELL'),target=entry+(side==='BUY'?1:-1)*risk*Number(rr);
+ $('#o-t').value=fp(target);
+}
+function setPositionToolRR(d){
+ const select=$('#o-rr');select.querySelectorAll('option[data-custom]').forEach(o=>o.remove());
+ const risk=Math.abs(d.e-d.s),ratio=risk?Math.abs(d.g-d.e)/risk:NaN;
+ if(Number.isFinite(ratio)&&ratio>=1&&ratio<=5){
+  const rounded=Math.round(ratio);
+  if(Math.abs(ratio-rounded)<.015)select.value=String(rounded);
+  else{const option=document.createElement('option');option.value='custom';option.textContent=ratio.toFixed(2)+'R · From position tool';option.dataset.custom='1';select.appendChild(option);select.value='custom'}
+ }else select.value=String(savedOrderRR());
+}
 function preparePositionOrder(d){
  if(!N)return;
  const side=d.g>d.e?'BUY':'SELL',referenceBar=rep?raw[Rr-1]:D[N-1],market=referenceBar.c;
@@ -845,9 +899,9 @@ function preparePositionOrder(d){
  $('#o-p').value=ty==='MARKET'?'':fp(d.e);$('#o-p').disabled=ty==='MARKET';
  $('#o-s').value=fp(d.s);$('#o-t').value=fp(d.g);
  $('#o-l').value=suggestedLots(d.e,d.s).toFixed(2);
- updateSideButtons();
- msg('');
- openOrderModal();draw()
+ setPositionToolRR(d);
+ try{const saved=JSON.parse(localStorage.getItem('mr-order-management')||'null');$('#o-be').checked=saved?.breakeven!==false;$('#o-partial').checked=saved?.partial!==false}catch(e){$('#o-be').checked=true;$('#o-partial').checked=true}
+ updateSideButtons();msg('');openOrderModal();draw()
 }
 function exitReplay(){if(!rep)return;const b=raw[Rr-1];OP.slice().forEach(p=>closePos(p,b.c,b.t,'Manual'));PO=[];rep=0;playing=0;Rr=0;pick=0;$('#pk').style.display='none';document.body.classList.remove('rep');setTF(tf);rl()}
 function upd(){const c=rep?raw[Rr-1].c:0;let f=0;OP.forEach(p=>{const v=fl(p,c);f+=v;const e=$('#f'+p.id);if(e){e.textContent=(v>=0?'+':'')+fmt(v);e.style.color=v>=0?'#2fb78a':'#df5965'}});
@@ -1025,6 +1079,9 @@ $('#orderClose').onclick=closeOrderModal;
 $('#orderModal').addEventListener('click',e=>{if(e.target===$('#orderModal'))closeOrderModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#orderModal').classList.contains('open'))closeOrderModal()});
 $('#o-risk').oninput=()=>{if(activePositionTool)$('#o-l').value=suggestedLots(activePositionTool.e,activePositionTool.s).toFixed(2);draw()};
+$('#o-rr').onchange=()=>{if($('#o-rr').value!=='custom'){saveOrderRR($('#o-rr').value);applyOrderRR()}draw()};
+['#o-p','#o-s'].forEach(id=>$(id).addEventListener('change',()=>{if($('#o-rr').value!=='custom')applyOrderRR()}));
+['#o-be','#o-partial'].forEach(id=>$(id).addEventListener('change',()=>{try{localStorage.setItem('mr-order-management',JSON.stringify({breakeven:$('#o-be').checked,partial:$('#o-partial').checked}))}catch(e){}}));
 $('#o-risk').onchange=()=>{const v=Math.max(.01,Math.min(100,+$('#o-risk').value||1));$('#o-risk').value=v;if(activePositionTool)$('#o-l').value=suggestedLots(activePositionTool.e,activePositionTool.s).toFixed(2);draw()};
 $('#bbuy').onclick=()=>order('BUY');$('#bsell').onclick=()=>order('SELL');updateSideButtons();
 $('#cla').onclick=()=>{if(!rep)return;const b=raw[Rr-1];OP.slice().forEach(p=>closePos(p,b.c,b.t,'Manual'));draw()};
