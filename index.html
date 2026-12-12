@@ -874,6 +874,8 @@ function order(side){if(!rep)return msg('Press Replay and pick a start bar first
  if($('#o-be').checked&&(!Number.isFinite(breakevenR)||breakevenR<=0))return msg('Enter a valid breakeven trigger greater than 0R');
  if($('#o-partial').checked&&(!Number.isFinite(partialR)||partialR<=0))return msg('Enter a valid partial take-profit trigger greater than 0R');const partialPct=Number($('#o-partial-pct').value);if($('#o-partial').checked&&(!Number.isFinite(partialPct)||partialPct<1||partialPct>99))return msg('Enter a partial close percentage between 1% and 99%');
  const management={breakeven:$('#o-be').checked,partial:$('#o-partial').checked,breakevenR:breakevenR||1,partialR:partialR||2,partialPct:partialPct||50};
+ // Commit the final TP price from the order ticket to the originating position drawing.
+ if(activePositionTool&&tp!=null)activePositionTool.g=tp;
  msg('');if(ty=='MARKET')openPos(side,lots,c,raw[Rr-1].t,sl,tp,management);else{PO.push({id:tid++,side,type:ty,lots,price:px,sl,tp,management});rl()}positionToolSide=null;activePositionTool=null;updateSideButtons();closeOrderModal();draw()}
 const msg=t=>{$('#tm').textContent=t};let ty='MARKET';
 function updateSideButtons(){const buyBlocked=positionToolSide==='SELL',sellBlocked=positionToolSide==='BUY';$('#bbuy').disabled=buyBlocked;$('#bsell').disabled=sellBlocked;$('#bbuy').title=buyBlocked?'Disabled for this Short setup':'';$('#bsell').title=sellBlocked?'Disabled for this Long setup':''}
@@ -889,6 +891,8 @@ function applyOrderRR(){
  if(!(entry>0)||!(stop>0)||!(risk>0))return;
  const side=positionToolSide||($('#order-side-badge').textContent==='LONG'?'BUY':'SELL'),target=entry+(side==='BUY'?1:-1)*risk*Number(rr);
  $('#o-t').value=fp(target);
+ // Keep the chart's long/short position tool target synchronized with the selected R multiple.
+ if(activePositionTool)activePositionTool.g=target;
 }
 function setPositionToolRR(d){
  const select=$('#o-rr');select.querySelectorAll('option[data-custom]').forEach(o=>o.remove());
