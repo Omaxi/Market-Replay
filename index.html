@@ -629,10 +629,16 @@ function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight
  if(ind.st){const L=I.st.l,Dd=I.st.d;let a=i0;while(a<=i1){let b=a;while(b<i1&&Dd[b+1]==Dd[a])b++;const col=Dd[a]==1?UP:DN;
    cx.beginPath();for(let i=a;i<=b;i++)cx[i==a?'moveTo':'lineTo'](xOf(i),py(L[i]));for(let i=b;i>=a;i--)cx.lineTo(xOf(i),py(D[i].c));cx.closePath();cx.globalAlpha=.13;cx.fillStyle=col;cx.fill();cx.globalAlpha=1;
    cx.beginPath();for(let i=a;i<=b;i++)cx[i==a?'moveTo':'lineTo'](xOf(i),py(L[i]));cx.strokeStyle=col;cx.lineWidth=1.6;cx.stroke();a=b+1}}
- const bw=Math.max(1.25,Math.round(vw.bw*.72*dp)/dp);
- if(ctype=='candles'||ctype=='hollow'||ctype=='bars')for(let i=i0;i<=i1;i++){const b=D[i],x=Math.round(xOf(i)*dp)/dp,u=b.c>=b.o,col=u?UP:DN;cx.strokeStyle=cx.fillStyle=col;cx.lineWidth=1;
-  if(ctype=='bars'){line(x,py(b.h),x,py(b.l),col);line(x-bw/2,py(b.o),x,py(b.o),col);line(x,py(b.c),x+bw/2,py(b.c),col);continue}
-  line(x,py(b.h),x,py(b.l),col);const y1=py(Math.max(b.o,b.c)),h=Math.max(1,Math.abs(py(b.o)-py(b.c)));if(ctype=='hollow'&&u){cx.strokeRect(x-bw/2,y1,bw,h)}else cx.fillRect(Math.round((x-bw/2)*dp)/dp,Math.round(y1*dp)/dp,Math.max(1/dp,Math.round(bw*dp)/dp),Math.max(1/dp,Math.round(h*dp)/dp))}
+ const snapEdge=v=>Math.round(v*dp)/dp;
+ const snapStroke=v=>(Math.round(v*dp-.5)+.5)/dp;
+ const bw=Math.max(1/dp,Math.round(vw.bw*.72*dp)/dp);
+ if(ctype=='candles'||ctype=='hollow'||ctype=='bars')for(let i=i0;i<=i1;i++){const b=D[i],x=snapStroke(xOf(i)),u=b.c>=b.o,col=u?UP:DN;cx.strokeStyle=cx.fillStyle=col;cx.lineWidth=1/dp;
+  if(ctype=='bars'){line(x,py(b.h),x,py(b.l),col,1/dp);line(snapStroke(x-bw/2),py(b.o),snapStroke(x),py(b.o),col,1/dp);line(snapStroke(x),py(b.c),snapStroke(x+bw/2),py(b.c),col,1/dp);continue}
+  line(x,py(b.h),x,py(b.l),col,1/dp);
+  const top=Math.min(py(b.o),py(b.c)),bottom=Math.max(py(b.o),py(b.c));
+  const y1=snapEdge(top),y2=Math.max(y1+1/dp,snapEdge(bottom)),left=snapEdge(x-bw/2),right=Math.max(left+1/dp,snapEdge(x+bw/2));
+  if(ctype=='hollow'&&u){cx.lineWidth=1/dp;cx.strokeRect(left+0.5/dp,y1+0.5/dp,Math.max(0,right-left-1/dp),Math.max(0,y2-y1-1/dp))}
+  else cx.fillRect(left,y1,right-left,y2-y1)}
  else{cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),py(D[i].c));cx.strokeStyle='#3489c8';cx.lineWidth=2;cx.stroke();
   if(ctype=='area'){cx.lineTo(xOf(i1),M.h);cx.lineTo(xOf(i0),M.h);cx.globalAlpha=.15;cx.fillStyle='#3489c8';cx.fill();cx.globalAlpha=1}}
  // Indicators use the chart's real viewport edge so Ichimoku can project forward.
