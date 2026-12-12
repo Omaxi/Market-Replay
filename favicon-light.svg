@@ -3,6 +3,6 @@
  <mask id="white-bottom" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="374" y1="512" x2="790" y2="760" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask>
  <mask id="blue-top" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="234" y1="264" x2="650" y2="512" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask>
 </defs>
-<polygon points="234,264 650,512 234,760" fill="none" stroke="#1F82F6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#white-bottom)"/>
-<polygon points="790,264 790,760 374,512" fill="none" stroke="#171B24" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#blue-top)"/>
+<polygon points="234,264 650,512 234,760" fill="none" stroke="#171B24" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#white-bottom)"/>
+<polygon points="790,264 790,760 374,512" fill="none" stroke="#1F82F6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#blue-top)"/>
 </svg>
