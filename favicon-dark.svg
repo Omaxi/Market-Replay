@@ -1,8 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-<defs>
- <mask id="white-bottom" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="374" y1="512" x2="790" y2="760" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask>
- <mask id="blue-top" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="234" y1="264" x2="650" y2="512" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask>
-</defs>
-<polygon points="234,264 650,512 234,760" fill="none" stroke="#FFFFFF" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#white-bottom)"/>
-<polygon points="790,264 790,760 374,512" fill="none" stroke="#1F82F6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#blue-top)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Market Replay logo">
+  <defs>
+    <linearGradient id="mr-grad" gradientUnits="userSpaceOnUse" x1="72" y1="88" x2="432" y2="424">
+      <stop offset="0%" stop-color="#26D08A"/>
+      <stop offset="55%" stop-color="#0FA993"/>
+      <stop offset="100%" stop-color="#0B8F85"/>
+    </linearGradient>
+  </defs>
+  <path d="M 138.1 381.9 A 178 178 0 1 0 87 237.4" fill="none" stroke="url(#mr-grad)" stroke-width="38" stroke-linecap="butt"/>
+  <polygon points="34,232 140,232 84,314" fill="url(#mr-grad)"/>
+  <rect x="187" y="242" width="10" height="108" rx="2" fill="url(#mr-grad)"/>
+  <rect x="174" y="262" width="36" height="68" rx="3" fill="url(#mr-grad)"/>
+  <rect x="253" y="200" width="10" height="150" rx="2" fill="url(#mr-grad)"/>
+  <rect x="240" y="224" width="36" height="106" rx="3" fill="url(#mr-grad)"/>
+  <rect x="319" y="154" width="10" height="196" rx="2" fill="url(#mr-grad)"/>
+  <rect x="306" y="180" width="36" height="150" rx="3" fill="url(#mr-grad)"/>
 </svg>
