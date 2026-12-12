@@ -91,6 +91,7 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 #dsBody label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0;color:var(--mu)}
 #dsBody input[type=color]{width:42px;height:25px;padding:1px;border:1px solid var(--bd);background:var(--bg)}
 #dsBody input[type=range]{width:112px;padding:0}
+#dsBody input[type=number]{width:112px;min-width:0;box-sizing:border-box;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;text-align:right;font-variant-numeric:tabular-nums}
 #dsBody select{width:112px}
 #dsBody .dsval{min-width:34px;text-align:right;color:var(--tx)}
 #dsBody .dsrow{display:flex;gap:6px;margin-top:10px}
@@ -775,10 +776,10 @@ function openDrawingSettings(d,x,y){settingsDrawing=d;if(!d.style)d.style={color
  const st=d.style,body=$('#dsBody');body.innerHTML=`
  <label>Line color <input type="color" data-style="color" value="${st.color||'#3489c8'}"></label>
  <label>Opacity <input type="range" min="0" max="1" step=".05" data-style="opacity" value="${st.opacity??1}"><span class="dsval" data-val="opacity">${Math.round((st.opacity??1)*100)}%</span></label>
- <label>Line width <select data-style="width"><option value="1">1 px</option><option value="1.6">1.6 px</option><option value="1.5">1.5 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option><option value="5">5 px</option></select></label>
+ <label>Line width <input type="number" data-style="width" min="0.1" max="20" step="0.1" inputmode="decimal" value="${st.width||1.6}" aria-label="Line width in pixels"></label>
  <label>Line style <select data-style="lineStyle"><option value="connected">Connected</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></label>
  <label>Outline color <input type="color" data-style="outline" value="${st.outline||st.color||'#3489c8'}"></label>
- <label>Outline width <select data-style="outlineWidth"><option value="1">1 px</option><option value="1.5">1.5 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option><option value="5">5 px</option></select></label>
+ <label>Outline width <input type="number" data-style="outlineWidth" min="0.1" max="20" step="0.1" inputmode="decimal" value="${st.outlineWidth||st.width||1.6}" aria-label="Outline width in pixels"></label>
  <label>Fill color <input type="color" data-style="fill" value="${st.fill||st.color||'#3489c8'}"></label>
  <label>Fill opacity <input type="range" min="0" max="1" step=".05" data-style="fillOpacity" value="${st.fillOpacity??.15}"><span class="dsval" data-val="fillOpacity">${Math.round((st.fillOpacity??.15)*100)}%</span></label>
  <div class="dsrow"><button type="button" id="dsReset">Reset</button><button type="button" id="dsDone">Done</button></div>`;
