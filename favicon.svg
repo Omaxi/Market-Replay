@@ -6,12 +6,14 @@
       <stop offset="100%" stop-color="#0B8F85"/>
     </linearGradient>
   </defs>
-  <path d="M 138.1 381.9 A 178 178 0 1 0 87 237.4" fill="none" stroke="url(#mr-grad)" stroke-width="38" stroke-linecap="butt"/>
-  <polygon points="34,232 140,232 84,314" fill="url(#mr-grad)"/>
-  <rect x="187" y="242" width="10" height="108" rx="2" fill="url(#mr-grad)"/>
-  <rect x="174" y="262" width="36" height="68" rx="3" fill="url(#mr-grad)"/>
-  <rect x="253" y="200" width="10" height="150" rx="2" fill="url(#mr-grad)"/>
-  <rect x="240" y="224" width="36" height="106" rx="3" fill="url(#mr-grad)"/>
-  <rect x="319" y="154" width="10" height="196" rx="2" fill="url(#mr-grad)"/>
-  <rect x="306" y="180" width="36" height="150" rx="3" fill="url(#mr-grad)"/>
+  <g transform="translate(38.4 38.4) scale(0.85)">
+    <path d="M 138.1 381.9 A 178 178 0 1 0 87 237.4" fill="none" stroke="url(#mr-grad)" stroke-width="38" stroke-linecap="butt"/>
+    <polygon points="34,232 140,232 84,314" fill="url(#mr-grad)"/>
+    <rect x="187" y="242" width="10" height="108" rx="2" fill="url(#mr-grad)"/>
+    <rect x="174" y="262" width="36" height="68" rx="3" fill="url(#mr-grad)"/>
+    <rect x="253" y="200" width="10" height="150" rx="2" fill="url(#mr-grad)"/>
+    <rect x="240" y="224" width="36" height="106" rx="3" fill="url(#mr-grad)"/>
+    <rect x="319" y="154" width="10" height="196" rx="2" fill="url(#mr-grad)"/>
+    <rect x="306" y="180" width="36" height="150" rx="3" fill="url(#mr-grad)"/>
+  </g>
 </svg>
