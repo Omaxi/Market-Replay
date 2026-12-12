@@ -1381,8 +1381,8 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
  };
  byId('riskNew').onclick=function(){playing=0;stopped=false;hide(riskModal);resetWizard();show(modal)};
  byId('riskSave').onclick=function(){
-  save();localStorage.setItem('cl_last_risk_report',JSON.stringify({config:config,risk:riskNow,trades:TR,init:acct.init,symbol:config.symbol}));
-  window.open('analytics.html','_blank');
+  save();const reportData={trades:TR,init:acct.init,symbol:config.symbol,theme:document.body.classList.contains('light')?'light':'dark'};localStorage.setItem('cl_last_risk_report',JSON.stringify({config:config,risk:riskNow,trades:TR,init:acct.init,symbol:config.symbol,theme:reportData.theme}));
+  window.open('analytics.html','CL:'+Date.now()+':'+encodeURIComponent(JSON.stringify(reportData)));
  };
  resetWizard();
 })();
@@ -1463,6 +1463,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   e.preventDefault();e.stopPropagation();
   document.body.classList.toggle('light');
   const light=document.body.classList.contains('light');
+  try{localStorage.setItem('mr-theme',light?'light':'dark')}catch(err){}
   button.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme');
   resetChartStyleToTheme();
  };
