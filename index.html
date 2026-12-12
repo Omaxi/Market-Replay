@@ -734,10 +734,10 @@ function drawD(d,s){
  if(d.k=='pos'){const x1=fx(d.t1),x2=fx(d.t2),ye=py(d.e),ys=py(d.s),yg=py(d.g),lg=d.g>d.e,rk=Math.abs(d.e-d.s),rr=Math.abs(d.g-d.e)/(rk||1);
   cx.globalAlpha=fillAlpha;cx.fillStyle='#2fb78a';cx.fillRect(x1,Math.min(ye,yg),x2-x1,Math.abs(yg-ye));cx.fillStyle='#df5965';cx.fillRect(x1,Math.min(ye,ys),x2-x1,Math.abs(ys-ye));cx.globalAlpha=alpha;
   line(x1,yg,x2,yg,'#2fb78a',width,dash);line(x1,ys,x2,ys,'#df5965',width,dash);line(x1,ye,x2,ye,color,width,dash);
-  const cxm=(x1+x2)/2,top=Math.min(yg,ys);cx.fillStyle=css('--tx');cx.font='13px sans-serif';cx.textAlign='center';cx.textBaseline='middle';
-  cx.fillText(`${lg?'Long':'Short'}  R:R ${rr.toFixed(2)}`,cxm,top-30);const riskPct=Math.max(.01,+($('#o-risk')?.value||1)),riskCash=(acct.bal||acct.init)*riskPct/100,sz=riskCash/((rk||1)*(acct.cs||1));cx.fillText(`Risk ${fmt(riskCash)} (${riskPct}%)  Size ${sz.toFixed(2)} lots`,cxm,top-12);
-  pill(`Target +${(Math.abs(d.g-d.e)/d.e*100).toFixed(2)}%`,cxm,(yg+ye)/2,'#2fb78a');pill(`Stop -${(rk/d.e*100).toFixed(2)}%`,cxm,(ys+ye)/2,'#df5965');
-  const bw=120,bh=28,by=ye-bh/2,bx=cxm-bw/2;cx.globalAlpha=1;cx.fillStyle='#3489c8';cx.beginPath();cx.roundRect(bx,by,bw,bh,6);cx.fill();cx.fillStyle='#fff';cx.font='600 12px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Place Order',cxm,ye);POS_BUTTONS.push({d,x1:bx,y1:by,x2:bx+bw,y2:by+bh});cx.restore();if(s){hnd(x2,ye);hnd(cxm,ys);hnd(cxm,yg)}return}
+  const cxm=(x1+x2)/2;
+  const hovered=!!(mouse&&mouse.x>=Math.min(x1,x2)&&mouse.x<=Math.max(x1,x2)&&mouse.y>=Math.min(yg,ys)&&mouse.y<=Math.max(yg,ys));
+  if(hovered){const bw=120,bh=28,by=ye-bh/2,bx=cxm-bw/2;cx.globalAlpha=1;cx.fillStyle='#3489c8';cx.beginPath();cx.roundRect(bx,by,bw,bh,6);cx.fill();cx.fillStyle='#fff';cx.font='600 12px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Place Order',cxm,ye);POS_BUTTONS.push({d,x1:bx,y1:by,x2:bx+bw,y2:by+bh})}
+  cx.restore();if(s){hnd(x2,ye);hnd(cxm,ys);hnd(cxm,yg)}return}
  const x1=fx(d.a.t),y1=py(d.a.p),x2=fx(d.b.t),y2=py(d.b.p);
  if(d.k=='trend')line(x1,y1,x2,y2,color,width,dash);
  else if(d.k=='fib'){const L=[0,.236,.382,.5,.618,.786,1];L.forEach(l=>{const p=d.b.p+(d.a.p-d.b.p)*l,y=py(p);line(Math.min(x1,x2),y,Math.max(x1,x2),y,color,width,dash);cx.fillStyle=color;cx.font='12px sans-serif';cx.textAlign='left';cx.textBaseline='bottom';cx.fillText(`${l} (${fp(p)})`,Math.min(x1,x2)+4,y-2)});line(x1,y1,x2,y2,color,width,dash)}
