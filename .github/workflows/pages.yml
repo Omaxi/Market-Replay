@@ -42,7 +42,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
-          cp index.html analytics.html indicators.js _site/
+          cp index.html analytics.html indicators.js favicon-light.svg favicon-dark.svg _site/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
