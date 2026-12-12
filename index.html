@@ -563,7 +563,7 @@ body.light .chart-setting-divider{background:var(--bd)}
 </div>
 <div id="riskStopModal" class="nb-overlay" aria-hidden="true">
  <div class="nb-dialog nb-report" role="dialog" aria-modal="true" aria-labelledby="riskTitle">
-  <div class="nb-head"><strong id="riskTitle">Account Breached</strong><button id="riskClose" type="button" aria-label="Close">×</button></div>
+  <div class="nb-head"><strong id="riskTitle">Account Breached</strong></div>
   <div class="nb-content"><div id="riskMessage">A configured drawdown limit has been breached.</div><div class="nb-report-stats"><div><small>Daily drawdown</small><strong id="riskDaily">—</strong></div><div><small>Maximum drawdown</small><strong id="riskMax">—</strong></div><div><small>Account balance</small><strong id="riskEquity">—</strong></div><div><small>Initial capital</small><strong id="riskCapital">—</strong></div></div><div class="nb-muted" id="riskDetail">Daily drawdown includes floating P&amp;L and is measured from the start-of-day equity.</div></div>
   <div class="nb-actions risk-actions"><button id="riskRetry" type="button">Retry same session</button><button id="riskNew" type="button">+ New session</button><button id="riskSave" class="primary" type="button">Show analytic reports</button></div>
  </div>
@@ -1371,7 +1371,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
  };
  byId('rpl').onclick=window.toggleReplay;
  byId('rst1').onclick=window.advanceOneBar;
- byId('riskClose').onclick=function(){hide(riskModal)};
+
  byId('riskRetry').onclick=function(){
   if(!config)return;
   playing=0;acc=0;acct.init=config.capital;acct.bal=config.capital;TR=[];OP=[];PO=[];tid=1;
