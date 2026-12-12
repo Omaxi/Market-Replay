@@ -722,14 +722,14 @@ function subPane(p,i0,i1,UP,DN,mu,gr){const k=p.k,mr=k.startsWith('mr_'),mk=mr?k
  if(k=='macd'){cx.fillStyle=Number.isFinite(I.macd.h[o])?(I.macd.h[o]>=0?UP:DN):mu;cx.fillText(f(I.macd.h[o]),x0,p.y+16);cx.fillStyle='#3489c8';cx.fillText(f(I.macd.m[o]),x0+55,p.y+16);cx.fillStyle='#d7a34a';cx.fillText(f(I.macd.s[o]),x0+115,p.y+16)}else{cx.fillStyle=k=='mr_rsi'?'#38bdf8':k=='mr_atr'?'#fb923c':k=='mr_adx'?'#c084fc':'#8b78c6';cx.fillText(f(get(o)),x0,p.y+16)}}
 // ---------- drawings
 const snap=m=>{let p=yp(m.y);if(mag&&m.i>=0&&m.i<N){const b=D[m.i];p=[b.o,b.h,b.l,b.c].reduce((a,c)=>Math.abs(c-p)<Math.abs(a-p)?c:a)}return p};
-const mkD=(k,a,b)=>({k,a,b,style:{color:'#3489c8',opacity:1,width:1.6,outline:'#3489c8',outlineWidth:1.6,fill:'#3489c8',fillOpacity:.15}}),RISK=1000,TWO=['trend','rect','fib','meas'];
+const mkD=(k,a,b)=>({k,a,b,style:{color:'#3489c8',opacity:1,width:1.6,lineStyle:'connected',outline:'#3489c8',outlineWidth:1.6,fill:'#3489c8',fillOpacity:.15}}),RISK=1000,TWO=['trend','rect','fib','meas'];
 function drawD(d,s){
- const BL='#3489c8',st=d.style||{},color=st.color||BL,width=Math.max(.5,+st.width||1.6),alpha=Math.max(0,Math.min(1,st.opacity==null?1:+st.opacity)),fill=st.fill||color,fillAlpha=Math.max(0,Math.min(1,st.fillOpacity==null?.15:+st.fillOpacity)),outline=st.outline||color,outlineWidth=Math.max(.5,+st.outlineWidth||width);
+ const BL='#3489c8',st=d.style||{},color=st.color||BL,width=Math.max(.5,+st.width||1.6),dash=st.lineStyle==='dashed'?[7,5]:st.lineStyle==='dotted'?[1,4]:[],alpha=Math.max(0,Math.min(1,st.opacity==null?1:+st.opacity)),fill=st.fill||color,fillAlpha=Math.max(0,Math.min(1,st.fillOpacity==null?.15:+st.fillOpacity)),outline=st.outline||color,outlineWidth=Math.max(.5,+st.outlineWidth||width);
  cx.save();cx.globalAlpha=alpha;
- if(d.k=='h'||d.k=='hray'){line(d.k=='hray'?fx(d.a.t):0,py(d.a.p),PW,py(d.a.p),color,width);cx.restore();if(s)hnd(d.k=='hray'?fx(d.a.t):0,py(d.a.p));return}
- if(d.k=='vline'){const x=fx(d.a.t);line(x,0,x,H-TX,color,width);cx.restore();if(s)hnd(x,py(d.a.p));return}
+ if(d.k=='h'||d.k=='hray'){line(d.k=='hray'?fx(d.a.t):0,py(d.a.p),PW,py(d.a.p),color,width,dash);cx.restore();if(s)hnd(d.k=='hray'?fx(d.a.t):0,py(d.a.p));return}
+ if(d.k=='vline'){const x=fx(d.a.t);line(x,0,x,H-TX,color,width,dash);cx.restore();if(s)hnd(x,py(d.a.p));return}
  if(d.k=='text'){const fs=Math.max(8,Math.min(72,+st.fontSize||14));cx.fillStyle=st.color||color;cx.font=`${st.italic?'italic ':''}${st.bold?'700':'400'} ${fs}px sans-serif`;cx.textAlign='left';cx.textBaseline='middle';cx.fillText(d.txt||'',fx(d.a.t),py(d.a.p));cx.restore();if(s)hnd(fx(d.a.t),py(d.a.p));return}
- if(d.k=='pen'){const pts=d.points||[];if(pts.length){cx.beginPath();const firstX=fx(pts[0].t),firstY=py(pts[0].p);cx.moveTo(firstX,firstY);if(pts.length===1){cx.arc(firstX,firstY,Math.max(.6,width/2),0,Math.PI*2)}else{for(let i=1;i<pts.length;i++){const prev=pts[i-1],cur=pts[i],px=fx(prev.t),pyv=py(prev.p),x=fx(cur.t),y=py(cur.p),mx=(px+x)/2,my=(pyv+y)/2;if(i===1)cx.lineTo(mx,my);else cx.quadraticCurveTo(px,pyv,mx,my)}const last=pts[pts.length-1];cx.lineTo(fx(last.t),py(last.p))}cx.strokeStyle=color;cx.lineWidth=width;cx.lineCap='round';cx.lineJoin='round';cx.stroke()}cx.restore();if(s&&pts.length)hnd(fx(pts[0].t),py(pts[0].p));return}
+ if(d.k=='pen'){const pts=d.points||[];if(pts.length){cx.beginPath();const firstX=fx(pts[0].t),firstY=py(pts[0].p);cx.moveTo(firstX,firstY);if(pts.length===1){cx.arc(firstX,firstY,Math.max(.6,width/2),0,Math.PI*2)}else{for(let i=1;i<pts.length;i++){const prev=pts[i-1],cur=pts[i],px=fx(prev.t),pyv=py(prev.p),x=fx(cur.t),y=py(cur.p),mx=(px+x)/2,my=(pyv+y)/2;if(i===1)cx.lineTo(mx,my);else cx.quadraticCurveTo(px,pyv,mx,my)}const last=pts[pts.length-1];cx.lineTo(fx(last.t),py(last.p))}cx.strokeStyle=color;cx.lineWidth=width;cx.lineCap='round';cx.lineJoin='round';cx.setLineDash(dash);cx.stroke();cx.setLineDash([])}cx.restore();if(s&&pts.length)hnd(fx(pts[0].t),py(pts[0].p));return}
  if(d.k=='pos'){const x1=fx(d.t1),x2=fx(d.t2),ye=py(d.e),ys=py(d.s),yg=py(d.g),lg=d.g>d.e,rk=Math.abs(d.e-d.s),rr=Math.abs(d.g-d.e)/(rk||1);
   cx.globalAlpha=fillAlpha;cx.fillStyle='#2fb78a';cx.fillRect(x1,Math.min(ye,yg),x2-x1,Math.abs(yg-ye));cx.fillStyle='#df5965';cx.fillRect(x1,Math.min(ye,ys),x2-x1,Math.abs(ys-ye));cx.globalAlpha=alpha;
   line(x1,yg,x2,yg,'#2fb78a',width);line(x1,ys,x2,ys,'#df5965',width);line(x1,ye,x2,ye,color,width);
@@ -738,14 +738,14 @@ function drawD(d,s){
   pill(`Target +${(Math.abs(d.g-d.e)/d.e*100).toFixed(2)}%`,cxm,(yg+ye)/2,'#2fb78a');pill(`Stop -${(rk/d.e*100).toFixed(2)}%`,cxm,(ys+ye)/2,'#df5965');
   const bw=120,bh=28,by=ye-bh/2,bx=cxm-bw/2;cx.globalAlpha=1;cx.fillStyle='#3489c8';cx.beginPath();cx.roundRect(bx,by,bw,bh,6);cx.fill();cx.fillStyle='#fff';cx.font='600 12px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Place Order',cxm,ye);POS_BUTTONS.push({d,x1:bx,y1:by,x2:bx+bw,y2:by+bh});cx.restore();if(s){hnd(x2,ye);hnd(cxm,ys);hnd(cxm,yg)}return}
  const x1=fx(d.a.t),y1=py(d.a.p),x2=fx(d.b.t),y2=py(d.b.p);
- if(d.k=='trend')line(x1,y1,x2,y2,color,width);
- else if(d.k=='fib'){const L=[0,.236,.382,.5,.618,.786,1];L.forEach(l=>{const p=d.b.p+(d.a.p-d.b.p)*l,y=py(p);line(Math.min(x1,x2),y,Math.max(x1,x2),y,color,width);cx.fillStyle=color;cx.font='12px sans-serif';cx.textAlign='left';cx.textBaseline='bottom';cx.fillText(`${l} (${fp(p)})`,Math.min(x1,x2)+4,y-2)});line(x1,y1,x2,y2,color,width,[4,4])}
- else if(d.k=='meas'){const up=d.b.p>=d.a.p,df=d.b.p-d.a.p;cx.globalAlpha=fillAlpha;cx.fillStyle=fill;cx.fillRect(x1,y1,x2-x1,y2-y1);cx.globalAlpha=alpha;line(x1,y1,x2,y2,outline,outlineWidth);pill(`${df>=0?'+':''}${fp(df)} (${(df/d.a.p*100).toFixed(2)}%)  ${Math.round((d.b.t-d.a.t)/iv())} bars`,(x1+x2)/2,up?Math.min(y1,y2)-18:Math.max(y1,y2)+18,color)}
- else{cx.globalAlpha=fillAlpha;cx.fillStyle=fill;cx.fillRect(x1,y1,x2-x1,y2-y1);cx.globalAlpha=alpha;cx.strokeStyle=outline;cx.lineWidth=outlineWidth;cx.strokeRect(x1,y1,x2-x1,y2-y1)}
+ if(d.k=='trend')line(x1,y1,x2,y2,color,width,dash);
+ else if(d.k=='fib'){const L=[0,.236,.382,.5,.618,.786,1];L.forEach(l=>{const p=d.b.p+(d.a.p-d.b.p)*l,y=py(p);line(Math.min(x1,x2),y,Math.max(x1,x2),y,color,width,dash);cx.fillStyle=color;cx.font='12px sans-serif';cx.textAlign='left';cx.textBaseline='bottom';cx.fillText(`${l} (${fp(p)})`,Math.min(x1,x2)+4,y-2)});line(x1,y1,x2,y2,color,width,dash)}
+ else if(d.k=='meas'){const up=d.b.p>=d.a.p,df=d.b.p-d.a.p;cx.globalAlpha=fillAlpha;cx.fillStyle=fill;cx.fillRect(x1,y1,x2-x1,y2-y1);cx.globalAlpha=alpha;line(x1,y1,x2,y2,outline,outlineWidth,dash);pill(`${df>=0?'+':''}${fp(df)} (${(df/d.a.p*100).toFixed(2)}%)  ${Math.round((d.b.t-d.a.t)/iv())} bars`,(x1+x2)/2,up?Math.min(y1,y2)-18:Math.max(y1,y2)+18,color)}
+ else{cx.globalAlpha=fillAlpha;cx.fillStyle=fill;cx.fillRect(x1,y1,x2-x1,y2-y1);cx.globalAlpha=alpha;cx.strokeStyle=outline;cx.lineWidth=outlineWidth;cx.setLineDash(dash);cx.strokeRect(x1,y1,x2-x1,y2-y1);cx.setLineDash([])}
  cx.restore();if(s){hnd(x1,y1);hnd(x2,y2)}
 }
 function hnd(x,y){cx.fillStyle=css('--bg');cx.strokeStyle='#3489c8';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,5,0,7);cx.fill();cx.stroke()}
-function newPos(t,p,lg){const r=p*.003;return{style:{color:'#3489c8',opacity:1,width:1.6,outline:'#3489c8',outlineWidth:1.6,fill:'#3489c8',fillOpacity:.15},k:'pos',t1:t,t2:t+iv()*22,e:p,s:lg?p-r:p+r,g:lg?p+2*r:p-2*r}}
+function newPos(t,p,lg){const r=p*.003;return{style:{color:'#3489c8',opacity:1,width:1.6,lineStyle:'connected',outline:'#3489c8',outlineWidth:1.6,fill:'#3489c8',fillOpacity:.15},k:'pos',t1:t,t2:t+iv()*22,e:p,s:lg?p-r:p+r,g:lg?p+2*r:p-2*r}}
 function hit(x,y){for(let j=dr.length-1;j>=0;j--){const d=dr[j],near=(a,b,r=7)=>Math.abs(a-x)<r&&Math.abs(b-y)<r;
   if(d.k=='h'){if(Math.abs(py(d.a.p)-y)<6)return{d,m:'m'}}
   else if(d.k=='hray'){if(x>=fx(d.a.t)-6&&Math.abs(py(d.a.p)-y)<6)return{d,m:'m'};if(Math.abs(fx(d.a.t)-x)<7&&Math.abs(py(d.a.p)-y)<10)return{d,m:'m'}}
@@ -771,21 +771,22 @@ function editDrawingText(d,isNew=false){
  overlay.querySelector('.mr-text-save').onclick=()=>{const value=input.value.trim();if(!value){input.focus();return}d.txt=value;st.color=color.value;st.fontSize=+size.value;st.bold=bold.getAttribute('aria-pressed')==='true';st.italic=italic.getAttribute('aria-pressed')==='true';d.style=st;sel=d;draw();close()};
  overlay.addEventListener('pointerdown',e=>{if(e.target===overlay)cancel()});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();overlay.querySelector('.mr-text-save').click()}if(e.key==='Escape'){e.preventDefault();cancel()}});requestAnimationFrame(()=>{input.focus();input.select()});
 }
-function openDrawingSettings(d,x,y){settingsDrawing=d;if(!d.style)d.style={color:'#3489c8',opacity:1,width:1.6,outline:'#3489c8',outlineWidth:1.6,fill:'#3489c8',fillOpacity:.15};
+function openDrawingSettings(d,x,y){settingsDrawing=d;if(!d.style)d.style={color:'#3489c8',opacity:1,width:1.6,lineStyle:'connected',outline:'#3489c8',outlineWidth:1.6,fill:'#3489c8',fillOpacity:.15};
  const st=d.style,body=$('#dsBody');body.innerHTML=`
  <label>Line color <input type="color" data-style="color" value="${st.color||'#3489c8'}"></label>
  <label>Opacity <input type="range" min="0" max="1" step=".05" data-style="opacity" value="${st.opacity??1}"><span class="dsval" data-val="opacity">${Math.round((st.opacity??1)*100)}%</span></label>
  <label>Line width <select data-style="width"><option value="1">1 px</option><option value="1.6">1.6 px</option><option value="1.5">1.5 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option><option value="5">5 px</option></select></label>
+ <label>Line style <select data-style="lineStyle"><option value="connected">Connected</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></label>
  <label>Outline color <input type="color" data-style="outline" value="${st.outline||st.color||'#3489c8'}"></label>
  <label>Outline width <select data-style="outlineWidth"><option value="1">1 px</option><option value="1.5">1.5 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option><option value="5">5 px</option></select></label>
  <label>Fill color <input type="color" data-style="fill" value="${st.fill||st.color||'#3489c8'}"></label>
  <label>Fill opacity <input type="range" min="0" max="1" step=".05" data-style="fillOpacity" value="${st.fillOpacity??.15}"><span class="dsval" data-val="fillOpacity">${Math.round((st.fillOpacity??.15)*100)}%</span></label>
  <div class="dsrow"><button type="button" id="dsReset">Reset</button><button type="button" id="dsDone">Done</button></div>`;
- body.querySelector('[data-style="width"]').value=String(st.width||1.6);body.querySelector('[data-style="outlineWidth"]').value=String(st.outlineWidth||st.width||1.6);
+ body.querySelector('[data-style="width"]').value=String(st.width||1.6);body.querySelector('[data-style="lineStyle"]').value=st.lineStyle||'connected';body.querySelector('[data-style="outlineWidth"]').value=String(st.outlineWidth||st.width||1.6);
  const panel=$('#drawSettings');panel.classList.add('open');panel.style.left=Math.max(6,Math.min(W-258,x))+'px';panel.style.top=Math.max(6,Math.min(H-330,y))+'px';
  body.oninput=e=>{const el=e.target,k=el.dataset.style;if(!k)return;st[k]=el.type=='range'?+el.value:el.type=='color'?el.value:+el.value;const v=body.querySelector('[data-val="'+k+'"]');if(v)v.textContent=Math.round(+el.value*100)+'%';draw()};
  body.onchange=e=>{const el=e.target,k=el.dataset.style;if(k){st[k]=el.type=='range'?+el.value:el.type=='color'?el.value:+el.value;draw()}};
- $('#dsReset').onclick=()=>{d.style={color:'#3489c8',opacity:1,width:1.6,outline:'#3489c8',outlineWidth:1.6,fill:'#3489c8',fillOpacity:.15};openDrawingSettings(d,+panel.style.left,+panel.style.top);draw()};
+ $('#dsReset').onclick=()=>{d.style={color:'#3489c8',opacity:1,width:1.6,lineStyle:'connected',outline:'#3489c8',outlineWidth:1.6,fill:'#3489c8',fillOpacity:.15};openDrawingSettings(d,+panel.style.left,+panel.style.top);draw()};
  $('#dsDone').onclick=()=>panel.classList.remove('open');
 }
 $('#dsClose').onclick=()=>$('#drawSettings').classList.remove('open');
