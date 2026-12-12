@@ -466,7 +466,55 @@ body.light #dsHead,
 body.light .nb-head{background:var(--hv);color:var(--tx)}
 body.light .chart-settings-footer button{background:var(--hv)}
 body.light .chart-setting-divider{background:var(--bd)}
-</style><style id="mr-logo-size-fix">/* Compact the page and workspace marks while keeping the full replay symbol visible. */#landing .landing-brand>.mr-brand-mark{display:block;width:40px!important;height:40px!important;min-width:40px;min-height:40px;flex:0 0 40px;object-fit:contain;overflow:visible}#top #app-name>.mr-brand-mark{display:block;width:34px!important;height:34px!important;min-width:34px;min-height:34px;flex:0 0 34px;object-fit:contain;overflow:visible}#app-name{display:flex;align-items:center;gap:9px}#app-name>span{display:block;line-height:1.2}</style></head><body class="light">
+</style><style id="mr-logo-size-fix">/* Compact the page and workspace marks while keeping the full replay symbol visible. */#landing .landing-brand>.mr-brand-mark{display:block;width:40px!important;height:40px!important;min-width:40px;min-height:40px;flex:0 0 40px;object-fit:contain;overflow:visible}#top #app-name>.mr-brand-mark{display:block;width:34px!important;height:34px!important;min-width:34px;min-height:34px;flex:0 0 34px;object-fit:contain;overflow:visible}#app-name{display:flex;align-items:center;gap:9px}#app-name>span{display:block;line-height:1.2}</style>
+<style id="mr-checkbox-theme-fix">
+/* Keep native controls aligned with the active Market Replay theme. */
+:root{color-scheme:dark}
+body.light{color-scheme:light}
+.order-dialog .order-check>input{
+  appearance:none;
+  -webkit-appearance:none;
+  display:grid;
+  place-content:center;
+  width:16px;
+  height:16px;
+  flex:0 0 16px;
+  margin:2px 0 0;
+  padding:0;
+  border:1px solid var(--mu);
+  border-radius:3px;
+  background:var(--pn);
+  color:#fff;
+  accent-color:var(--accent);
+  cursor:pointer;
+}
+.order-dialog .order-check>input:checked{
+  background:var(--accent);
+  border-color:var(--accent);
+}
+.order-dialog .order-check>input:checked::before{
+  content:"";
+  width:8px;
+  height:5px;
+  border:solid #fff;
+  border-width:0 0 2px 2px;
+  transform:rotate(-45deg) translate(1px,-1px);
+}
+.order-dialog .order-check>input:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+body.light .order-dialog .order-check>input{
+  background:#fff;
+  border-color:var(--bd);
+  color:#fff;
+}
+body.light .order-dialog .order-check>input:checked{
+  background:var(--accent);
+  border-color:var(--accent);
+}
+</style>
+</head><body class="light">
 <main id="landing" aria-label="Market Replay home">
  <nav class="landing-nav"><div class="landing-brand"><img class="mr-brand-mark" src="./market-replay-logo.png?v=11" alt="" width="40" height="40" decoding="async"><span>Market Replay</span></div><div class="landing-nav-note">A focused workspace for historical market practice</div></nav>
  <section class="landing-hero">
