@@ -145,6 +145,42 @@ html:not(.light) .calendar-day{background:#1a202c;border-color:var(--border)}
 html:not(.light) .calendar-day.empty{background:transparent;border-color:transparent}
 html:not(.light) button:hover{background:#252d3b}
 </style>
+
+<style id="mr-calendar-full-cell-colors">
+/* The complete day tile communicates the realized daily result. */
+html:not(.light) .calendar-day.profit{
+  background:#176b53 !important;
+  border-color:#279b79 !important;
+}
+html:not(.light) .calendar-day.loss{
+  background:#762f3d !important;
+  border-color:#b94c60 !important;
+}
+html:not(.light) .calendar-day.profit .day-number,
+html:not(.light) .calendar-day.profit .day-count,
+html:not(.light) .calendar-day.loss .day-number,
+html:not(.light) .calendar-day.loss .day-count{
+  color:rgba(255,255,255,.82) !important;
+}
+html:not(.light) .calendar-day.profit .day-pnl,
+html:not(.light) .calendar-day.loss .day-pnl{
+  color:#fff !important;
+}
+html.light .calendar-day.profit{
+  background:#bcebdc !important;
+  border-color:#69c5a5 !important;
+}
+html.light .calendar-day.loss{
+  background:#f7c6cf !important;
+  border-color:#e58b9b !important;
+}
+html.light .calendar-day.profit .day-number,
+html.light .calendar-day.profit .day-count{color:#155b46 !important}
+html.light .calendar-day.loss .day-number,
+html.light .calendar-day.loss .day-count{color:#762b3a !important}
+html.light .calendar-day.profit .day-pnl{color:#075c43 !important}
+html.light .calendar-day.loss .day-pnl{color:#8d263a !important}
+</style>
 </head>
 <body>
 <main>
