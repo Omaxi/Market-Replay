@@ -183,8 +183,9 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 .nb-report-stats small{display:block;color:var(--mu);margin-bottom:4px}
 @media(max-width:650px){.nb-upload-grid,.nb-fields{grid-template-columns:1fr}.nb-info,.nb-capital-field{grid-column:auto}.nb-steps{padding-left:12px;padding-right:12px;font-size:11px}.nb-content{padding-left:14px;padding-right:14px}.nb-actions{padding-left:14px;padding-right:14px}}
 
-/* New Backtest modal — compact width sized to the actual form content */
-.nb-dialog:not(.nb-report){width:min(820px,calc(100vw - 32px));max-height:calc(100vh - 36px);overflow-y:auto}
+/* New Backtest modal — narrow, content-sized layout with balanced columns */
+.nb-dialog:not(.nb-report){width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 36px);overflow-y:auto}
+.nb-upload-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 .nb-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 .nb-head{padding:12px 20px}
 .nb-head strong{font-size:17px}
