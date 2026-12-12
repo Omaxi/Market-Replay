@@ -882,6 +882,8 @@ function applyOrderRR(){
 }
 function setPositionToolRR(d){
  const select=$('#o-rr');select.querySelectorAll('option[data-custom]').forEach(o=>o.remove());
+ let hasSaved=false;try{hasSaved=localStorage.getItem('mr-order-rr')!==null}catch(e){}
+ if(hasSaved){select.value=String(savedOrderRR());applyOrderRR();return}
  const risk=Math.abs(d.e-d.s),ratio=risk?Math.abs(d.g-d.e)/risk:NaN;
  if(Number.isFinite(ratio)&&ratio>=1&&ratio<=5){
   const rounded=Math.round(ratio);
