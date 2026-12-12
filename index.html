@@ -37,9 +37,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 #tp .bx{border-radius:9px;padding:11px;margin-bottom:10px}
 #tp .hd{font-size:13px}
 @media(max-width:900px){#tp{width:285px;min-width:270px}}
-.order-modal{display:none;position:fixed;inset:0;z-index:200;background:#05070bb8;align-items:center;justify-content:center;padding:18px}
+.order-modal{display:none;position:fixed;inset:0;z-index:200;background:#05070bb8;align-items:center;justify-content:center;padding:12px}
 .order-modal.open{display:flex}
-.order-dialog{width:min(430px,calc(100vw - 28px));max-height:calc(100vh - 36px);overflow:auto;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:0 22px 70px #0008}
+.order-dialog{width:min(620px,calc(100vw - 24px));max-height:none;overflow:visible;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:0 22px 70px #0008}
 .order-dialog-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid var(--bd)}
 .order-dialog-head #orderClose{width:32px;height:32px;justify-content:center;border:1px solid var(--bd);border-radius:8px;color:var(--mu)}
 .order-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 11px;margin-bottom:14px;background:var(--hv);border:1px solid var(--bd);border-radius:9px;font-size:12px;color:var(--mu)}
@@ -48,16 +48,21 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .order-dialog label{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:12px 0 8px;color:var(--mu);font-size:12px}
 .order-dialog input{width:100%;height:39px;padding:8px 10px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:7px;font:inherit;font-variant-numeric:tabular-nums}
 .order-dialog input:disabled{opacity:.65;background:var(--hv)}
-.order-dialog .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.order-dialog .order-rr-field{margin-top:13px}
+.order-dialog .field-grid,.order-dialog .order-price-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.order-dialog .order-price-grid #o-t-label{grid-column:1/-1}
+.order-dialog .order-rr-field{margin-top:9px}
 .order-dialog #o-rr{width:100%;height:39px;padding:8px 10px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:7px;font:inherit}
-.order-management{margin-top:15px;padding:12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg)}
-.order-management-title{margin-bottom:9px;color:var(--tx);font-size:12px;font-weight:700}
-.order-dialog .order-check{display:flex;flex-direction:row;align-items:flex-start;gap:9px;margin:10px 0 0;color:var(--tx);cursor:pointer}
-.order-dialog .order-check input{width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;accent-color:var(--accent)}
-.order-dialog .order-check span{display:flex;flex-direction:column;gap:3px}
+.order-management{margin-top:10px;padding:11px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg)}
+.order-management-title{margin-bottom:8px;color:var(--tx);font-size:12px;font-weight:700}
+.order-management-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.order-dialog .order-check{display:flex;flex-direction:row;align-items:flex-start;gap:8px;margin:0;padding:9px;border:1px solid var(--bd);border-radius:8px;color:var(--tx);cursor:pointer;min-width:0}
+.order-dialog .order-check>input{width:16px;height:16px;flex:0 0 16px;margin:2px 0 0;accent-color:var(--accent)}
+.order-dialog .order-check>span{display:flex;flex-direction:column;gap:4px;min-width:0}
 .order-dialog .order-check b{font-size:12px;font-weight:600;color:var(--tx)}
 .order-dialog .order-check small{font-size:11px;line-height:1.35;color:var(--mu)}
+.order-trigger-row{display:flex;align-items:center;gap:6px;color:var(--mu);font-size:11px}
+.order-dialog .order-trigger-row input{width:68px;height:29px;padding:4px 6px;font-size:12px;text-align:right}
+@media(max-width:560px){.order-dialog{padding:13px}.order-management-grid{grid-template-columns:1fr}.order-dialog .order-check{padding:7px}.order-dialog .bs{margin-top:9px}.order-dialog label{margin:8px 0 6px}}
 
 .order-status{min-height:20px;margin:12px 0 4px;color:var(--warn);font-size:12px;line-height:1.45}.order-status:empty{display:none}
 .order-dialog .bs{display:flex;gap:8px;margin-top:14px}
@@ -509,13 +514,13 @@ body.light .chart-setting-divider{background:var(--bd)}
   <div class="order-meta"><span id="order-side-badge">LONG</span><span>Detected order type: <b id="order-type-display">MARKET</b></span></div>
   <div class="field-grid"><label>Risk %<input id="o-risk" type="number" min="0.01" max="100" step="0.1" value="1"></label><label>Position size (lots)<input id="o-l" type="number" min="0.01" step="0.01" value="0.10"></label></div>
   <label class="order-rr-field">Risk / Reward ratio<select id="o-rr"><option value="1">1 : 1</option><option value="2" selected>1 : 2</option><option value="3">1 : 3</option><option value="4">1 : 4</option><option value="5">1 : 5</option></select></label>
-  <label>Entry price<input id="o-p" placeholder="Market price" disabled></label>
-  <label>Stop loss<input id="o-s" placeholder="Stop-loss price"></label>
-  <label>Take profit<input id="o-t" placeholder="Take-profit price"></label>
+  <div class="order-price-grid"><label>Entry price<input id="o-p" placeholder="Market price" disabled></label><label>Stop loss<input id="o-s" placeholder="Stop-loss price"></label><label id="o-t-label">Take profit<input id="o-t" placeholder="Take-profit price"></label></div>
   <section class="order-management" aria-label="Trade management">
    <div class="order-management-title">Trade management</div>
-   <label class="order-check"><input id="o-be" type="checkbox" checked><span><b>Breakeven</b><small>Move stop loss to entry at 1 : 1R</small></span></label>
-   <label class="order-check"><input id="o-partial" type="checkbox" checked><span><b>Partial take profit</b><small>Close 50% of the position at 1 : 2R</small></span></label>
+   <div class="order-management-grid">
+    <label class="order-check"><input id="o-be" type="checkbox"><span><b>Breakeven</b><span class="order-trigger-row">Move SL at <input id="o-be-r" type="number" min="0.1" max="100" step="0.1" value="1" aria-label="Breakeven trigger in R"> R</span></span></label>
+    <label class="order-check"><input id="o-partial" type="checkbox"><span><b>Partial take profit</b><span class="order-trigger-row">Close 50% at <input id="o-partial-r" type="number" min="0.1" max="100" step="0.1" value="2" aria-label="Partial take profit trigger in R"> R</span></span></label>
+   </div>
   </section>
   <div id="tm" role="status" class="order-status"></div>
   <div class="bs"><button id="bbuy" type="button">BUY / LONG</button><button id="bsell" type="button">SELL / SHORT</button></div>
@@ -833,11 +838,12 @@ function engine(b){let ch=0;
   if(stopHit){closePos(p,buy?Math.min(p.sl,b.o):Math.max(p.sl,b.o),b.t,p.beMoved?'BE':'SL');ch=1;continue}
   const risk=Number(p.initialRisk)||0;
   const tpHit=p.tp!=null&&(buy?b.h>=p.tp:b.l<=p.tp);
-  const partialPrice=p.entry+(buy?1:-1)*risk*2;
+  const partialR=Number(p.partialR)||2,breakevenR=Number(p.breakevenR)||1;
+  const partialPrice=p.entry+(buy?1:-1)*risk*partialR;
   const partialHit=!!(p.partialEnabled&&!p.partialTaken&&risk>0&&(buy?b.h>=partialPrice:b.l<=partialPrice));
   const tpDistance=p.tp==null?Infinity:Math.abs(p.tp-p.entry);
-  if(tpHit&&(!partialHit||tpDistance<=risk*2)){closePos(p,p.tp,b.t,'TP');ch=1;continue}
-  if(p.breakevenEnabled&&!p.beMoved&&risk>0&&(buy?b.h>=p.entry+risk:b.l<=p.entry-risk)){
+  if(tpHit&&(!partialHit||tpDistance<=risk*partialR)){closePos(p,p.tp,b.t,'TP');ch=1;continue}
+  if(p.breakevenEnabled&&!p.beMoved&&risk>0&&(buy?b.h>=p.entry+risk*breakevenR:b.l<=p.entry-risk*breakevenR)){
    p.sl=p.entry;p.beMoved=true;ch=1;
    if(buy?b.l<=p.entry:b.h>=p.entry){closePos(p,p.entry,b.t,'BE');ch=1;continue}
   }
@@ -846,12 +852,12 @@ function engine(b){let ch=0;
  }
  if(ch)rl()}
 function openPos(side,lots,entry,t,sl,tp,management){
- const m=management||{breakeven:true,partial:true},risk=sl==null?0:Math.abs(entry-sl);
- OP.push({id:tid++,side,lots,entry,t,sl,tp,initialRisk:risk,breakevenEnabled:m.breakeven!==false,partialEnabled:m.partial!==false,beMoved:false,partialTaken:false});rl();save()}
+ const m=management||{breakeven:false,partial:false,breakevenR:1,partialR:2},risk=sl==null?0:Math.abs(entry-sl);
+ OP.push({id:tid++,side,lots,entry,t,sl,tp,initialRisk:risk,breakevenEnabled:m.breakeven===true,partialEnabled:m.partial===true,breakevenR:Number(m.breakevenR)||1,partialR:Number(m.partialR)||2,beMoved:false,partialTaken:false});rl();save()}
 function closePartial(p,x,t){
  const lots=Math.round(p.lots*.5*1e8)/1e8;if(!(lots>0)||lots>=p.lots)return;
  const pnl=(p.side=='BUY'?x-p.entry:p.entry-x)*lots*acct.cs;acct.bal+=pnl;p.lots=Math.round((p.lots-lots)*1e8)/1e8;p.partialTaken=true;
- TR.push({id:p.id,side:p.side,lots,entry:p.entry,exit:x,t0:p.t,t1:t,pnl,why:'Partial TP (2R)',sl:p.sl,tp:p.tp});rl();save()}
+ TR.push({id:p.id,side:p.side,lots,entry:p.entry,exit:x,t0:p.t,t1:t,pnl,why:'Partial TP ('+(Number(p.partialR)||2)+'R)',sl:p.sl,tp:p.tp});rl();save()}
 function closePos(p,x,t,why){const pnl=(p.side=='BUY'?x-p.entry:p.entry-x)*p.lots*acct.cs;acct.bal+=pnl;
  TR.push({id:p.id,side:p.side,lots:p.lots,entry:p.entry,exit:x,t0:p.t,t1:t,pnl,why,sl:p.sl,tp:p.tp});OP=OP.filter(o=>o!=p);rl();save()}
 const closeRef=l=>{const b=raw[Rr-1];if(l.pos)closePos(l.ref,b.c,b.t,'Manual');else PO=PO.filter(o=>o!=l.ref);rl();draw()};
@@ -863,7 +869,10 @@ function order(side){if(!rep)return msg('Press Replay and pick a start bar first
  if(!(lots>0))return msg('Enter a valid lot size');if(!(px>0))return msg('Enter the entry price');
  if(ty=='LIMIT'&&(buy?px>=c:px<=c))return msg(`Limit ${side} must be ${buy?'below':'above'} ${fp(c)}`); if(ty=='STOP'&&(buy?px<=c:px>=c))return msg(`Stop ${side} must be ${buy?'above':'below'} ${fp(c)}`);
  if((sl!=null&&(buy?sl>=px:sl<=px))||(tp!=null&&(buy?tp<=px:tp>=px)))return msg('Stop loss / take profit are on the wrong side');
- const management={breakeven:$('#o-be').checked,partial:$('#o-partial').checked};
+ const breakevenR=Number($('#o-be-r').value),partialR=Number($('#o-partial-r').value);
+ if($('#o-be').checked&&(!Number.isFinite(breakevenR)||breakevenR<=0))return msg('Enter a valid breakeven trigger greater than 0R');
+ if($('#o-partial').checked&&(!Number.isFinite(partialR)||partialR<=0))return msg('Enter a valid partial take-profit trigger greater than 0R');
+ const management={breakeven:$('#o-be').checked,partial:$('#o-partial').checked,breakevenR:breakevenR||1,partialR:partialR||2};
  msg('');if(ty=='MARKET')openPos(side,lots,c,raw[Rr-1].t,sl,tp,management);else{PO.push({id:tid++,side,type:ty,lots,price:px,sl,tp,management});rl()}positionToolSide=null;activePositionTool=null;updateSideButtons();closeOrderModal();draw()}
 const msg=t=>{$('#tm').textContent=t};let ty='MARKET';
 function updateSideButtons(){const buyBlocked=positionToolSide==='SELL',sellBlocked=positionToolSide==='BUY';$('#bbuy').disabled=buyBlocked;$('#bsell').disabled=sellBlocked;$('#bbuy').title=buyBlocked?'Disabled for this Short setup':'';$('#bsell').title=sellBlocked?'Disabled for this Long setup':''}
@@ -902,7 +911,8 @@ function preparePositionOrder(d){
  $('#o-s').value=fp(d.s);$('#o-t').value=fp(d.g);
  $('#o-l').value=suggestedLots(d.e,d.s).toFixed(2);
  setPositionToolRR(d);
- try{const saved=JSON.parse(localStorage.getItem('mr-order-management')||'null');$('#o-be').checked=saved?.breakeven!==false;$('#o-partial').checked=saved?.partial!==false}catch(e){$('#o-be').checked=true;$('#o-partial').checked=true}
+ $('#o-be').checked=false;$('#o-partial').checked=false;
+ try{const saved=JSON.parse(localStorage.getItem('mr-order-management')||'null');$('#o-be-r').value=Number.isFinite(Number(saved?.breakevenR))&&Number(saved.breakevenR)>0?Number(saved.breakevenR):1;$('#o-partial-r').value=Number.isFinite(Number(saved?.partialR))&&Number(saved.partialR)>0?Number(saved.partialR):2}catch(e){$('#o-be-r').value=1;$('#o-partial-r').value=2}
  updateSideButtons();msg('');openOrderModal();draw()
 }
 function exitReplay(){if(!rep)return;const b=raw[Rr-1];OP.slice().forEach(p=>closePos(p,b.c,b.t,'Manual'));PO=[];rep=0;playing=0;Rr=0;pick=0;$('#pk').style.display='none';document.body.classList.remove('rep');setTF(tf);rl()}
@@ -1083,7 +1093,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#orderModal').cl
 $('#o-risk').oninput=()=>{if(activePositionTool)$('#o-l').value=suggestedLots(activePositionTool.e,activePositionTool.s).toFixed(2);draw()};
 $('#o-rr').onchange=()=>{if($('#o-rr').value!=='custom'){saveOrderRR($('#o-rr').value);applyOrderRR()}draw()};
 ['#o-p','#o-s'].forEach(id=>$(id).addEventListener('change',()=>{if($('#o-rr').value!=='custom')applyOrderRR()}));
-['#o-be','#o-partial'].forEach(id=>$(id).addEventListener('change',()=>{try{localStorage.setItem('mr-order-management',JSON.stringify({breakeven:$('#o-be').checked,partial:$('#o-partial').checked}))}catch(e){}}));
+['#o-be-r','#o-partial-r'].forEach(id=>$(id).addEventListener('change',()=>{const be=Number($('#o-be-r').value),pt=Number($('#o-partial-r').value);if(be>0&&pt>0)try{localStorage.setItem('mr-order-management',JSON.stringify({breakevenR:be,partialR:pt}))}catch(e){}}));
 $('#o-risk').onchange=()=>{const v=Math.max(.01,Math.min(100,+$('#o-risk').value||1));$('#o-risk').value=v;if(activePositionTool)$('#o-l').value=suggestedLots(activePositionTool.e,activePositionTool.s).toFixed(2);draw()};
 $('#bbuy').onclick=()=>order('BUY');$('#bsell').onclick=()=>order('SELL');updateSideButtons();
 $('#cla').onclick=()=>{if(!rep)return;const b=raw[Rr-1];OP.slice().forEach(p=>closePos(p,b.c,b.t,'Manual'));draw()};
