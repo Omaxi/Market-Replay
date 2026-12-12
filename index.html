@@ -647,8 +647,13 @@ function draw(){dp=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight
   line(x,py(b.h),x,py(b.l),wick,1/dp);
   const top=Math.min(py(b.o),py(b.c)),bottom=Math.max(py(b.o),py(b.c));
   const y1=snapEdge(top),y2=Math.max(y1+1/dp,snapEdge(bottom)),left=snapEdge(x-bw/2),right=Math.max(left+1/dp,snapEdge(x+bw/2));
-  if(ctype=='hollow'&&u){cx.lineWidth=1/dp;cx.strokeStyle=wick;cx.strokeRect(left+0.5/dp,y1+0.5/dp,Math.max(0,right-left-1/dp),Math.max(0,y2-y1-1/dp))}
-  else{cx.fillStyle=col;cx.fillRect(left,y1,right-left,y2-y1);cx.lineWidth=1/dp;cx.strokeStyle=wick;cx.strokeRect(left+0.5/dp,y1+0.5/dp,Math.max(0,right-left-1/dp),Math.max(0,y2-y1-1/dp))}}
+  const x0=Math.round(left*dp),x1=Math.max(x0+1,Math.round(right*dp)),y0=Math.round(y1*dp),y1p=Math.max(y0+1,Math.round(y2*dp)),cw=(x1-x0)/dp,ch=(y1p-y0)/dp,border=1/dp;
+  if(!(ctype=='hollow'&&u)){cx.fillStyle=col;cx.fillRect(x0/dp,y0/dp,cw,ch)}
+  cx.fillStyle=wick;
+  cx.fillRect(x0/dp,y0/dp,cw,Math.min(border,ch));
+  if(ch>border)cx.fillRect(x0/dp,(y1p-1)/dp,cw,border);
+  cx.fillRect(x0/dp,y0/dp,Math.min(border,cw),ch);
+  if(cw>border)cx.fillRect((x1-1)/dp,y0/dp,border,ch);}
  else{cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),py(D[i].c));cx.strokeStyle='#3489c8';cx.lineWidth=2;cx.stroke();
   if(ctype=='area'){cx.lineTo(xOf(i1),M.h);cx.lineTo(xOf(i0),M.h);cx.globalAlpha=.15;cx.fillStyle='#3489c8';cx.fill();cx.globalAlpha=1}}
  // Indicators use the chart's real viewport edge so Ichimoku can project forward.
