@@ -186,7 +186,7 @@ var data=null;
 try{if(window.name.indexOf('CL:')===0){data=JSON.parse(decodeURIComponent(window.name.split(':')[2]));}}catch(e){}
 if(!data){try{data=JSON.parse(localStorage.getItem('cl_data')||'null');}catch(e){}}
 data=data||{trades:[],init:10000};
-if(data.theme==='light'){document.documentElement.classList.add('light');document.body.classList.add('light');}
+var reportTheme=data.theme; if(reportTheme!=='light'&&reportTheme!=='dark'){try{reportTheme=localStorage.getItem('mr-theme')||'dark'}catch(e){reportTheme='dark'}} if(reportTheme==='light'){document.documentElement.classList.add('light');document.body.classList.add('light');}
 var initial=Number(data.init)||10000;
 var trades=(Array.isArray(data.trades)?data.trades:[]).slice().sort(function(a,b){return Number(a.t1)-Number(b.t1);});
 var $=function(s){return document.querySelector(s);};
