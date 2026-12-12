@@ -727,6 +727,8 @@ function draw(){const dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clien
  if(mouse&&mouse.x<PW&&mouse.y<H-TX){line(mouse.x,0,mouse.x,H-TX,mu,1,[4,4]);line(0,mouse.y,PW,mouse.y,mu,1,[4,4]);
   const pn=P.find(p=>mouse.y>=p.y&&mouse.y<p.y+p.h);if(pn&&pn.k=='main')axLbl(fp(yp(mouse.y)),mouse.y,'#363a45');
   const t=ft(mouse.x),d=new Date(t*1e3);pill(`${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]} ${d.getUTCDate()} ${MN[d.getUTCMonth()]} '${String(d.getUTCFullYear()).slice(2)}  ${pd(d.getUTCHours())}:${pd(d.getUTCMinutes())}`,Math.max(80,Math.min(PW-80,mouse.x)),H-TX/2,'#363a45')}
+ // Render Place Order controls last so crosshair, price guides, grid and drawings cannot cover them.
+ POS_BUTTONS.forEach(b=>{cx.save();cx.globalAlpha=1;cx.fillStyle='#3489c8';cx.beginPath();cx.roundRect(b.x1,b.y1,b.x2-b.x1,b.y2-b.y1,6);cx.fill();cx.fillStyle='#fff';cx.font='600 12px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Place Order',b.x,b.y);cx.restore()});
 }
 function subPane(p,i0,i1,UP,DN,mu,gr){const k=p.k,mr=k.startsWith('mr_'),mk=mr?k.slice(3):'',md=window.MRIndicators?.latestData||{},get=i=>k=='macd'?I.macd.h[i]:k=='rsi'?I.rsi[i]:k=='vol'?D[i].v:md[mk]?.[i];let lo=Infinity,hi=-Infinity;
  const ex=i=>k=='macd'?[I.macd.m[i],I.macd.s[i],I.macd.h[i]]:[get(i)];for(let i=i0;i<=i1;i++)for(const v of ex(i)){if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
@@ -758,7 +760,7 @@ function drawD(d,s){
   line(x1,yg,x2,yg,'#2fb78a',width,dash);line(x1,ys,x2,ys,'#df5965',width,dash);line(x1,ye,x2,ye,color,width,dash);
   const cxm=(x1+x2)/2;
   const hovered=!!(mouse&&mouse.x>=Math.min(x1,x2)&&mouse.x<=Math.max(x1,x2)&&mouse.y>=Math.min(yg,ys)&&mouse.y<=Math.max(yg,ys));
-  if(hovered){const bw=120,bh=28,by=ye-bh/2,bx=cxm-bw/2;cx.globalAlpha=1;cx.fillStyle='#3489c8';cx.beginPath();cx.roundRect(bx,by,bw,bh,6);cx.fill();cx.fillStyle='#fff';cx.font='600 12px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Place Order',cxm,ye);POS_BUTTONS.push({d,x1:bx,y1:by,x2:bx+bw,y2:by+bh})}
+  if(hovered){const bw=120,bh=28,by=ye-bh/2,bx=cxm-bw/2;POS_BUTTONS.push({d,x:cxm,y:ye,x1:bx,y1:by,x2:bx+bw,y2:by+bh})}
   cx.restore();if(s){hnd(x2,ye);hnd(cxm,ys);hnd(cxm,yg)}return}
  const x1=fx(d.a.t),y1=py(d.a.p),x2=fx(d.b.t),y2=py(d.b.p);
  if(d.k=='trend')line(x1,y1,x2,y2,color,width,dash);
