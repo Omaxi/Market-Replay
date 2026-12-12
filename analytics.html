@@ -319,7 +319,10 @@ function renderCalendar(){
   if(day>=1&&day<=days){
    var key=monthKey+'-'+pad(day),has=Object.prototype.hasOwnProperty.call(byDate,key),value=has?byDate[key]:0;
    if(has)weekTotal+=value;
-   html+='<div class="calendar-day'+(has?(value>0?' profit':value<0?' loss':''):'')+(key===todayKey?' today':'')+'"><span class="day-number">'+day+'</span>'+
+   var tileStyle='';
+   if(has&&value>0) tileStyle=reportTheme==='light'?'background:#bcebdc!important;border-color:#69c5a5!important':'background:#176b53!important;border-color:#279b79!important';
+   else if(has&&value<0) tileStyle=reportTheme==='light'?'background:#f7c6cf!important;border-color:#e58b9b!important':'background:#762f3d!important;border-color:#b94c60!important';
+   html+='<div class="calendar-day'+(has?(value>0?' profit':value<0?' loss':''):'')+(key===todayKey?' today':'')+'"'+(tileStyle?' style="'+tileStyle+'"':'')+'><span class="day-number">'+day+'</span>'+
     (has?'<span class="day-pnl">'+signed(value)+'</span><span class="day-count">'+(dayCounts[key]||0)+' trade'+((dayCounts[key]||0)===1?'':'s')+'</span>':'')+'</div>';
   }else{
    html+='<div class="calendar-day empty"></div>';
