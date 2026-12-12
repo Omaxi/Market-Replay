@@ -82,76 +82,61 @@ th{color:#929292;font-weight:500;position:sticky;top:0;background:var(--panel)}
 @media(max-width:760px){body{padding:20px 12px 40px}.performance-grid{grid-template-columns:1fr}.side-stack{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none}.details-grid,.lower-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.kpi-grid{grid-template-columns:1fr}.side-stack{grid-template-columns:1fr}.results-table{grid-template-columns:1fr}h1{font-size:19px}}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.up{color:var(--green)!important}.dn{color:var(--red)!important}\n
-/* Analytics light theme — complete page palette */
-html.light{color-scheme:light;--bg:#f4f6fa;--panel:#ffffff;--border:#e2e7ef;--text:#182230;--muted:#697586;--green:#159b72;--red:#d94f61;--blue:#287fbd;--accent:#287fbd;--warn:#b98127;--info:#287fbd}
-html.light,*:root.light{scrollbar-color:#c2ccda #f4f6fa}
-html.light ::-webkit-scrollbar-track{background:#f4f6fa}
-html.light ::-webkit-scrollbar-thumb{background:#c2ccda;border-color:#f4f6fa}
-html.light ::-webkit-scrollbar-thumb:hover{background:#9eacc0}
-html.light ::-webkit-scrollbar-corner{background:#f4f6fa}
-html.light,html.light body{background:#f4f6fa;color:#182230}
+/* Phoenix Academy reference palette — light mode only */
+html.light{
+ color-scheme:light;
+ --bg:#ffffff;--panel:#ffffff;--border:#d1ceea;--text:#171b24;--muted:#6b7280;
+ --green:#0f9f78;--red:#e5485b;--blue:#4351e7;--accent:#4351e7;
+ --warn:#b7791f;--info:#4351e7;
+}
+html.light,*:root.light{scrollbar-color:#c9c7df #ffffff}
+html.light ::-webkit-scrollbar-track{background:#ffffff}
+html.light ::-webkit-scrollbar-thumb{background:#c9c7df;border-color:#ffffff}
+html.light ::-webkit-scrollbar-thumb:hover{background:#a7a3cf}
+html.light ::-webkit-scrollbar-corner{background:#ffffff}
+html.light,html.light body{background:#ffffff;color:#171b24}
 html.light body{background:var(--bg)}
-html.light .eyebrow{color:#758195}
-html.light h1,html.light h2,html.light .calendar-controls strong{color:#182230}
-html.light .sub{color:#748094}
-html.light .kpi,html.light .panel,html.light .side-stat,html.light .lower-grid section{background:#fff;border-color:#e2e7ef;box-shadow:0 1px 2px rgba(20,35,55,.035)}
-html.light .kpi span,html.light .side-stat span,html.light .kpi small,html.light .side-stat small{color:#748094}
-html.light .chart-heading{color:#748094}
-html.light .chart-heading strong{color:#182230}
-html.light .metric-row{border-bottom-color:#e8ecf2}
-html.light .metric-row span{color:#748094}
-html.light .metric-row b,html.light .calendar-summary b{color:#263445}
-html.light th,html.light td{border-bottom-color:#e6eaf0}
-html.light th{background:#f0f3f8;color:#637083}
-html.light td{color:#263445}
-html.light .calendar-summary{color:#748094}
-html.light .calendar-weekday{color:#718096}
-html.light .calendar-week-total{background:#eef2f7;border-color:#e0e6ee}
-html.light .calendar-week-total span{color:#718096}
-html.light .calendar-week-total strong{color:#263445}
-html.light .calendar-day{background:#f7f9fc;border-color:#e2e7ef}
+html.light .eyebrow{color:#6b7280}
+html.light h1,html.light h2,html.light .calendar-controls strong{color:#171b24}
+html.light .sub{color:#6b7280}
+html.light .kpi,html.light .panel,html.light .side-stat,html.light .lower-grid section{
+ background:#ffffff;border-color:#d1ceea;box-shadow:none;
+}
+html.light .kpi span,html.light .side-stat span,html.light .kpi small,html.light .side-stat small{color:#6b7280}
+html.light .chart-heading{color:#6b7280}
+html.light .chart-heading strong{color:#171b24}
+html.light .metric-row{border-bottom-color:#e5e7eb}
+html.light .metric-row span{color:#6b7280}
+html.light .metric-row b,html.light .calendar-summary b{color:#171b24}
+html.light th,html.light td{border-bottom-color:#e5e7eb}
+html.light th{background:#eef0f4;color:#6b7280}
+html.light td{color:#171b24}
+html.light .calendar-summary{color:#6b7280}
+html.light .calendar-weekday{color:#6b7280}
+html.light .calendar-week-total{background:#eef0f4;border-color:#d1ceea}
+html.light .calendar-week-total span{color:#6b7280}
+html.light .calendar-week-total strong{color:#171b24}
+html.light .calendar-day{background:#ffffff;border-color:#d1ceea}
 html.light .calendar-day.empty{background:transparent;border-color:transparent}
-html.light .calendar-day .day-number,html.light .calendar-day .day-count{color:#718096}
-html.light .calendar-day.profit{background:#e8f5ef;border-color:#c9e9da}
-html.light .calendar-day.loss{background:#fbecef;border-color:#f2d0d7}
+html.light .calendar-day .day-number,html.light .calendar-day .day-count{color:#6b7280}
+html.light .calendar-day.profit{background:#ffffff;border-color:#d1ceea}
+html.light .calendar-day.loss{background:#ffffff;border-color:#d1ceea}
 html.light .calendar-week-total strong.up,html.light .up{color:var(--green)!important}
 html.light .calendar-week-total strong.dn,html.light .dn{color:var(--red)!important}
-html.light button{background:#fff;color:#263445;border:1px solid #dce3ec}
-html.light button:hover{background:#f1f5f9;border-color:#cbd5e1}
-html.light button:disabled{background:#eef1f5;color:#a0a9b7;border-color:#e1e6ed}
-html.light .empty{color:#748094}
-html.light .scroller,html.light table{background:#fff}
-html.light .trade-head h2{color:#182230}
+html.light button{background:#ffffff;color:#171b24;border:1px solid #d1ceea}
+html.light button:hover{background:#edf2fe;border-color:#b8b5dc}
+html.light button:disabled{background:#eef0f4;color:#9ca3af;border-color:#e5e7eb}
+html.light .empty{color:#6b7280}
+html.light .scroller,html.light table{background:#ffffff}
+html.light .trade-head h2{color:#171b24}
 html.light canvas{background:transparent}
-body.light .eyebrow{color:#758195}
-body.light .calendar-day{background:#f7f9fc;border-color:#e2e7ef}
-body.light .calendar-day.profit{background:#e8f5ef;border-color:#c9e9da}
-body.light .calendar-day.loss{background:#fbecef;border-color:#f2d0d7}
+html.light,html.light body,body.light{background-color:#ffffff!important;color:#171b24!important}
+html.light{min-height:100%;color-scheme:light!important}
+html.light body{min-height:100vh;background-image:none!important}
+html.light body::before,html.light body::after{background:transparent!important}
+html.light main{background:transparent!important}
 
-/* Force the light palette onto the full document canvas, not only dashboard cards. */
-html.light,
-html.light body,
-body.light {
-  background-color:#f3f6fb !important;
-  color:#182230 !important;
-}
-html.light {
-  color-scheme:light !important;
-  min-height:100%;
-}
-html.light body {
-  min-height:100vh;
-  background-image:none !important;
-}
-html.light body::before,
-html.light body::after {
-  background:transparent !important;
-}
-html.light main {
-  background:transparent !important;
-}
-
-/* Reference-matched navy dark palette for the analytics surface */
+/* Dark palette remains unchanged. */
 html:not(.light) .metric-row{border-bottom-color:var(--border)}
 html:not(.light) th,html:not(.light) td{border-bottom-color:var(--border)}
 html:not(.light) .calendar-week-total{background:#202635}
@@ -344,7 +329,7 @@ function prep(canvas){
 }
 function drawArea(canvas,values,color,base,labels){
  if(!canvas||!values.length)return;
- var p=prep(canvas),ctx=p.ctx,w=p.w,h=p.h,padL=55,padR=14,padT=14,padB=26;var isLight=document.documentElement.classList.contains('light'),themeStyles=getComputedStyle(document.body),gridColor=isLight?'rgba(148,163,184,0.08)':(themeStyles.getPropertyValue('--border').trim()||'rgba(255,255,255,0.10)'),mutedColor=isLight?'#9aa6b5':(themeStyles.getPropertyValue('--muted').trim()||'#929292'),textColor=themeStyles.getPropertyValue('--text').trim()||'#e5e5e5';
+ var p=prep(canvas),ctx=p.ctx,w=p.w,h=p.h,padL=55,padR=14,padT=14,padB=26;var isLight=document.documentElement.classList.contains('light'),themeStyles=getComputedStyle(document.body),gridColor=isLight?'#e5e7eb':(themeStyles.getPropertyValue('--border').trim()||'rgba(255,255,255,0.10)'),mutedColor=isLight?'#6b7280':(themeStyles.getPropertyValue('--muted').trim()||'#929292'),textColor=themeStyles.getPropertyValue('--text').trim()||'#e5e5e5';
  var lo=Math.min.apply(null,values.concat([base])),hi=Math.max.apply(null,values.concat([base]));
  if(lo===hi){lo-=1;hi+=1;}
  var range=hi-lo;
@@ -352,7 +337,7 @@ function drawArea(canvas,values,color,base,labels){
  var Y=function(v){return padT+(h-padT-padB)*(hi-v)/range;};
  ctx.font='10px sans-serif';ctx.fillStyle=mutedColor;ctx.strokeStyle=gridColor;ctx.lineWidth=1;ctx.textAlign='right';
  for(var i=0;i<=4;i++){var v=lo+range*i/4,y=Y(v);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillText(Math.abs(v)>=10000?Math.round(v).toLocaleString('en-US'):v.toFixed(0),padL-7,y+3);}
- ctx.setLineDash([4,4]);ctx.strokeStyle=isLight?'rgba(148,163,184,0.18)':mutedColor;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,Y(base));ctx.lineTo(w-padR,Y(base));ctx.stroke();ctx.setLineDash([]);
+ ctx.setLineDash([4,4]);ctx.strokeStyle=isLight?'rgba(107,114,128,0.22)':mutedColor;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,Y(base));ctx.lineTo(w-padR,Y(base));ctx.stroke();ctx.setLineDash([]);
  var points=values.map(function(v,i){return {x:X(i),y:Y(v)};});
  function traceSmooth(){
   ctx.moveTo(points[0].x,points[0].y);

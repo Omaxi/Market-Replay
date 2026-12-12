@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Replay</title>
 <style>
 :root{--bg:#151923;--pn:#1b202c;--bd:#2b3242;--tx:#cbd1dc;--mu:#7f899b;--hv:#242c3b;--gr:#252d3b;--up:#35a889;--dn:#c85c6b;--accent:#3978d8;--warn:#c99a54;--info:#5a8fcf;--ok:#35a889;--danger:#c85c6b;--focus:#3978d8}
-body.light{--bg:#fff;--pn:#fff;--bd:#e0e3eb;--tx:#131722;--mu:#929292;--hv:#f0f3fa;--gr:#f0f3fa;--accent:#3489c8;--warn:#d7a34a;--info:#4a91c4;--ok:#2fb78a;--danger:#df5965;--up:#2fb78a;--dn:#df5965}
+body.light{color-scheme:light;--bg:#fff;--pn:#fff;--bd:#d1ceea;--tx:#171b24;--mu:#6b7280;--hv:#edf2fe;--gr:#e5e7eb;--accent:#4351e7;--warn:#b7791f;--info:#4351e7;--ok:#0f9f78;--danger:#e5485b;--up:#0f9f78;--dn:#e5485b}
 *{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:14px/1 -apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 #top{height:50px;display:flex;align-items:center;gap:6px;padding:0 12px;background:var(--pn);border-bottom:1px solid var(--bd)}
 button{background:none;border:0;color:var(--tx);font:inherit;padding:8px 10px;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:7px}
@@ -415,6 +415,42 @@ body.has #landing{display:none}
 @media(max-width:850px){#landing{padding:0 24px}.landing-hero{grid-template-columns:1fr;gap:35px;padding:52px 0 40px}.landing-copy{max-width:680px}.landing-visual{max-width:620px;width:100%;margin:auto}.landing-features{grid-template-columns:1fr;gap:10px}.landing-features article{padding:15px}.landing-nav{height:70px;min-height:70px}}
 @media(max-width:520px){#landing{padding:0 17px}.landing-nav-note{display:none}.landing-copy h1{font-size:43px;letter-spacing:-1.8px}.landing-lead{font-size:14px}.landing-hero{padding:40px 0 30px}.visual-chart{height:190px}.landing-trust{gap:6px;font-size:10px}.landing-footer{gap:10px;flex-direction:column}}
 body:not(.light) #landing{background:radial-gradient(ellipse at 78% 38%,rgba(52,137,200,.14),transparent 36%),var(--bg)}
+</style><style id="phoenix-light-palette">
+/* Phoenix Academy reference palette — light mode only. */
+body.light{
+ color-scheme:light;
+ --bg:#ffffff;--pn:#ffffff;--bd:#d1ceea;--tx:#171b24;--mu:#6b7280;
+ --hv:#edf2fe;--gr:#e5e7eb;--accent:#4351e7;--warn:#b7791f;
+ --info:#4351e7;--ok:#0f9f78;--danger:#e5485b;--up:#0f9f78;--dn:#e5485b;
+ --field-border:#d1ceea;--field-focus:#4351e7;
+}
+body.light button.on,
+body.light #tfs button.on,
+body.light #lt button.on{color:var(--accent)}
+body.light #tfs button.on,
+body.light #lt button.on{background:var(--hv)}
+body.light .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+body.light .nb-step.active,
+body.light .nb-step.active .nb-num{color:var(--accent)}
+body.light .nb-drop:hover,
+body.light .nb-drop.drag{border-color:var(--accent);background:var(--hv)}
+body.light .landing-cta,
+body.light #pk{background:var(--accent);color:#fff}
+body.light .landing-cta:hover{background:#3843ce}
+body.light a{color:var(--accent)}
+body.light input:focus,
+body.light select:focus,
+body.light textarea:focus{border-color:var(--accent)}
+body.light #chartSettings,
+body.light #drawSettings,
+body.light .order-dialog,
+body.light .nb-dialog,
+body.light .mr-text-dialog{background:var(--pn);color:var(--tx);border-color:var(--bd)}
+body.light #chartSettingsHead,
+body.light #dsHead,
+body.light .nb-head{background:var(--hv);color:var(--tx)}
+body.light .chart-settings-footer button{background:var(--hv)}
+body.light .chart-setting-divider{background:var(--bd)}
 </style></head><body class="light">
 <main id="landing" aria-label="Market Replay home">
  <nav class="landing-nav"><div class="landing-brand"><svg class="mr-brand-mark" viewBox="0 0 1024 1024" role="img" aria-label="Market Replay logo"><defs><mask id="mr-under-white-bottom-landing" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="374" y1="512" x2="790" y2="760" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask><mask id="mr-under-blue-top-landing" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="234" y1="264" x2="650" y2="512" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask></defs><polygon points="234,264 650,512 234,760" fill="none" stroke="#1F82F6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#mr-under-white-bottom-landing)"/><polygon points="790,264 790,760 374,512" fill="none" stroke="#8793A6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#mr-under-blue-top-landing)"/></svg><span>Market Replay</span></div><div class="landing-nav-note">A focused workspace for historical market practice</div></nav>
@@ -828,10 +864,10 @@ function save(){try{localStorage.setItem('cl_data',JSON.stringify({trades:TR,ini
 try{const o=JSON.parse(localStorage.getItem('cl_data'));if(o){TR=o.trades||[];acct={init:o.init||10000,bal:o.bal||o.init||10000,cs:o.cs||100};tid=TR.reduce((m,t)=>Math.max(m,t.id),0)+1}}catch(e){}
 
 const initialLight=document.body.classList.contains('light'),initialBull=initialLight?'#089981':'#35a889',initialBear=initialLight?'#f23645':'#c85c6b';
-const chartStyle={background:initialLight?'#ffffff':'#151923',gridColor:initialLight?'#e7eaf0':'#252d3b',gridWidth:.2,showGrid:true,bullColor:initialBull,bearColor:initialBear,bullBorderColor:initialLight?'#000000':initialBull,bearBorderColor:initialLight?'#000000':initialBear,bullWickColor:initialLight?'#000000':initialBull,bearWickColor:initialLight?'#000000':initialBear,showLastPrice:true};
-try{const saved=JSON.parse(localStorage.getItem('mr-chart-style'));if(saved&&typeof saved==='object'){Object.assign(chartStyle,saved);const oldBorder=saved.borderColor||saved.wickColor||'#111111',oldWick=saved.wickColor||saved.borderColor||'#111111';if(!Object.prototype.hasOwnProperty.call(saved,'bullBorderColor'))chartStyle.bullBorderColor=oldBorder;if(!Object.prototype.hasOwnProperty.call(saved,'bearBorderColor'))chartStyle.bearBorderColor=oldBorder;if(!Object.prototype.hasOwnProperty.call(saved,'bullWickColor'))chartStyle.bullWickColor=oldWick;if(!Object.prototype.hasOwnProperty.call(saved,'bearWickColor'))chartStyle.bearWickColor=oldWick;if(saved.themeDefaultsVersion!==3){const light=document.body.classList.contains('light');chartStyle.gridWidth=.2;if(!light){chartStyle.bullBorderColor=chartStyle.bullColor;chartStyle.bearBorderColor=chartStyle.bearColor}chartStyle.themeDefaultsVersion=3}}}catch(e){}
+const chartStyle={background:initialLight?'#ffffff':'#151923',gridColor:initialLight?'#e5e7eb':'#252d3b',gridWidth:.2,showGrid:true,bullColor:initialBull,bearColor:initialBear,bullBorderColor:initialLight?'#000000':initialBull,bearBorderColor:initialLight?'#000000':initialBear,bullWickColor:initialLight?'#000000':initialBull,bearWickColor:initialLight?'#000000':initialBear,showLastPrice:true};
+try{const saved=JSON.parse(localStorage.getItem('mr-chart-style'));if(saved&&typeof saved==='object'){Object.assign(chartStyle,saved);const oldBorder=saved.borderColor||saved.wickColor||'#111111',oldWick=saved.wickColor||saved.borderColor||'#111111';if(!Object.prototype.hasOwnProperty.call(saved,'bullBorderColor'))chartStyle.bullBorderColor=oldBorder;if(!Object.prototype.hasOwnProperty.call(saved,'bearBorderColor'))chartStyle.bearBorderColor=oldBorder;if(!Object.prototype.hasOwnProperty.call(saved,'bullWickColor'))chartStyle.bullWickColor=oldWick;if(!Object.prototype.hasOwnProperty.call(saved,'bearWickColor'))chartStyle.bearWickColor=oldWick;if(saved.themeDefaultsVersion!==4){const light=document.body.classList.contains('light');chartStyle.gridWidth=.2;if(!light){chartStyle.bullBorderColor=chartStyle.bullColor;chartStyle.bearBorderColor=chartStyle.bearColor}chartStyle.themeDefaultsVersion=4}}}catch(e){}
 function persistChartStyle(){try{localStorage.setItem('mr-chart-style',JSON.stringify(chartStyle))}catch(e){}}
-function resetChartStyleToTheme(){const light=document.body.classList.contains('light'),bull=light?'#089981':'#35a889',bear=light?'#f23645':'#c85c6b';Object.assign(chartStyle,{background:light?'#ffffff':'#151923',gridColor:light?'#d3d3d3':'#252d3b',gridWidth:.2,showGrid:true,bullColor:bull,bearColor:bear,bullBorderColor:light?'#000000':bull,bearBorderColor:light?'#000000':bear,bullWickColor:light?'#000000':bull,bearWickColor:light?'#000000':bear,showLastPrice:true,themeDefaultsVersion:2});persistChartStyle();syncChartSettings();draw()}
+function resetChartStyleToTheme(){const light=document.body.classList.contains('light'),bull=light?'#089981':'#35a889',bear=light?'#f23645':'#c85c6b';Object.assign(chartStyle,{background:light?'#ffffff':'#151923',gridColor:light?'#e5e7eb':'#252d3b',gridWidth:.2,showGrid:true,bullColor:bull,bearColor:bear,bullBorderColor:light?'#000000':bull,bearBorderColor:light?'#000000':bear,bullWickColor:light?'#000000':bull,bearWickColor:light?'#000000':bear,showLastPrice:true,themeDefaultsVersion:4});persistChartStyle();syncChartSettings();draw()}
 $('#chartSettingsReset').onclick=resetChartStyleToTheme;
 function syncChartSettings(){const map={chartBgColor:'background',chartGridColor:'gridColor',chartGridWidth:'gridWidth',chartGridEnabled:'showGrid',chartBullColor:'bullColor',chartBearColor:'bearColor',chartBullBorderColor:'bullBorderColor',chartBearBorderColor:'bearBorderColor',chartBullWickColor:'bullWickColor',chartBearWickColor:'bearWickColor',chartLastPriceEnabled:'showLastPrice'};Object.entries(map).forEach(([id,key])=>{const el=$('#'+id);if(!el)return;if(el.type==='checkbox')el.checked=!!chartStyle[key];else el.value=chartStyle[key];if(id==='chartGridWidth')$('#chartGridWidthValue').textContent=chartStyle.gridWidth+' px'})}
 function toggleChartSettings(force){const panel=$('#chartSettings'),open=force===undefined?!panel.classList.contains('open'):!!force;panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',String(!open));if(open)syncChartSettings()}
