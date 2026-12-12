@@ -83,7 +83,7 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 #dsBody{padding:12px}
 #dsBody select{width:112px}
 #rb .select-wrap{min-width:64px}
-#drawSettings{display:none;position:absolute;z-index:30;top:90px;left:120px;width:252px;background:var(--pn);border:1px solid var(--bd);box-shadow:0 8px 28px #0007;color:var(--tx);font:13px/1.35 -apple-system,"Segoe UI",sans-serif}
+#drawSettings{display:none;position:absolute;z-index:30;top:12px;left:auto;right:12px;width:252px;max-height:calc(100% - 24px);overflow-y:auto;box-sizing:border-box;background:var(--pn);border:1px solid var(--bd);box-shadow:0 8px 28px #0007;color:var(--tx);font:13px/1.35 -apple-system,"Segoe UI",sans-serif}
 #drawSettings.open{display:block}
 #dsHead{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:var(--hv);border-bottom:1px solid var(--bd);cursor:move;user-select:none;font-weight:600}
 #dsHead button{padding:3px 7px}
@@ -784,7 +784,7 @@ function openDrawingSettings(d,x,y){settingsDrawing=d;if(!d.style)d.style={color
  <label>Fill opacity <input type="range" min="0" max="1" step=".05" data-style="fillOpacity" value="${st.fillOpacity??.15}"><span class="dsval" data-val="fillOpacity">${Math.round((st.fillOpacity??.15)*100)}%</span></label>
  <div class="dsrow"><button type="button" id="dsReset">Reset</button><button type="button" id="dsDone">Done</button></div>`;
  body.querySelector('[data-style="width"]').value=String(st.width||1.6);body.querySelector('[data-style="lineStyle"]').value=st.lineStyle||'connected';body.querySelector('[data-style="outlineWidth"]').value=String(st.outlineWidth||st.width||1.6);
- const panel=$('#drawSettings');panel.classList.add('open');panel.style.left=Math.max(6,Math.min(W-258,x))+'px';panel.style.top=Math.max(6,Math.min(H-330,y))+'px';
+ const panel=$('#drawSettings');panel.classList.add('open');panel.style.right='12px';panel.style.left='auto';panel.style.top='12px';panel.style.maxHeight='calc(100% - 24px)';
  const applyDrawingStyle=e=>{const el=e.target,k=el.dataset.style;if(!k||!settingsDrawing)return;const value=el.type==='range'||el.type==='number'?+el.value:el.value;settingsDrawing.style={...(settingsDrawing.style||{}),[k]:k==='lineStyle'?String(value).toLowerCase():value};const v=body.querySelector('[data-val="'+k+'"]');if(v&&el.type==='range')v.textContent=Math.round(+el.value*100)+'%';draw()};
  body.oninput=applyDrawingStyle;
  body.onchange=applyDrawingStyle;
@@ -793,7 +793,7 @@ function openDrawingSettings(d,x,y){settingsDrawing=d;if(!d.style)d.style={color
 }
 $('#dsClose').onclick=()=>$('#drawSettings').classList.remove('open');
 $('#dsHead').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const p=$('#drawSettings'),r=p.getBoundingClientRect(),c=$('#cv').getBoundingClientRect();dsMove={x:e.clientX-r.left,y:e.clientY-r.top,cx:c.left,cy:c.top};e.preventDefault()});
-addEventListener('pointermove',e=>{if(!dsMove)return;const p=$('#drawSettings'),r=$('#cv').getBoundingClientRect();p.style.left=Math.max(0,Math.min(r.width-p.offsetWidth,e.clientX-r.left-dsMove.x))+'px';p.style.top=Math.max(0,Math.min(r.height-p.offsetHeight,e.clientY-r.top-dsMove.y))+'px'});
+addEventListener('pointermove',e=>{if(!dsMove)return;const p=$('#drawSettings'),r=$('#cv').getBoundingClientRect();p.style.right='auto';p.style.left=Math.max(0,Math.min(r.width-p.offsetWidth,e.clientX-r.left-dsMove.x))+'px';p.style.top=Math.max(0,Math.min(r.height-p.offsetHeight,e.clientY-r.top-dsMove.y))+'px'});
 addEventListener('pointerup',()=>{dsMove=null});
 // ---------- replay & trading engine
 const lb=(a,t)=>{let l=0,h=a.length;while(l<h){const m=l+h>>1;a[m].t<t?l=m+1:h=m}return l};
