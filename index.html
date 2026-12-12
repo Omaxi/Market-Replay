@@ -368,10 +368,7 @@ input[type="number"]::-webkit-outer-spin-button{
 </style><style>
 /* Market Replay welcome / marketing screen */
 .mr-brand-mark{width:38px;height:38px;flex:0 0 38px;display:block;background:transparent;border-radius:9px;padding:3px;overflow:visible}
-/* Keep the exact logo geometry: blue component is always on the right. */
-.mr-brand-mark polygon:first-of-type{stroke:#FFFFFF!important}
-.mr-brand-mark polygon:nth-of-type(2){stroke:#1F82F6!important}
-body.light .mr-brand-mark polygon:first-of-type{stroke:#171B24!important}
+/* Market Replay logo uses one theme-independent green gradient mark. */
 #app-name{display:flex;align-items:center;gap:9px}
 #landing{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;overflow:hidden;padding:0 clamp(22px,6vw,100px);background:radial-gradient(ellipse at 78% 38%,rgba(52,137,200,.10),transparent 36%),var(--bg);color:var(--tx)}
 body:not(.has) #landing{display:flex}
@@ -448,7 +445,23 @@ body.light .chart-settings-footer button{background:var(--hv)}
 body.light .chart-setting-divider{background:var(--bd)}
 </style></head><body class="light">
 <main id="landing" aria-label="Market Replay home">
- <nav class="landing-nav"><div class="landing-brand"><svg class="mr-brand-mark" viewBox="0 0 1024 1024" role="img" aria-label="Market Replay logo"><defs><mask id="mr-under-white-bottom-landing" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="374" y1="512" x2="790" y2="760" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask><mask id="mr-under-blue-top-landing" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="234" y1="264" x2="650" y2="512" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask></defs><polygon points="234,264 650,512 234,760" fill="none" stroke="#1F82F6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#mr-under-white-bottom-landing)"/><polygon points="790,264 790,760 374,512" fill="none" stroke="#8793A6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#mr-under-blue-top-landing)"/></svg><span>Market Replay</span></div><div class="landing-nav-note">A focused workspace for historical market practice</div></nav>
+ <nav class="landing-nav"><div class="landing-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="38" height="38" role="img" aria-label="Market Replay logo">
+  <defs>
+    <linearGradient id="mr-grad" gradientUnits="userSpaceOnUse" x1="72" y1="88" x2="432" y2="424">
+      <stop offset="0%" stop-color="#26D08A"/>
+      <stop offset="55%" stop-color="#0FA993"/>
+      <stop offset="100%" stop-color="#0B8F85"/>
+    </linearGradient>
+  </defs>
+  <path d="M 138.1 381.9 A 178 178 0 1 0 87 237.4" fill="none" stroke="url(#mr-grad)" stroke-width="38" stroke-linecap="butt"/>
+  <polygon points="34,232 140,232 84,314" fill="url(#mr-grad)"/>
+  <rect x="187" y="242" width="10" height="108" rx="2" fill="url(#mr-grad)"/>
+  <rect x="174" y="262" width="36" height="68" rx="3" fill="url(#mr-grad)"/>
+  <rect x="253" y="200" width="10" height="150" rx="2" fill="url(#mr-grad)"/>
+  <rect x="240" y="224" width="36" height="106" rx="3" fill="url(#mr-grad)"/>
+  <rect x="319" y="154" width="10" height="196" rx="2" fill="url(#mr-grad)"/>
+  <rect x="306" y="180" width="36" height="150" rx="3" fill="url(#mr-grad)"/>
+</svg><span>Market Replay</span></div><div class="landing-nav-note">A focused workspace for historical market practice</div></nav>
  <section class="landing-hero">
   <div class="landing-copy">
    <div class="landing-eyebrow"><span class="landing-pulse"></span> YOUR MARKET. YOUR PACE. YOUR PROCESS.</div>
@@ -476,7 +489,23 @@ body.light .chart-setting-divider{background:var(--bd)}
  </section>
 </main>
 <div id="top">
-<div id="app-name"><svg class="mr-brand-mark" viewBox="0 0 1024 1024" role="img" aria-label="Market Replay logo"><defs><mask id="mr-under-white-bottom-workspace" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="374" y1="512" x2="790" y2="760" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask><mask id="mr-under-blue-top-workspace" maskUnits="userSpaceOnUse"><rect width="1024" height="1024" fill="#fff"/><line x1="234" y1="264" x2="650" y2="512" stroke="#000" stroke-width="96" stroke-linecap="square"/></mask></defs><polygon points="234,264 650,512 234,760" fill="none" stroke="#1F82F6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#mr-under-white-bottom-workspace)"/><polygon points="790,264 790,760 374,512" fill="none" stroke="#8793A6" stroke-width="68" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#mr-under-blue-top-workspace)"/></svg><span>Market Replay</span></div>
+<div id="app-name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="38" height="38" role="img" aria-label="Market Replay logo">
+  <defs>
+    <linearGradient id="mr-grad" gradientUnits="userSpaceOnUse" x1="72" y1="88" x2="432" y2="424">
+      <stop offset="0%" stop-color="#26D08A"/>
+      <stop offset="55%" stop-color="#0FA993"/>
+      <stop offset="100%" stop-color="#0B8F85"/>
+    </linearGradient>
+  </defs>
+  <path d="M 138.1 381.9 A 178 178 0 1 0 87 237.4" fill="none" stroke="url(#mr-grad)" stroke-width="38" stroke-linecap="butt"/>
+  <polygon points="34,232 140,232 84,314" fill="url(#mr-grad)"/>
+  <rect x="187" y="242" width="10" height="108" rx="2" fill="url(#mr-grad)"/>
+  <rect x="174" y="262" width="36" height="68" rx="3" fill="url(#mr-grad)"/>
+  <rect x="253" y="200" width="10" height="150" rx="2" fill="url(#mr-grad)"/>
+  <rect x="240" y="224" width="36" height="106" rx="3" fill="url(#mr-grad)"/>
+  <rect x="319" y="154" width="10" height="196" rx="2" fill="url(#mr-grad)"/>
+  <rect x="306" y="180" width="36" height="150" rx="3" fill="url(#mr-grad)"/>
+</svg><span>Market Replay</span></div>
 <div id="tfs"></div>
 <div class="dd"><button id="bct"><svg id="i-c"></svg><span id="ctn">Candles</span> ▾</button><div class="menu" id="cm"></div></div>
 <div class="dd"><button id="bin"><svg id="i-p"></svg>Indicators</button><div class="menu" id="im"></div></div>
