@@ -381,6 +381,13 @@ input[type="number"]::-webkit-outer-spin-button{
 
 #chartSettings{display:none;position:absolute;z-index:45;top:12px;right:16px;width:286px;padding:0 14px 12px;background:var(--pn);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 32px #0005;color:var(--tx);font:13px/1.35 -apple-system,"Segoe UI",sans-serif}
 #chartSettings.open{display:block}
+#chartSettings{max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain}
+.audio-settings-title{font-weight:700;color:var(--tx);padding:3px 0 5px}
+.audio-settings-help{margin:7px 0 0;color:var(--mu);font-size:11px;line-height:1.45}
+.audio-test-row{display:flex;gap:5px;margin-top:7px}
+.audio-test-row button{flex:1;justify-content:center;padding:6px 4px;border:1px solid var(--bd);border-radius:6px;background:var(--hv);font-size:11px}
+#chartSettings input[type=range]{width:112px;accent-color:var(--accent)}
+
 #chartSettingsHead{height:42px;display:flex;align-items:center;justify-content:space-between;margin:0 -14px 8px;padding:0 12px 0 14px;border-bottom:1px solid var(--bd);background:var(--hv);border-radius:9px 9px 0 0}
 #chartSettingsHead button{padding:5px 8px;color:var(--mu)}.chart-settings-footer{display:flex;justify-content:flex-end;padding-top:2px}.chart-settings-footer button{padding:7px 11px;border:1px solid var(--bd);border-radius:6px;background:var(--hv);color:var(--tx);font-size:12px;font-weight:600}.chart-settings-footer button:hover{border-color:var(--accent);color:var(--accent)}
 .chart-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;color:var(--tx)}
@@ -551,7 +558,7 @@ body.light .order-dialog .order-check>input:checked{
 <button id="brp"><svg id="i-rp"></svg>Replay</button><button id="bnl" style="font-weight:600">Analytics</button><div id="history-controls" aria-label="Drawing history"><button id="history-undo" type="button" title="Undo" aria-label="Undo"><svg viewBox="0 0 16 16"><path d="M3 6h7a4 4 0 0 1 0 8H6M6 3 3 6l3 3"/></svg></button><button id="history-redo" type="button" title="Redo" aria-label="Redo"><svg viewBox="0 0 16 16"><path d="M13 6H6a4 4 0 0 0 0 8h4M10 3l3 3-3 3"/></svg></button></div><span class="sp"></span>
 <button id="bim" style="font-weight:600">＋ New Backtest</button><button id="bcam"><svg id="i-cam"></svg></button><button id="bgr" type="button" title="Chart settings" aria-label="Chart settings"><svg id="i-set"></svg></button><button id="bth"><svg id="i-sun"></svg></button>
 </div>
-<div id="main"><div id="lt"></div><div id="cv"><canvas></canvas><div id="pk" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#3489c8;color:#fff;padding:9px 16px;border-radius:8px;z-index:5">Click a bar to start the replay from there</div><div id="rb-chart-placeholder" aria-hidden="true"></div><div id="drawSettings"><div id="dsHead"><span>Drawing settings</span><button id="dsClose" type="button">✕</button></div><div id="dsBody"></div></div><section id="chartSettings" aria-label="Chart settings" role="dialog" aria-modal="false" aria-hidden="true"><header id="chartSettingsHead"><strong>Chart Settings</strong><button id="chartSettingsClose" type="button" aria-label="Close chart settings">✕</button></header><div class="chart-setting-row"><label for="chartBgColor">Chart background</label><input id="chartBgColor" type="color"></div><div class="chart-setting-row"><label for="chartGridColor">Grid color</label><input id="chartGridColor" type="color"></div><div class="chart-setting-row chart-grid-width-row"><label for="chartGridWidth">Grid line width</label><span class="chart-grid-width-control"><input id="chartGridWidth" type="number" min="0.01" max="3" step="any" inputmode="decimal" value="0.05" aria-label="Grid line width in pixels"><output id="chartGridWidthValue">0.05 px</output></span></div><label class="chart-setting-toggle"><span>Show chart grid</span><input id="chartGridEnabled" type="checkbox"></label><div class="chart-setting-divider"></div><div class="chart-setting-row"><label for="chartBullColor">Bullish candle body</label><input id="chartBullColor" type="color"></div><div class="chart-setting-row"><label for="chartBearColor">Bearish candle body</label><input id="chartBearColor" type="color"></div><div class="chart-setting-row"><label>Borders</label><span class="chart-setting-pair"><input id="chartBullBorderColor" type="color" aria-label="Bullish candle border color"><input id="chartBearBorderColor" type="color" aria-label="Bearish candle border color"></span></div><div class="chart-setting-row"><label>Wick</label><span class="chart-setting-pair"><input id="chartBullWickColor" type="color" aria-label="Bullish candle wick color"><input id="chartBearWickColor" type="color" aria-label="Bearish candle wick color"></span></div><div class="chart-setting-divider"></div><label class="chart-setting-toggle"><span>Show last-price line</span><input id="chartLastPriceEnabled" type="checkbox"></label><div class="chart-setting-divider"></div><div class="chart-settings-footer"><button id="chartSettingsReset" type="button" title="Restore chart settings to the current theme defaults">Reset to theme defaults</button></div></section><div id="msg">Click “+ New Backtest” to start a new backtest</div></div><div id="tp">
+<div id="main"><div id="lt"></div><div id="cv"><canvas></canvas><div id="pk" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#3489c8;color:#fff;padding:9px 16px;border-radius:8px;z-index:5">Click a bar to start the replay from there</div><div id="rb-chart-placeholder" aria-hidden="true"></div><div id="drawSettings"><div id="dsHead"><span>Drawing settings</span><button id="dsClose" type="button">✕</button></div><div id="dsBody"></div></div><section id="chartSettings" aria-label="Chart settings" role="dialog" aria-modal="false" aria-hidden="true"><header id="chartSettingsHead"><strong>Chart Settings</strong><button id="chartSettingsClose" type="button" aria-label="Close chart settings">✕</button></header><div class="chart-setting-row"><label for="chartBgColor">Chart background</label><input id="chartBgColor" type="color"></div><div class="chart-setting-row"><label for="chartGridColor">Grid color</label><input id="chartGridColor" type="color"></div><div class="chart-setting-row chart-grid-width-row"><label for="chartGridWidth">Grid line width</label><span class="chart-grid-width-control"><input id="chartGridWidth" type="number" min="0.01" max="3" step="any" inputmode="decimal" value="0.05" aria-label="Grid line width in pixels"><output id="chartGridWidthValue">0.05 px</output></span></div><label class="chart-setting-toggle"><span>Show chart grid</span><input id="chartGridEnabled" type="checkbox"></label><div class="chart-setting-divider"></div><div class="chart-setting-row"><label for="chartBullColor">Bullish candle body</label><input id="chartBullColor" type="color"></div><div class="chart-setting-row"><label for="chartBearColor">Bearish candle body</label><input id="chartBearColor" type="color"></div><div class="chart-setting-row"><label>Borders</label><span class="chart-setting-pair"><input id="chartBullBorderColor" type="color" aria-label="Bullish candle border color"><input id="chartBearBorderColor" type="color" aria-label="Bearish candle border color"></span></div><div class="chart-setting-row"><label>Wick</label><span class="chart-setting-pair"><input id="chartBullWickColor" type="color" aria-label="Bullish candle wick color"><input id="chartBearWickColor" type="color" aria-label="Bearish candle wick color"></span></div><div class="chart-setting-divider"></div><label class="chart-setting-toggle"><span>Show last-price line</span><input id="chartLastPriceEnabled" type="checkbox"></label><div class="chart-setting-divider"></div><div class="chart-settings-footer"><button id="chartSettingsReset" type="button" title="Restore chart settings to the current theme defaults">Reset to theme defaults</button></div><div class="chart-setting-divider"></div><div class="audio-settings-title">Audio</div><label class="chart-setting-toggle"><span>Master audio</span><input id="audioMaster" type="checkbox"></label><label class="chart-setting-toggle"><span>Background music</span><input id="audioMusic" type="checkbox"></label><div class="chart-setting-row"><label for="audioMusicVolume">Music volume</label><input id="audioMusicVolume" type="range" min="0" max="100" value="18"></div><label class="chart-setting-toggle"><span>Trade sound effects</span><input id="audioEffects" type="checkbox"></label><div class="chart-setting-row"><label for="audioEffectsVolume">Effects volume</label><input id="audioEffectsVolume" type="range" min="0" max="100" value="65"></div><div class="audio-test-row"><button type="button" id="audioTestOrder">Test order</button><button type="button" id="audioTestTP">Test TP</button><button type="button" id="audioTestSL">Test SL</button></div><p class="audio-settings-help">Music starts after your first interaction with the app. Your audio preferences are saved on this device.</p></section><div id="msg">Click “+ New Backtest” to start a new backtest</div></div><div id="tp">
 <section class="ticket-head"><div><div class="ticket-kicker">TRADE EXECUTION</div><div class="ticket-title">Order ticket</div></div><span class="ticket-live">HISTORICAL</span></section>
 <div class="bx account-strip"><div><span>Balance</span><b id="a-bal"></b></div><div><span>Equity</span><b id="a-eq"></b></div><div><span>Floating P&amp;L</span><b id="a-fl"></b></div><div><span>Closed trades</span><b id="a-n"></b></div></div>
 <div class="bx"><div class="hd">Open positions<button id="cla">Close all</button></div><div id="pl"></div></div>
@@ -889,23 +896,23 @@ function engine(b){let ch=0;
  for(const o of PO.slice()){const buy=o.side=='BUY';let f=null;
   if(o.type=='LIMIT'){if(buy&&b.l<=o.price)f=Math.min(o.price,b.o);if(!buy&&b.h>=o.price)f=Math.max(o.price,b.o)}
   else{if(buy&&b.h>=o.price)f=Math.max(o.price,b.o);if(!buy&&b.l<=o.price)f=Math.min(o.price,b.o)}
-  if(f!=null){PO=PO.filter(x=>x!=o);openPos(o.side,o.lots,f,b.t,o.sl,o.tp,o.management);ch=1}}
+  if(f!=null){PO=PO.filter(x=>x!=o);playTradeSound('order');openPos(o.side,o.lots,f,b.t,o.sl,o.tp,o.management);ch=1}}
  for(const p of OP.slice()){
   const buy=p.side=='BUY',stopHit=p.sl!=null&&(buy?b.l<=p.sl:b.h>=p.sl);
-  if(stopHit){closePos(p,buy?Math.min(p.sl,b.o):Math.max(p.sl,b.o),b.t,p.beMoved?'BE':'SL');ch=1;continue}
+  if(stopHit){if(!p.beMoved)playTradeSound('sl');closePos(p,buy?Math.min(p.sl,b.o):Math.max(p.sl,b.o),b.t,p.beMoved?'BE':'SL');ch=1;continue}
   const risk=Number(p.initialRisk)||0;
   const tpHit=p.tp!=null&&(buy?b.h>=p.tp:b.l<=p.tp);
   const partialR=Number(p.partialR)||2,breakevenR=Number(p.breakevenR)||1;
   const partialPrice=p.entry+(buy?1:-1)*risk*partialR;
   const partialHit=!!(p.partialEnabled&&!p.partialTaken&&risk>0&&(buy?b.h>=partialPrice:b.l<=partialPrice));
   const tpDistance=p.tp==null?Infinity:Math.abs(p.tp-p.entry);
-  if(tpHit&&(!partialHit||tpDistance<=risk*partialR)){closePos(p,p.tp,b.t,'TP');ch=1;continue}
+  if(tpHit&&(!partialHit||tpDistance<=risk*partialR)){playTradeSound('tp');closePos(p,p.tp,b.t,'TP');ch=1;continue}
   if(p.breakevenEnabled&&!p.beMoved&&risk>0&&(buy?b.h>=p.entry+risk*breakevenR:b.l<=p.entry-risk*breakevenR)){
    p.sl=p.entry;p.beMoved=true;ch=1;
    if(buy?b.l<=p.entry:b.h>=p.entry){closePos(p,p.entry,b.t,'BE');ch=1;continue}
   }
-  if(partialHit&&OP.includes(p)){closePartial(p,partialPrice,b.t);ch=1}
-  if(tpHit&&OP.includes(p)){closePos(p,p.tp,b.t,'TP');ch=1}
+  if(partialHit&&OP.includes(p)){playTradeSound('tp');closePartial(p,partialPrice,b.t);ch=1}
+  if(tpHit&&OP.includes(p)){playTradeSound('tp');closePos(p,p.tp,b.t,'TP');ch=1}
  }
  if(ch)rl()}
 function openPos(side,lots,entry,t,sl,tp,management){
@@ -932,7 +939,7 @@ function order(side){if(!rep)return msg('Press Replay and pick a start bar first
  const management={breakeven:$('#o-be').checked,partial:$('#o-partial').checked,breakevenR:breakevenR||1,partialR:partialR||2,partialPct:partialPct||50};
  // Commit the final TP price from the order ticket to the originating position drawing.
  if(activePositionTool&&tp!=null)activePositionTool.g=tp;
- msg('');if(ty=='MARKET')openPos(side,lots,c,raw[Rr-1].t,sl,tp,management);else{PO.push({id:tid++,side,type:ty,lots,price:px,sl,tp,management});rl()}positionToolSide=null;activePositionTool=null;updateSideButtons();closeOrderModal();draw()}
+ msg('');if(ty=='MARKET'){playTradeSound('order');openPos(side,lots,c,raw[Rr-1].t,sl,tp,management)}else{PO.push({id:tid++,side,type:ty,lots,price:px,sl,tp,management});rl()}positionToolSide=null;activePositionTool=null;updateSideButtons();closeOrderModal();draw()}
 const msg=t=>{$('#tm').textContent=t};let ty='MARKET';
 function updateSideButtons(){const buyBlocked=positionToolSide==='SELL',sellBlocked=positionToolSide==='BUY';$('#bbuy').disabled=buyBlocked;$('#bsell').disabled=sellBlocked;$('#bbuy').title=buyBlocked?'Disabled for this Short setup':'';$('#bsell').title=sellBlocked?'Disabled for this Long setup':''}
 function chooseOrderType(side,entry,market){if(Math.abs(entry-market)<1e-9)return'MARKET';if(side==='BUY')return entry>market?'STOP':'LIMIT';return entry>market?'LIMIT':'STOP'}
@@ -999,6 +1006,55 @@ function toggleChartSettings(force){const panel=$('#chartSettings'),open=force==
 $('#chartSettingsClose').onclick=()=>toggleChartSettings(false);
 ['chartBgColor','chartGridColor','chartGridWidth','chartBullColor','chartBearColor','chartBullBorderColor','chartBearBorderColor','chartBullWickColor','chartBearWickColor','chartGridEnabled','chartLastPriceEnabled'].forEach(id=>{$('#'+id).addEventListener('input',e=>{const map={chartBgColor:'background',chartGridColor:'gridColor',chartGridWidth:'gridWidth',chartBullColor:'bullColor',chartBearColor:'bearColor',chartBullBorderColor:'bullBorderColor',chartBearBorderColor:'bearBorderColor',chartBullWickColor:'bullWickColor',chartBearWickColor:'bearWickColor',chartGridEnabled:'showGrid',chartLastPriceEnabled:'showLastPrice'},key=map[id];if(id==='chartGridWidth'){const n=e.target.valueAsNumber;if(!Number.isFinite(n)||n<0.01||n>3)return;chartStyle.gridWidth=n;$('#chartGridWidthValue').textContent=n+' px'}else{chartStyle[key]=e.target.type==='checkbox'?e.target.checked:e.target.value}persistChartStyle();draw()})});$('#chartGridWidth').addEventListener('change',e=>{const n=e.target.valueAsNumber;if(!Number.isFinite(n)||n<0.01||n>3)e.target.value=chartStyle.gridWidth;else{chartStyle.gridWidth=n;e.target.value=String(n);$('#chartGridWidthValue').textContent=n+' px';persistChartStyle();draw()}});
 document.addEventListener('pointerdown',e=>{if(!$('#chartSettings').contains(e.target)&&e.target!==$('#bgr')&&!$('#bgr').contains(e.target))toggleChartSettings(false)});
+
+// Optional original Web Audio effects and ambient background music.
+const AUDIO_KEY='mr-audio-settings';
+const audioPrefs={master:true,music:false,musicVolume:18,effects:true,effectsVolume:65};
+try{const stored=JSON.parse(localStorage.getItem(AUDIO_KEY));if(stored&&typeof stored==='object')Object.assign(audioPrefs,stored)}catch(e){}
+let audioContext=null,musicTimer=null,musicNote=0,audioGestureReady=false;
+function audioGetContext(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!audioContext)audioContext=new C();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});return audioContext}
+function saveAudioPrefs(){try{localStorage.setItem(AUDIO_KEY,JSON.stringify(audioPrefs))}catch(e){}}
+function audioTone(freq,start,duration,volume,type='sine',endFreq=null){
+ const ctx=audioGetContext();if(!ctx||!audioPrefs.master)return;
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+Math.max(0,start),end=at+duration;
+ osc.type=type;osc.frequency.setValueAtTime(freq,at);if(endFreq)osc.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),end);
+ gain.gain.setValueAtTime(0.0001,at);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),at+.025);gain.gain.exponentialRampToValueAtTime(.0001,end);
+ osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(end+.03);
+}
+function playTradeSound(kind){
+ if(!audioPrefs.master||!audioPrefs.effects||audioPrefs.effectsVolume<=0)return;
+ const v=audioPrefs.effectsVolume/100*.12;
+ if(kind==='order'){audioTone(660,0,.13,v,'sine');audioTone(880,.12,.18,v*.85,'sine')}
+ else if(kind==='tp'){audioTone(523,0,.16,v,'sine');audioTone(659,.14,.16,v,'sine');audioTone(784,.28,.25,v,'sine')}
+ else if(kind==='sl'){audioTone(440,0,.2,v*.9,'triangle',330);audioTone(330,.18,.28,v,'triangle',220)}
+}
+function musicPhrase(){
+ if(!audioPrefs.master||!audioPrefs.music||audioPrefs.musicVolume<=0)return;
+ const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23],base=notes[musicNote%notes.length];musicNote++;
+ const ctx=audioGetContext();if(!ctx)return;
+ const vol=audioPrefs.musicVolume/100*.018,now=ctx.currentTime;
+ [1,1.5,2].forEach((ratio,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();osc.type='sine';osc.frequency.setValueAtTime(base*ratio,now);filter.type='lowpass';filter.frequency.value=900;gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(vol/(i+1),now+1.1);gain.gain.setTargetAtTime(.0001,now+2.2,.7);osc.connect(filter);filter.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+5.2)});
+}
+function syncBackgroundMusic(){
+ if(musicTimer){clearInterval(musicTimer);musicTimer=null}
+ if(audioPrefs.master&&audioPrefs.music&&audioPrefs.musicVolume>0&&audioGestureReady){musicPhrase();musicTimer=setInterval(musicPhrase,4800)}
+}
+function syncAudioControls(){
+ [['audioMaster','master'],['audioMusic','music'],['audioEffects','effects'],['audioMusicVolume','musicVolume'],['audioEffectsVolume','effectsVolume']].forEach(([id,key])=>{const el=$('#'+id);if(el){if(el.type==='checkbox')el.checked=!!audioPrefs[key];else el.value=audioPrefs[key]}});
+ ['audioMusic','audioEffects','audioMusicVolume','audioEffectsVolume'].forEach(id=>{const el=$('#'+id);if(el)el.disabled=!audioPrefs.master});
+}
+function bindAudioSettings(){
+ syncAudioControls();
+ const bind=(id,key,isRange=false)=>{$('#'+id).addEventListener('change',e=>{audioGestureReady=true;audioGetContext();audioPrefs[key]=isRange?Math.max(0,Math.min(100,+e.target.value)):e.target.checked;saveAudioPrefs();syncAudioControls();syncBackgroundMusic()})};
+ bind('audioMaster','master');bind('audioMusic','music');bind('audioEffects','effects');bind('audioMusicVolume','musicVolume',true);bind('audioEffectsVolume','effectsVolume',true);
+ $('#audioTestOrder').onclick=()=>{audioGestureReady=true;audioGetContext();playTradeSound('order')};
+ $('#audioTestTP').onclick=()=>{audioGestureReady=true;audioGetContext();playTradeSound('tp')};
+ $('#audioTestSL').onclick=()=>{audioGestureReady=true;audioGetContext();playTradeSound('sl')};
+}
+bindAudioSettings();
+document.addEventListener('pointerdown',function(){if(!audioGestureReady){audioGestureReady=true;if(audioPrefs.music)syncBackgroundMusic()}},{once:true});
+if(audioPrefs.music){document.addEventListener('visibilitychange',()=>{if(document.hidden){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}else syncBackgroundMusic()})}
+
 
 // ---------- events
 const gp=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,f=rep&&Number.isFinite(replayAnchorX)?N-1+(x-replayAnchorX)/vw.bw:vw.right-(PW-x)/vw.bw;return{x,y,i:Math.max(-1,Math.min(N-1,Math.round(f)))}};
