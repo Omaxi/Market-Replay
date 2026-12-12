@@ -113,8 +113,9 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 
 /* New Backtest workflow */
 #brp{display:none!important}
-#bim{background:var(--accent);color:#fff;font-weight:700!important;padding:9px 14px;border:1px solid var(--accent);border-radius:8px}
-#bim:hover{background:#2876ad;border-color:#2876ad}
+#bim{background:var(--accent);color:#fff;font-weight:700!important;padding:9px 14px;border:1px solid var(--accent);border-radius:8px;transition:background-color .16s,border-color .16s,filter .16s,transform .16s}
+#bim:hover{background:color-mix(in srgb,var(--accent) 88%,#000);border-color:color-mix(in srgb,var(--accent) 88%,#000)}
+#bim:active{filter:brightness(.96);transform:translateY(1px)}
 #tp .account-strip{margin-bottom:10px}
 .nb-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.35);align-items:center;justify-content:center;padding:18px}
 .nb-overlay.open{display:flex}
@@ -154,8 +155,9 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 .nb-actions{display:flex;justify-content:space-between;gap:10px;padding:14px 24px 20px;border-top:1px solid var(--bd)}
 .nb-actions button{min-width:112px;justify-content:center;border:1px solid var(--bd);border-radius:8px;padding:11px 16px}
 .nb-actions button:hover{background:var(--hv)}
-.nb-actions .primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
-.nb-actions .primary:hover{background:#2876ad;border-color:#2876ad}
+.nb-actions .primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;transition:background-color .16s,border-color .16s,filter .16s,transform .16s}
+.nb-actions .primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000);border-color:color-mix(in srgb,var(--accent) 88%,#000)}
+.nb-actions .primary:active{filter:brightness(.96);transform:translateY(1px)}
 .nb-actions .primary:disabled{opacity:.4;cursor:not-allowed}
 .nb-actions .primary:disabled:hover{background:var(--accent)}
 .nb-report{width:min(480px,calc(100vw - 28px))}
@@ -436,7 +438,7 @@ body.light .nb-drop:hover,
 body.light .nb-drop.drag{border-color:var(--accent);background:var(--hv)}
 body.light .landing-cta,
 body.light #pk{background:var(--accent);color:#fff}
-body.light .landing-cta:hover{background:#3843ce}
+body.light .landing-cta:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
 body.light a{color:var(--accent)}
 body.light input:focus,
 body.light select:focus,
