@@ -176,9 +176,11 @@ label{display:flex;justify-content:space-between;align-items:center;margin:6px 0
 .nb-actions .primary:active{filter:brightness(.96);transform:translateY(1px)}
 .nb-actions .primary:disabled{opacity:.4;cursor:not-allowed}
 .nb-actions .primary:disabled:hover{background:var(--accent)}
-.nb-report{width:min(720px,calc(100vw - 60px))!important;max-width:calc(100vw - 28px)}
-.nb-report .nb-actions{display:flex!important;justify-content:space-between!important;align-items:center}
-.nb-report .nb-actions>button:nth-child(n+3){display:none!important}
+.nb-report{width:min(880px,calc(100vw - 60px))!important;max-width:calc(100vw - 28px)}
+.nb-report .risk-actions{display:flex!important;justify-content:space-between!important;align-items:center;gap:12px}
+.nb-report .risk-actions>button{display:inline-flex!important;flex:1 1 0;min-width:0;white-space:nowrap}
+.nb-report .risk-actions>button.primary{flex:1.15 1 0}
+@media(max-width:650px){.nb-report .risk-actions{flex-wrap:wrap}.nb-report .risk-actions>button{flex:1 1 100%}}
 @media(max-width:600px){.nb-report{width:calc(100vw - 24px)!important}.nb-report .nb-actions{gap:10px}.nb-report .nb-actions button{flex:1;min-width:0}}
 .nb-report .nb-content{line-height:1.6}
 .nb-report-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
@@ -551,7 +553,7 @@ body.light .chart-setting-divider{background:var(--bd)}
      <label class="nb-field">Ending Date<input id="nbEnd" type="date"></label>
      <label class="nb-field">Daily Drawdown (%)<input id="nbDaily" type="number" min="0.1" max="100" step="0.1" value="3"></label>
      <label class="nb-field">Maximum Drawdown (%)<input id="nbMax" type="number" min="0.1" max="100" step="0.1" value="10"></label>
-     <div class="nb-info"><strong>Backtest protection</strong><br>Trading stops automatically when daily or maximum equity drawdown reaches its configured limit. Floating losses are included.</div>
+     <div class="nb-info"><strong>Backtest protection</strong><br>Trading stops when closed-trade account balance reaches the daily or maximum drawdown limit. Open-trade floating P&amp;L is displayed separately and does not trigger a breach.</div>
     </div>
    </section>
    <section id="nbStartSection" class="nb-section" style="display:none"><div class="nb-section-title">Ready to start</div><div id="nbSummary" class="nb-muted"></div></section>
@@ -562,8 +564,8 @@ body.light .chart-setting-divider{background:var(--bd)}
 <div id="riskStopModal" class="nb-overlay" aria-hidden="true">
  <div class="nb-dialog nb-report" role="dialog" aria-modal="true" aria-labelledby="riskTitle">
   <div class="nb-head"><strong id="riskTitle">Account Breached</strong><button id="riskClose" type="button" aria-label="Close">×</button></div>
-  <div class="nb-content"><div id="riskMessage">A configured drawdown limit has been breached.</div><div class="nb-report-stats"><div><small>Daily drawdown</small><strong id="riskDaily">—</strong></div><div><small>Maximum drawdown</small><strong id="riskMax">—</strong></div><div><small>Equity</small><strong id="riskEquity">—</strong></div><div><small>Initial capital</small><strong id="riskCapital">—</strong></div></div><div class="nb-muted" id="riskDetail">Daily drawdown includes floating P&amp;L and is measured from the start-of-day equity.</div></div>
-  <div class="nb-actions"><button id="riskSave" class="primary" type="button">Save Analytics Report</button><button id="riskRestart" type="button">Return to Home</button></div>
+  <div class="nb-content"><div id="riskMessage">A configured drawdown limit has been breached.</div><div class="nb-report-stats"><div><small>Daily drawdown</small><strong id="riskDaily">—</strong></div><div><small>Maximum drawdown</small><strong id="riskMax">—</strong></div><div><small>Account balance</small><strong id="riskEquity">—</strong></div><div><small>Initial capital</small><strong id="riskCapital">—</strong></div></div><div class="nb-muted" id="riskDetail">Daily drawdown includes floating P&amp;L and is measured from the start-of-day equity.</div></div>
+  <div class="nb-actions risk-actions"><button id="riskRetry" type="button">Retry same session</button><button id="riskNew" type="button">+ New session</button><button id="riskSave" class="primary" type="button">Show analytic reports</button></div>
  </div>
 </div>
 <script src="./indicators.js?v=2"></script>
@@ -1303,23 +1305,26 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   var bar=raw[Rr++];
   var stamp=new Date(bar.t*1000).toISOString().slice(0,10);
   var newDay=stamp!==dayStamp;
-  if(newDay){dayStamp=stamp;dayStart=equityAt(bar.o);if(dayStart>peak)peak=dayStart}
+  if(newDay){dayStamp=stamp;dayStart=acct.bal;if(dayStart>peak)peak=dayStart}
   // Rebuild the visible replay candle from completed 1-minute bars only.
   // The initial day remains fully populated until the first replay advance.
   syncReplay();
   followReplayCursor();
   engine(bar);
-  var equity=equityAt(bar.c);
-  if(equity>peak)peak=equity;
-  var daily=dayStart>0?Math.max(0,(dayStart-equity)/dayStart):0;
-  var maxLoss=peak>0?Math.max(0,(peak-equity)/peak):0;
-  riskNow={daily:daily,max:maxLoss,equity:equity,dayStart:dayStart,peak:peak};
+  // Risk limits use closed-trade balance, not temporary floating P&L.
+  // This keeps breach status consistent with the Final balance shown in the replay bar.
+  upd();
+  var balance=acct.bal;
+  if(balance>peak)peak=balance;
+  var daily=dayStart>0?Math.max(0,(dayStart-balance)/dayStart):0;
+  var maxLoss=peak>0?Math.max(0,(peak-balance)/peak):0;
+  riskNow={daily:daily,max:maxLoss,equity:balance,dayStart:dayStart,peak:peak};
   if(daily>=config.daily/100||maxLoss>=config.max/100){
    stopped=true;playing=0;byId('rpl').textContent='▶';
    byId('riskMessage').textContent=(daily>=config.daily/100?'Daily':'Maximum')+' drawdown limit breached. Backtest execution has stopped.';
    byId('riskDaily').textContent=(daily*100).toFixed(2)+'% / '+config.daily+'%';
    byId('riskMax').textContent=(maxLoss*100).toFixed(2)+'% / '+config.max+'%';
-   byId('riskEquity').textContent=fmt(equity);byId('riskCapital').textContent=fmt(config.capital);byId('riskDetail').textContent='Daily start equity: '+fmt(dayStart)+' → current equity: '+fmt(equity)+'. Daily drawdown includes floating P&L and is measured from the start-of-day equity, not from initial capital or monthly realized P&L.';show(riskModal);
+   byId('riskEquity').textContent=fmt(balance);byId('riskCapital').textContent=fmt(config.capital);byId('riskDetail').textContent='Daily start balance: '+fmt(dayStart)+' → current closed-trade balance: '+fmt(balance)+'. Drawdown is measured from closed trades only. Open-trade floating P&L is shown separately and does not trigger an account breach.';show(riskModal);
   }
   return true;
  };
@@ -1366,9 +1371,18 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
  };
  byId('rpl').onclick=window.toggleReplay;
  byId('rst1').onclick=window.advanceOneBar;
- byId('riskClose').onclick=function(){window.location.href='https://omaxi.github.io/'};
- byId('riskSave').onclick=function(){save();localStorage.setItem('cl_last_risk_report',JSON.stringify({config:config,risk:riskNow,trades:TR,init:acct.init,symbol:config.symbol}));window.open('analytics.html','_blank');window.location.href='https://omaxi.github.io/'};
- byId('riskRestart').onclick=function(){window.location.href='https://omaxi.github.io/'};
+ byId('riskClose').onclick=function(){hide(riskModal)};
+ byId('riskRetry').onclick=function(){
+  if(!config)return;
+  playing=0;acc=0;acct.init=config.capital;acct.bal=config.capital;TR=[];OP=[];PO=[];tid=1;
+  D=rs(tf);calc();rep=0;Rr=0;peak=config.capital;dayStart=config.capital;dayStamp='';
+  riskNow={daily:0,max:0,equity:config.capital};stopped=false;save();rl();hide(riskModal);startReplay(0);
+ };
+ byId('riskNew').onclick=function(){playing=0;stopped=false;hide(riskModal);resetWizard();show(modal)};
+ byId('riskSave').onclick=function(){
+  save();localStorage.setItem('cl_last_risk_report',JSON.stringify({config:config,risk:riskNow,trades:TR,init:acct.init,symbol:config.symbol}));
+  window.open('analytics.html','_blank');
+ };
  resetWizard();
 })();
 
