@@ -25,7 +25,7 @@
     sessionBias:{},sessionColors:{asia:'#64748b',london:'#38bdf8',newyork:'#f97316'},
     sessions:{asia:{start:'03:00',end:'08:00'},london:{start:'11:00',end:'13:00'},newyork:{start:'16:00',end:'18:00'}},
     ichimoku:{tenkan:9,kijun:26,senkouB:52,displacement:26,showTenkan:true,showKijun:true,showChikou:true,showCloud:true,showCloudOutlines:false},
-    omarnowick:{showRiskDash:true,accountCurr:'USD',slPips:30.6,accountBal:100000,riskPercent:2,goldPipMode:'Standard ($0.10)',silverPipMode:'Standard ($0.01)',showBacktest:false,btWins:0,btLosses:0,timezone:'America/New_York',showZone:true,showZoneText:true,zoneTime:'15:00-19:00',zoneColor:'#912424',zoneOpacity:0.12,showAsia:false,showAsiaText:false,asiaTime:'18:00-02:00',asiaColor:'#4169e1',showLon:false,showLonText:false,lonTime:'03:00-09:00',lonColor:'#808080',showNY:false,showNYText:false,nyTime:'08:00-17:00',nyColor:'#16a34a',showNoWick:true,arrowSize:'Small',bullArrowColor:'#16a34a',bearArrowColor:'#ef4444'}
+    omarnowick:{showNoWick:true,arrowSize:'Small',bullArrowColor:'#16a34a',bearArrowColor:'#ef4444'}
   };
   const safeLoad=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')||fallback}catch{return fallback}};
   const active=safeLoad('mr-indicator-active',{});
@@ -136,6 +136,7 @@
     return out;
   }
   let calculationCache=null;
+  const noWickSignalCache=new WeakMap();
   function render(env){
     const {ctx,cx,cy,py,xOf,D,raw,tf,cursorIndex,i0,i1,PW,H,TX,M,css,fp,line,ind}=env;
     if(!D.length||!M)return;
@@ -191,41 +192,37 @@
     if(active.pdhPdl&&data.previous){const q=config.pdhPdl,b=data.previous;[['showHigh','h','Previous High','#3b82f6'],['showLow','l','Previous Low','#3b82f6'],['showOpen','o','Previous Open','#d946ef'],['showClose','c','Previous Close','#f59e0b']].forEach(([flag,k,label,color])=>{if(!q[flag])return;const y=py(b[k]);line(0,y,PW,y,color,1,[5,4]);ctx.fillStyle=color;ctx.font='10px sans-serif';ctx.fillText(label,8,y-3)})}
     if(active.htfCandleViewer&&data.htf){const b=data.htf,prev=data.htfPrevious,spacing=18,x=Math.min(PW-24,xOf(lastIndex)+Math.max(100,spacing*5));const candle=(c,xx)=>{if(!c)return;const col=c.c>=c.o?'#26a69a':'#ef4444',yo=py(c.o),yc=py(c.c),yh=py(c.h),yl=py(c.l);ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.fillRect(xx-7,Math.min(yo,yc),14,Math.max(1.5,Math.abs(yc-yo)));ctx.beginPath();ctx.moveTo(xx,yh);ctx.lineTo(xx,yl);ctx.stroke()};candle(prev,x-26);candle(b,x)}
     if(active.sessionBias&&data.sessionBias){const label='SESSION BIAS  '+data.sessionBias.text;ctx.save();ctx.font='700 11px sans-serif';const w=ctx.measureText(label).width+18,x=Math.max(8,PW-w-12),y=12;ctx.fillStyle=css('--pn');ctx.strokeStyle=css('--bd');ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,25,6);ctx.fill();ctx.stroke();ctx.fillStyle=data.sessionBias.color;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(label,x+9,y+12.5);ctx.restore()}
-    if(active.omarnowick){
-      const q=config.omarnowick,plotH=Math.max(40,H-TX),lastRaw=raw[cursorIndex];
-      const fmtParts=(t,tz)=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t*1000));const o={};p.forEach(x=>o[x.type]=x.value);return{date:o.year+'-'+o.month+'-'+o.day,minute:Number(o.hour)*60+Number(o.minute),year:Number(o.year),month:Number(o.month),day:Number(o.day)}};
-      const range=(v)=>{const m=/^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/.exec(String(v||''));return m?{start:+m[1]*60 + +m[2],end:+m[3]*60 + +m[4]}:null};
-      const chartSymbol=String(document.getElementById('symn')?.textContent||'').toUpperCase(),metal=chartSymbol.includes('XAU')||chartSymbol.includes('GOLD')||chartSymbol.includes('XAG')||chartSymbol.includes('SILVER'),zoneHours=metal&&q.zoneTime==='15:00-19:00'?'15:00-20:00':q.zoneTime;
-      const sessions=[['zone',q.showZone,zoneHours,q.zoneColor,q.showZoneText?'NO TRADING ZONE':''],['asia',q.showAsia,q.asiaTime,q.asiaColor,q.showAsiaText?'ASIA':''],['london',q.showLon,q.lonTime,q.lonColor,q.showLonText?'LONDON':''],['ny',q.showNY,q.nyTime,q.nyColor,q.showNYText?'NEW YORK':'']];
-      sessions.forEach(([key,on,time,color,label])=>{
-        if(!on)return;const r=range(time);if(!r||r.start===r.end)return;
-        let first=null,prev=null,hi=-Infinity,lo=Infinity;
-        const flush=(end)=>{if(first==null)return;const x1=env.timeX?env.timeX(first.t):xOf(first.i),x2=env.timeX?env.timeX(end.t):xOf(end.i),y1=py(hi),y2=py(lo);if(Number.isFinite(x1)&&Number.isFinite(x2)){ctx.save();ctx.globalAlpha=.9;ctx.strokeStyle=color;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x1,0);ctx.lineTo(x1,plotH);ctx.moveTo(x2,0);ctx.lineTo(x2,plotH);ctx.stroke();if(label){ctx.globalAlpha=1;ctx.fillStyle=color;ctx.font='600 11px sans-serif';ctx.fillText(label,x1+5,Math.max(14,Math.min(plotH-8,y1-7)))}ctx.restore()}first=null;hi=-Infinity;lo=Infinity};
-        for(let i=0;i<=cursorIndex;i++){const b=raw[i];if(!b)continue;const z=fmtParts(b.t,q.timezone||'America/New_York'),overnight=r.end<r.start,inside=overnight?(z.minute>=r.start||z.minute<r.end):(z.minute>=r.start&&z.minute<r.end);
-          if(inside){if(!first)first={t:b.t,i};prev={t:b.t,i};hi=Math.max(hi,b.h);lo=Math.min(lo,b.l)}else if(first&&prev){flush(prev);prev=null}}
-        if(first&&prev)flush({t:prev.t+tf*60,i:prev.i+1});
-      });
-      if(q.showZone&&lastRaw&&env.timeX){
-        const r=range(zoneHours),tz=q.timezone||'America/New_York';
-        if(r){
-          const now=fmtParts(lastRaw.t,tz),overnight=r.end<r.start;
-          let offset=(overnight?(now.minute>=r.start||now.minute<r.end):now.minute>=r.start)?1:0;
-          const date=new Date(Date.UTC(now.year,now.month-1,now.day+offset));
-          const dow=date.getUTCDay();if(dow===6)date.setUTCDate(date.getUTCDate()+2);else if(dow===0)date.setUTCDate(date.getUTCDate()+1);
-          const toEpoch=minutes=>{const target=Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate(),Math.floor(minutes/60),minutes%60);let guess=target;for(let n=0;n<3;n++){const p=fmtParts(guess/1000,tz),actual=Date.UTC(p.year,p.month-1,p.day,Math.floor(p.minute/60),p.minute%60);guess+=target-actual}return guess/1000};
-          const start=toEpoch(r.start),endDate=new Date(date);if(overnight)endDate.setUTCDate(endDate.getUTCDate()+1);
-          const endTarget=Date.UTC(endDate.getUTCFullYear(),endDate.getUTCMonth(),endDate.getUTCDate(),Math.floor(r.end/60),r.end%60);let endGuess=endTarget;
-          for(let n=0;n<3;n++){const p=fmtParts(endGuess/1000,tz),actual=Date.UTC(p.year,p.month-1,p.day,Math.floor(p.minute/60),p.minute%60);endGuess+=endTarget-actual}
-          const x1=env.timeX(start),x2=env.timeX(endGuess/1000);
-          ctx.save();ctx.strokeStyle=q.zoneColor;ctx.lineWidth=2;ctx.setLineDash([5,4]);
-          if(Number.isFinite(x1)&&x1>=0&&x1<=PW){ctx.beginPath();ctx.moveTo(x1,0);ctx.lineTo(x1,plotH);ctx.stroke()}
-          if(Number.isFinite(x2)&&x2>=0&&x2<=PW){ctx.beginPath();ctx.moveTo(x2,0);ctx.lineTo(x2,plotH);ctx.stroke()}
-          if(Number.isFinite(x1)&&x1>=0&&x1<=PW){ctx.setLineDash([]);ctx.font='600 10px sans-serif';ctx.fillStyle=q.zoneColor;ctx.fillText('NEXT NO-TRADING ZONE',x1+4,12)}
-          ctx.restore();
+    if(active.omarnowick&&config.omarnowick.showNoWick!==false){
+      // Cache no-wick candle indices once per timeframe data array. Pan/zoom
+      // only changes the visible range, so it never rescans historical candles.
+      let signals=noWickSignalCache.get(D);
+      if(!signals){
+        signals=[];
+        for(let i=0;i<D.length;i++){
+          const b=D[i];if(!b)continue;
+          if((b.c>b.o&&b.o===b.l)||(b.c<b.o&&b.o===b.h))signals.push(i);
         }
+        noWickSignalCache.set(D,signals);
       }
-      if(q.showNoWick){for(let i=Math.max(i0,0);i<=Math.min(i1,cursorIndex);i++){const b=D[i];if(!b)continue;const bull=b.c>b.o&&b.o===b.l,bear=b.c<b.o&&b.o===b.h;if(!bull&&!bear)continue;const x=xOf(i),y=py(bull?b.l:b.h),sz=q.arrowSize==='Normal'?7:5;ctx.save();ctx.fillStyle=bull?q.bullArrowColor:q.bearArrowColor;ctx.beginPath();if(bull){ctx.moveTo(x,y-2);ctx.lineTo(x-sz,y+sz+2);ctx.lineTo(x+sz,y+sz+2)}else{ctx.moveTo(x,y+2);ctx.lineTo(x-sz,y-sz-2);ctx.lineTo(x+sz,y-sz-2)}ctx.closePath();ctx.fill();ctx.restore()}}
-      if(q.showBacktest){const total=Math.max(0,Number(q.btWins)||0)+Math.max(0,Number(q.btLosses)||0),wr=total?100*(Number(q.btWins)||0)/total:0,rows=[['Metric','Value'],['Total Trades',String(total)],['Wins',String(q.btWins)],['Losses',String(q.btLosses)],['Win Rate',wr.toFixed(2)+'%']],w=170,h=rows.length*22+10,x=PW-w-12,y=q.showRiskDash?112:12;ctx.save();ctx.fillStyle=css('--pn');ctx.strokeStyle=css('--bd');ctx.beginPath();ctx.roundRect(x,y,w,h,5);ctx.fill();ctx.stroke();rows.forEach((v,i)=>{ctx.font=i===0?'700 11px sans-serif':'11px sans-serif';ctx.fillStyle=i===2?'#16a34a':i===3?'#ef4444':css('--tx');ctx.textAlign='left';ctx.fillText(v[0],x+8,y+18+i*22);ctx.textAlign='right';ctx.fillText(v[1],x+w-8,y+18+i*22)});ctx.restore()}
+      const left=Math.max(0,i0),right=Math.min(i1,cursorIndex,D.length-1);
+      if(right>=left&&signals.length){
+        let lo=0,hi=signals.length;
+        while(lo<hi){const mid=(lo+hi)>>>1;if(signals[mid]<left)lo=mid+1;else hi=mid}
+        const first=lo;lo=first;hi=signals.length;
+        while(lo<hi){const mid=(lo+hi)>>>1;if(signals[mid]<=right)lo=mid+1;else hi=mid}
+        const end=lo,start=Math.max(first,end-10),sz=config.omarnowick.arrowSize==='Normal'?7:5;
+        ctx.save();
+        for(let j=start;j<end;j++){
+          const i=signals[j],b=D[i],x=xOf(i),bull=b.c>b.o,y=py(bull?b.l:b.h);
+          if(!Number.isFinite(x)||!Number.isFinite(y))continue;
+          ctx.fillStyle=bull?(config.omarnowick.bullArrowColor||'#16a34a'):(config.omarnowick.bearArrowColor||'#ef4444');
+          ctx.beginPath();
+          if(bull){ctx.moveTo(x,y-2);ctx.lineTo(x-sz,y+sz+2);ctx.lineTo(x+sz,y+sz+2)}
+          else{ctx.moveTo(x,y+2);ctx.lineTo(x-sz,y-sz-2);ctx.lineTo(x+sz,y-sz-2)}
+          ctx.closePath();ctx.fill();
+        }
+        ctx.restore();
+      }
     }
     // Oscillator readouts retain the source calculation and are displayed in
     // Market Replay's existing lower legend area rather than introducing a new UI skin.
