@@ -1088,12 +1088,40 @@ try{
 }catch(e){}
 let audioUnlocked=false,audioContext=null,soundtrackAudio=null,tpAudio=null;
 const audioAsset=(name)=>new URL('sounds/'+name,document.baseURI).href;
+const routedAudio=new WeakMap();
 function audioContextReady(){
  const C=window.AudioContext||window.webkitAudioContext;
  if(!C)return null;
  if(!audioContext)audioContext=new C();
  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
  return audioContext;
+}
+function routeAudioWithBoost(audio,boost){
+ const ctx=audioContextReady();if(!ctx||!audio)return false;
+ try{
+  let route=routedAudio.get(audio);
+  if(!route){
+   const source=ctx.createMediaElementSource(audio),gain=ctx.createGain(),limiter=ctx.createDynamicsCompressor();
+   limiter.threshold.setValueAtTime(-8,ctx.currentTime);limiter.knee.setValueAtTime(12,ctx.currentTime);
+   limiter.ratio.setValueAtTime(8,ctx.currentTime);limiter.attack.setValueAtTime(.003,ctx.currentTime);
+   limiter.release.setValueAtTime(.18,ctx.currentTime);
+   source.connect(gain);gain.connect(limiter);limiter.connect(ctx.destination);
+   route={gain};routedAudio.set(audio,route);
+  }
+  route.gain.gain.setTargetAtTime(boost,ctx.currentTime,.025);
+  return true;
+ }catch(e){return false}
+}
+function playAudioElement(audio,boost,statusLabel){
+ if(!audio)return;
+ const ctx=audioContextReady();
+ if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
+ const routed=routeAudioWithBoost(audio,boost);
+ audio.volume=1;
+ const p=audio.play();
+ if(p&&typeof p.then==='function')p.then(()=>audioStatus(statusLabel)).catch(err=>{
+  audioStatus('Playback blocked: '+(err&&err.name?err.name:'browser restriction')+'. Allow sound for this site, then press Test music again.');
+ });
 }
 function saveAudioPrefs(){try{localStorage.setItem(AUDIO_KEY,JSON.stringify(audioPrefs))}catch(e){}}
 function audioStatus(message){
@@ -1118,11 +1146,9 @@ function syncBackgroundMusic(){
   soundtrackAudio.pause();return;
  }
  if(!audioUnlocked){audioStatus('Click anywhere in the app to enable audio.');return}
- soundtrackAudio.volume=Math.max(0,Math.min(1,Number(audioPrefs.musicVolume)/100));
- if(soundtrackAudio.paused){
-  const p=soundtrackAudio.play();
-  if(p&&typeof p.then==='function')p.then(()=>audioStatus('Background music is playing.')).catch(err=>audioStatus('Music blocked by browser. Click the music test button or check site sound permissions.'));
- }
+ routeAudioWithBoost(soundtrackAudio,1.8*(Number(audioPrefs.musicVolume)/100));
+ soundtrackAudio.volume=1;
+ if(soundtrackAudio.paused)playAudioElement(soundtrackAudio,1.8*(Number(audioPrefs.musicVolume)/100),'Background music is playing.');
 }
 function unlockAppAudio(){
  audioUnlocked=true;
@@ -1136,7 +1162,7 @@ function audioTone(freq,start,duration,volume,type='sine',endFreq=null){
  const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+Math.max(0,start),end=at+duration;
  osc.type=type;osc.frequency.setValueAtTime(freq,at);
  if(endFreq)osc.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),end);
- const amp=Math.max(.0002,Math.min(.35,volume*Number(audioPrefs.effectsVolume)/100));
+ const amp=Math.max(.0002,Math.min(.85,volume*2.2*Number(audioPrefs.effectsVolume)/100));
  gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(amp,at+.018);gain.gain.exponentialRampToValueAtTime(.0001,end);
  osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(end+.025);
 }
@@ -1145,16 +1171,15 @@ function playTPAudio(){
  unlockAppAudio();
  ensureAudioAssets();
  try{
-  tpAudio.pause();tpAudio.currentTime=0;tpAudio.volume=Math.max(0,Math.min(1,Number(audioPrefs.effectsVolume)/100));
-  const p=tpAudio.play();
-  if(p&&typeof p.catch==='function')p.catch(()=>{audioTone(660,0,.16,.22,'sine');audioTone(880,.15,.22,.22,'sine');audioStatus('TP sound playback was blocked by the browser.')});
+  tpAudio.pause();tpAudio.currentTime=0;
+  playAudioElement(tpAudio,2.5*(Number(audioPrefs.effectsVolume)/100),'Trade sound effect played.');
  }catch(e){audioTone(660,0,.16,.22,'sine');audioTone(880,.15,.22,.22,'sine')}
 }
 function playTradeSound(kind){
  if(!audioPrefs.master||!audioPrefs.effects||Number(audioPrefs.effectsVolume)<=0)return;
  unlockAppAudio();
  if(kind==='tp'||kind==='order'){playTPAudio();return}
- const v=.22;
+ const v=.42;
  if(kind==='sl'){audioTone(440,0,.16,v,'triangle');audioTone(330,.14,.20,v,'triangle');audioTone(220,.32,.32,v,'triangle')}
 }
 function syncAudioControls(){
@@ -1177,7 +1202,14 @@ function bindAudioSettings(){
  };
  bind('audioMaster','master');bind('audioMusic','music');bind('audioEffects','effects');bind('audioMusicVolume','musicVolume',true);bind('audioEffectsVolume','effectsVolume',true);
  const test=(id,fn)=>{const el=$('#'+id);if(el)el.addEventListener('click',()=>{unlockAppAudio();fn()})};
- test('audioTestMusic',()=>{if(soundtrackAudio){soundtrackAudio.currentTime=0;syncBackgroundMusic();if(!audioPrefs.master||!audioPrefs.music){audioPrefs.master=true;audioPrefs.music=true;syncAudioControls();saveAudioPrefs();syncBackgroundMusic()}}});
+ test('audioTestMusic',()=>{
+  audioPrefs.master=true;audioPrefs.music=true;
+  syncAudioControls();saveAudioPrefs();audioUnlocked=true;ensureAudioAssets();
+  soundtrackAudio.pause();soundtrackAudio.currentTime=0;
+  routeAudioWithBoost(soundtrackAudio,1.8*(Number(audioPrefs.musicVolume)/100));
+  soundtrackAudio.volume=1;
+  playAudioElement(soundtrackAudio,1.8*(Number(audioPrefs.musicVolume)/100),'Music test is playing. If silent, check the browser tab/site sound permission.');
+ });
  test('audioTestOrder',()=>playTradeSound('order'));
  test('audioTestTP',()=>playTradeSound('tp'));
  test('audioTestSL',()=>playTradeSound('sl'));
