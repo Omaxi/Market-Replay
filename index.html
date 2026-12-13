@@ -1088,40 +1088,12 @@ try{
 }catch(e){}
 let audioUnlocked=false,audioContext=null,soundtrackAudio=null,tpAudio=null;
 const audioAsset=(name)=>new URL('sounds/'+name,document.baseURI).href;
-const routedAudio=new WeakMap();
 function audioContextReady(){
  const C=window.AudioContext||window.webkitAudioContext;
  if(!C)return null;
  if(!audioContext)audioContext=new C();
  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
  return audioContext;
-}
-function routeAudioWithBoost(audio,boost){
- const ctx=audioContextReady();if(!ctx||!audio)return false;
- try{
-  let route=routedAudio.get(audio);
-  if(!route){
-   const source=ctx.createMediaElementSource(audio),gain=ctx.createGain(),limiter=ctx.createDynamicsCompressor();
-   limiter.threshold.setValueAtTime(-8,ctx.currentTime);limiter.knee.setValueAtTime(12,ctx.currentTime);
-   limiter.ratio.setValueAtTime(8,ctx.currentTime);limiter.attack.setValueAtTime(.003,ctx.currentTime);
-   limiter.release.setValueAtTime(.18,ctx.currentTime);
-   source.connect(gain);gain.connect(limiter);limiter.connect(ctx.destination);
-   route={gain};routedAudio.set(audio,route);
-  }
-  route.gain.gain.setTargetAtTime(boost,ctx.currentTime,.025);
-  return true;
- }catch(e){return false}
-}
-function playAudioElement(audio,boost,statusLabel){
- if(!audio)return;
- const ctx=audioContextReady();
- if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
- const routed=routeAudioWithBoost(audio,boost);
- audio.volume=1;
- const p=audio.play();
- if(p&&typeof p.then==='function')p.then(()=>audioStatus(statusLabel)).catch(err=>{
-  audioStatus('Playback blocked: '+(err&&err.name?err.name:'browser restriction')+'. Allow sound for this site, then press Test music again.');
- });
 }
 function saveAudioPrefs(){try{localStorage.setItem(AUDIO_KEY,JSON.stringify(audioPrefs))}catch(e){}}
 function audioStatus(message){
@@ -1131,24 +1103,33 @@ function audioStatus(message){
 function ensureAudioAssets(){
  if(!soundtrackAudio){
   soundtrackAudio=new Audio(audioAsset('soundtrack.mp3'));
-  soundtrackAudio.loop=true;soundtrackAudio.preload='auto';soundtrackAudio.setAttribute('playsinline','');
-  soundtrackAudio.addEventListener('error',()=>audioStatus('Music file could not load. Check sounds/soundtrack.mp3.'));
+  soundtrackAudio.loop=true;soundtrackAudio.preload='auto';soundtrackAudio.volume=Math.max(0,Math.min(1,Number(audioPrefs.musicVolume)/100));
+  soundtrackAudio.setAttribute('playsinline','');
+  soundtrackAudio.addEventListener('error',()=>audioStatus('Music file failed to load: '+soundtrackAudio.currentSrc));
+  soundtrackAudio.addEventListener('playing',()=>audioStatus('Background music is playing.'));
  }
  if(!tpAudio){
   tpAudio=new Audio(audioAsset('tphit.mp3'));
-  tpAudio.preload='auto';tpAudio.setAttribute('playsinline','');
-  tpAudio.addEventListener('error',()=>audioStatus('TP sound file could not load. Check sounds/tphit.mp3.'));
+  tpAudio.preload='auto';tpAudio.volume=Math.max(0,Math.min(1,Number(audioPrefs.effectsVolume)/100));
+  tpAudio.setAttribute('playsinline','');
+  tpAudio.addEventListener('error',()=>audioStatus('Trade sound file failed to load: '+tpAudio.currentSrc));
  }
+}
+function playAudioElement(audio,volume,statusLabel){
+ if(!audio)return;
+ audio.volume=Math.max(0,Math.min(1,Number(volume)));
+ const p=audio.play();
+ if(p&&typeof p.then==='function')p.then(()=>audioStatus(statusLabel)).catch(err=>{
+  audioStatus((err&&err.name==='NotAllowedError')?'Browser blocked autoplay. Click once anywhere in the app to enable sound.':'Audio playback failed: '+(err&&err.name?err.name:'unknown error')+'. Check site sound permissions.');
+ });
 }
 function syncBackgroundMusic(){
  ensureAudioAssets();
  if(!audioPrefs.master||!audioPrefs.music||Number(audioPrefs.musicVolume)<=0){
   soundtrackAudio.pause();return;
  }
- if(!audioUnlocked){audioStatus('Click anywhere in the app to enable audio.');return}
- routeAudioWithBoost(soundtrackAudio,1.8*(Number(audioPrefs.musicVolume)/100));
- soundtrackAudio.volume=1;
- if(soundtrackAudio.paused)playAudioElement(soundtrackAudio,1.8*(Number(audioPrefs.musicVolume)/100),'Background music is playing.');
+ soundtrackAudio.volume=Math.max(0,Math.min(1,Number(audioPrefs.musicVolume)/100));
+ if(soundtrackAudio.paused)playAudioElement(soundtrackAudio,audioPrefs.musicVolume/100,'Background music is playing.');
 }
 function unlockAppAudio(){
  audioUnlocked=true;
@@ -1159,28 +1140,29 @@ function unlockAppAudio(){
 function audioTone(freq,start,duration,volume,type='sine',endFreq=null){
  if(!audioPrefs.master||!audioPrefs.effects||Number(audioPrefs.effectsVolume)<=0)return;
  const ctx=audioContextReady();if(!ctx)return;
- const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+Math.max(0,start),end=at+duration;
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+Math.max(0,start),finish=at+duration;
  osc.type=type;osc.frequency.setValueAtTime(freq,at);
- if(endFreq)osc.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),end);
- const amp=Math.max(.0002,Math.min(.85,volume*2.2*Number(audioPrefs.effectsVolume)/100));
- gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(amp,at+.018);gain.gain.exponentialRampToValueAtTime(.0001,end);
- osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(end+.025);
+ if(endFreq)osc.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),finish);
+ const amp=Math.max(.0002,Math.min(.9,volume*Number(audioPrefs.effectsVolume)/100));
+ gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(amp,at+.012);gain.gain.exponentialRampToValueAtTime(.0001,finish);
+ osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(finish+.03);
 }
 function playTPAudio(){
  if(!audioPrefs.master||!audioPrefs.effects||Number(audioPrefs.effectsVolume)<=0)return;
- unlockAppAudio();
  ensureAudioAssets();
- try{
-  tpAudio.pause();tpAudio.currentTime=0;
-  playAudioElement(tpAudio,2.5*(Number(audioPrefs.effectsVolume)/100),'Trade sound effect played.');
- }catch(e){audioTone(660,0,.16,.22,'sine');audioTone(880,.15,.22,.22,'sine')}
+ tpAudio.pause();tpAudio.currentTime=0;
+ playAudioElement(tpAudio,Math.min(1,Number(audioPrefs.effectsVolume)/100),'Take-profit sound played.');
 }
 function playTradeSound(kind){
  if(!audioPrefs.master||!audioPrefs.effects||Number(audioPrefs.effectsVolume)<=0)return;
  unlockAppAudio();
- if(kind==='tp'||kind==='order'){playTPAudio();return}
- const v=.42;
- if(kind==='sl'){audioTone(440,0,.16,v,'triangle');audioTone(330,.14,.20,v,'triangle');audioTone(220,.32,.32,v,'triangle')}
+ const v=.78;
+ if(kind==='tp'){playTPAudio();return}
+ if(kind==='order'){
+  audioTone(660,0,.15,v,'sine');audioTone(880,.13,.18,v,'sine');audioTone(1100,.29,.22,v,'sine');
+ }else if(kind==='sl'){
+  audioTone(520,0,.17,v,'triangle');audioTone(390,.15,.20,v,'triangle');audioTone(260,.33,.28,v,'triangle');
+ }
 }
 function syncAudioControls(){
  [['audioMaster','master'],['audioMusic','music'],['audioEffects','effects'],['audioMusicVolume','musicVolume'],['audioEffectsVolume','effectsVolume']].forEach(([id,key])=>{
@@ -1194,32 +1176,34 @@ function bindAudioSettings(){
  const bind=(id,key,isRange=false)=>{
   const el=$('#'+id);if(!el)return;
   el.addEventListener('input',e=>{
-   unlockAppAudio();
    audioPrefs[key]=isRange?Math.max(0,Math.min(100,Number(e.target.value))):e.target.checked;
-   saveAudioPrefs();syncAudioControls();syncBackgroundMusic();
+   saveAudioPrefs();syncAudioControls();
+   if(key==='musicVolume'||key==='music'||key==='master')syncBackgroundMusic();
   });
   el.addEventListener('change',()=>{saveAudioPrefs();syncBackgroundMusic()});
  };
  bind('audioMaster','master');bind('audioMusic','music');bind('audioEffects','effects');bind('audioMusicVolume','musicVolume',true);bind('audioEffectsVolume','effectsVolume',true);
- const test=(id,fn)=>{const el=$('#'+id);if(el)el.addEventListener('click',()=>{unlockAppAudio();fn()})};
+ const test=(id,fn)=>{const el=$('#'+id);if(el)el.addEventListener('click',fn)};
  test('audioTestMusic',()=>{
   audioPrefs.master=true;audioPrefs.music=true;
-  syncAudioControls();saveAudioPrefs();audioUnlocked=true;ensureAudioAssets();
+  syncAudioControls();saveAudioPrefs();ensureAudioAssets();
   soundtrackAudio.pause();soundtrackAudio.currentTime=0;
-  routeAudioWithBoost(soundtrackAudio,1.8*(Number(audioPrefs.musicVolume)/100));
-  soundtrackAudio.volume=1;
-  playAudioElement(soundtrackAudio,1.8*(Number(audioPrefs.musicVolume)/100),'Music test is playing. If silent, check the browser tab/site sound permission.');
+  playAudioElement(soundtrackAudio,Number(audioPrefs.musicVolume)/100,'Music test is playing.');
  });
- test('audioTestOrder',()=>playTradeSound('order'));
- test('audioTestTP',()=>playTradeSound('tp'));
- test('audioTestSL',()=>playTradeSound('sl'));
+ test('audioTestOrder',()=>{audioPrefs.master=true;audioPrefs.effects=true;syncAudioControls();saveAudioPrefs();playTradeSound('order')});
+ test('audioTestTP',()=>{audioPrefs.master=true;audioPrefs.effects=true;syncAudioControls();saveAudioPrefs();playTradeSound('tp')});
+ test('audioTestSL',()=>{audioPrefs.master=true;audioPrefs.effects=true;syncAudioControls();saveAudioPrefs();playTradeSound('sl')});
 }
 bindAudioSettings();
-// Register several real user gestures; the first one starts music while the browser permits playback.
+// Try music immediately on app launch. Browsers that block autoplay are retried on the first real user gesture.
+ensureAudioAssets();
+if(audioPrefs.master&&audioPrefs.music&&Number(audioPrefs.musicVolume)>0){
+ playAudioElement(soundtrackAudio,Number(audioPrefs.musicVolume)/100,'Background music is playing.');
+}
 ['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,unlockAppAudio,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(soundtrackAudio)soundtrackAudio.pause()}else if(audioUnlocked)syncBackgroundMusic()});
-window.addEventListener('pageshow',()=>{if(audioUnlocked)syncBackgroundMusic()});
- 
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(soundtrackAudio)soundtrackAudio.pause()}else syncBackgroundMusic()});
+window.addEventListener('pageshow',()=>syncBackgroundMusic());
+
 // ---------- events
 const gp=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,f=rep&&Number.isFinite(replayAnchorX)?N-1+(x-replayAnchorX)/vw.bw:vw.right-(PW-x)/vw.bw;return{x,y,i:Math.max(-1,Math.min(N-1,Math.round(f)))}};
 cv.addEventListener('pointerdown',e=>{if(!N)return;const m=gp(e);mouse=m;const placeHit=POS_BUTTONS.find(r=>m.x>=r.x1&&m.x<=r.x2&&m.y>=r.y1&&m.y<=r.y2);if(placeHit){preparePositionOrder(placeHit.d);return;}
