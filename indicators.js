@@ -214,18 +214,30 @@
         const first=lo;lo=first;hi=signals.length;
         while(lo<hi){const mid=(lo+hi)>>>1;if(signals[mid]<=right)lo=mid+1;else hi=mid}
         const count=integer(config.omarnowick.signalCount,1,500,40),end=lo,start=Math.max(first,end-count);
-        const size=config.omarnowick.arrowSize==='Small'?9:config.omarnowick.arrowSize==='Normal'?11:13;
-        const gap=11,stem=13;
+        // Draw proper, high-visibility arrows well clear of candle wicks.
+        // All dimensions are CSS pixels in the chart coordinate system.
+        const size=config.omarnowick.arrowSize==='Small'?12:config.omarnowick.arrowSize==='Normal'?16:20;
+        const gap=config.omarnowick.arrowSize==='Small'?16:config.omarnowick.arrowSize==='Normal'?22:28;
+        const headH=Math.round(size*.85),shaftW=Math.max(4,Math.round(size*.28)),shaftH=Math.round(size*.9);
         ctx.save();
-        ctx.lineJoin='round';
+        ctx.lineJoin='round';ctx.lineCap='round';
         for(let j=start;j<end;j++){
           const i=signals[j],b=D[i],x=xOf(i),bull=b.c>b.o,y=py(bull?b.l:b.h);
           if(!Number.isFinite(x)||!Number.isFinite(y))continue;
           ctx.fillStyle=bull?(config.omarnowick.bullArrowColor||'#16a34a'):(config.omarnowick.bearArrowColor||'#ef4444');
           ctx.beginPath();
-          if(bull){const tip=y+gap;ctx.moveTo(x,tip);ctx.lineTo(x-size,tip+stem);ctx.lineTo(x+size,tip+stem)}
-          else{const tip=y-gap;ctx.moveTo(x,tip);ctx.lineTo(x-size,tip-stem);ctx.lineTo(x+size,tip-stem)}
-          ctx.closePath();ctx.fill();
+          if(bull){
+            const tip=y+gap,base=tip+headH;
+            ctx.moveTo(x,tip);ctx.lineTo(x-size,base);ctx.lineTo(x-shaftW,base);
+            ctx.lineTo(x-shaftW,base+shaftH);ctx.lineTo(x+shaftW,base+shaftH);
+            ctx.lineTo(x+shaftW,base);ctx.lineTo(x+size,base);ctx.closePath();
+          }else{
+            const tip=y-gap,base=tip-headH;
+            ctx.moveTo(x,tip);ctx.lineTo(x-size,base);ctx.lineTo(x-shaftW,base);
+            ctx.lineTo(x-shaftW,base-shaftH);ctx.lineTo(x+shaftW,base-shaftH);
+            ctx.lineTo(x+shaftW,base);ctx.lineTo(x+size,base);ctx.closePath();
+          }
+          ctx.fill();
         }
         ctx.restore();
       }
