@@ -685,11 +685,11 @@ async function load(txt,name,rangeStart,rangeEnd,onProgress){
  let cursor=0;
  function nextLine(){if(cursor>=txt.length)return null;let e=txt.indexOf('\n',cursor);if(e<0)e=txt.length;let v=txt.slice(cursor,e);cursor=e+1;return v.endsWith('\r')?v.slice(0,-1):v}
  function nextNonEmpty(){let v;while((v=nextLine())!==null){if(v.trim())return v}return null}
- const headerLine=nextNonEmpty();if(!headerLine)return bad('CSV file is empty.');
+ const headerLine=nextNonEmpty();if(!headerLine)throw new Error('CSV file is empty.');
  const dl=[',',';','\t'].map(d=>[d,headerLine.split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
  const H=headerLine.split(dl).map(h=>h.toLowerCase().replace(/[^a-z]/g,'')),ix=(...k)=>H.findIndex(h=>k.includes(h));
  const c={d:ix('date','datetime','timestamp','dt'),t:ix('time'),o:ix('open','o'),h:ix('high','h'),l:ix('low','l'),c:ix('close','c'),v:ix('volume','vol','tickvol','tickvolume')};
- if(c.d<0||c.o<0||c.h<0||c.l<0||c.c<0)return bad('CSV header must contain: date, time, open, high, low, close, volume');
+ if(c.d<0||c.o<0||c.h<0||c.l<0||c.c<0)throw new Error('CSV header must contain: date, time, open, high, low, close, volume');
  const dataStart=cursor;let dmy=0,mdy=0;
  for(let i=1;i<3000;i++){const line=nextNonEmpty();if(line===null)break;const n=(line.split(dl)[c.d]||'').match(/\d+/g)||[];if(n.length>=3&&n[0].length!==4){if(+n[0]>12)dmy=1;else if(+n[1]>12)mdy=1}}
  cursor=dataStart;
@@ -708,7 +708,7 @@ async function load(txt,name,rangeStart,rangeEnd,onProgress){
   if(rows%5000===0){if(onProgress)onProgress(cursor,Math.max(1,txt.length));await new Promise(resolve=>setTimeout(resolve,0))}
  }
  if(onProgress)onProgress(cursor,Math.max(1,txt.length));
- if(!o.length)return bad('No valid rows found in the selected date range.');
+ if(!o.length)throw new Error('No valid rows found in the selected date range.');
  if(!ordered)o.sort((a,b)=>a.t-b.t);
  let write=0,lastTime=null;
  for(let i=0;i<o.length;i++){const b=o[i];if(b.t===lastTime)continue;o[write++]=b;lastTime=b.t}
@@ -1341,7 +1341,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
    var rangeStart=Date.parse(config.start+'T00:00:00Z')/1000,rangeEnd=Date.parse(config.end+'T23:59:59Z')/1000;
    // Load the full CSV so earlier candles remain visible as market context.
    // Replay execution is separately restricted to the configured date range.
-   await originalLoad(stagedText,stagedName,function(done,total){startButton.textContent='Loading candles… '+Math.min(99,Math.round(done/total*100))+'%'});
+   await originalLoad(stagedText,stagedName,null,null,function(done,total){startButton.textContent='Loading candles… '+Math.min(99,Math.round(done/total*100))+'%'});
    window.__mrDeferIndicatorRender=false;
    if(!raw||!raw.length)throw new Error('No valid candles were found in the CSV.');
    var firstReplayIndex=lb(raw,rangeStart),lastReplayIndex=lb(raw,rangeEnd+1);
