@@ -669,7 +669,7 @@ body.light{
   <div class="order-dialog-head"><div><div class="ticket-kicker">TRADE EXECUTION</div><div class="ticket-title" id="orderDialogTitle">Confirm order</div></div><button id="orderClose" type="button" aria-label="Close">✕</button></div>
   <div class="order-meta"><span id="order-side-badge">LONG</span><span>Detected order type: <b id="order-type-display">MARKET</b></span></div>
   <div class="field-grid"><label>Risk %<input id="o-risk" type="number" min="0.01" max="100" step="0.1" value="1"></label><label>Position size (lots)<input id="o-l" type="number" min="0.01" step="0.01" value="0.10"></label></div>
-  <label class="order-rr-field">Risk / Reward ratio<select id="o-rr" value="tool"><option value="tool" selected>From LONG/SHORT position tool</option><option value="1">1 : 1</option><option value="2">1 : 2</option><option value="3">1 : 3</option><option value="4">1 : 4</option><option value="5">1 : 5</option></select></label>
+  <label class="order-rr-field">Risk / Reward ratio<select id="o-rr"><option value="tool" selected>From LONG/SHORT position tool</option><option value="1">1 : 1</option><option value="2">1 : 2</option><option value="3">1 : 3</option><option value="4">1 : 4</option><option value="5">1 : 5</option></select></label>
   <div class="order-price-grid"><label>Entry price<input id="o-p" placeholder="Market price" disabled></label><label>Stop loss<input id="o-s" placeholder="Stop-loss price"></label><label id="o-t-label">Take profit<input id="o-t" placeholder="Take-profit price"></label></div>
   <section class="order-management" aria-label="Trade management">
    <div class="order-management-title">Trade management</div>
@@ -1061,7 +1061,8 @@ const msg=t=>{$('#tm').textContent=t};let ty='MARKET';
 function updateSideButtons(){const buyBlocked=positionToolSide==='SELL',sellBlocked=positionToolSide==='BUY';$('#bbuy').disabled=buyBlocked;$('#bsell').disabled=sellBlocked;$('#bbuy').title=buyBlocked?'Disabled for this Short setup':'';$('#bsell').title=sellBlocked?'Disabled for this Long setup':''}
 function chooseOrderType(side,entry,market){if(Math.abs(entry-market)<1e-9)return'MARKET';if(side==='BUY')return entry>market?'STOP':'LIMIT';return entry>market?'LIMIT':'STOP'}
 function suggestedLots(entry,stop){const riskPct=Math.max(.01,+$('#o-risk').value||1),riskCash=(acct.bal||acct.init)*riskPct/100,distance=Math.abs(entry-stop);return distance>0?riskCash/(distance*(acct.cs||1)):0}
-function openOrderModal(){const m=$('#orderModal');$('#o-rr').value='tool';m.classList.add('open');m.setAttribute('aria-hidden','false')}
+function syncOrderRRSelection(value='tool'){const sel=$('#o-rr');sel.value=value;sel.dispatchEvent(new Event('change',{bubbles:true}));}
+function openOrderModal(){const m=$('#orderModal');syncOrderRRSelection('tool');m.classList.add('open');m.setAttribute('aria-hidden','false')}
 function closeOrderModal(){const m=$('#orderModal');m.classList.remove('open');m.setAttribute('aria-hidden','true')}
 function savedOrderRR(){try{const v=Number(localStorage.getItem('mr-order-rr'));return [1,2,3,4,5].includes(v)?v:2}catch(e){return 2}}
 function saveOrderRR(v){if([1,2,3,4,5].includes(Number(v)))try{localStorage.setItem('mr-order-rr',String(v))}catch(e){}}
@@ -1077,7 +1078,7 @@ function applyOrderRR(){
 function setPositionToolRR(d){
  // The chart's manually drawn Long/Short tool supplies the initial take-profit.
  // This dropdown option is informational only and deliberately changes no prices.
- $('#o-rr').value='tool';
+ syncOrderRRSelection('tool');
 }
 function preparePositionOrder(d){
  if(!N)return;
