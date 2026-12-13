@@ -25,7 +25,7 @@
     sessionBias:{},sessionColors:{asia:'#64748b',london:'#38bdf8',newyork:'#f97316'},
     sessions:{asia:{start:'03:00',end:'08:00'},london:{start:'11:00',end:'13:00'},newyork:{start:'16:00',end:'18:00'}},
     ichimoku:{tenkan:9,kijun:26,senkouB:52,displacement:26,showTenkan:true,showKijun:true,showChikou:true,showCloud:true,showCloudOutlines:false},
-    omarnowick:{showNoWick:true,signalCount:40,arrowSize:'Large',bullArrowColor:'#16a34a',bearArrowColor:'#ef4444'}
+    omarnowick:{showNoWick:true,signalCount:40,arrowSize:'Large',arrowSizePx:40,arrowGapPx:28,bullArrowColor:'#16a34a',bearArrowColor:'#ef4444'}
   };
   const safeLoad=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')||fallback}catch{return fallback}};
   const active=safeLoad('mr-indicator-active',{});
@@ -216,9 +216,10 @@
         const count=integer(config.omarnowick.signalCount,1,500,40),end=lo,start=Math.max(first,end-count);
         // Draw proper, high-visibility arrows well clear of candle wicks.
         // All dimensions are CSS pixels in the chart coordinate system.
-        const size=config.omarnowick.arrowSize==='Small'?12:config.omarnowick.arrowSize==='Normal'?16:20;
-        const gap=config.omarnowick.arrowSize==='Small'?16:config.omarnowick.arrowSize==='Normal'?22:28;
-        const headH=Math.round(size*.85),shaftW=Math.max(4,Math.round(size*.28)),shaftH=Math.round(size*.9);
+        const width=integer(config.omarnowick.arrowSizePx,12,60,40);
+        const size=width/2;
+        const gap=integer(config.omarnowick.arrowGapPx,0,80,28);
+        const headH=Math.round(width*.425),shaftW=Math.max(2,Math.round(width*.14)),shaftH=Math.round(width*.45);
         ctx.save();
         ctx.lineJoin='round';ctx.lineCap='round';
         for(let j=start;j<end;j++){
