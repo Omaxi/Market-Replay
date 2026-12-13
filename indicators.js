@@ -25,7 +25,7 @@
     sessionBias:{},sessionColors:{asia:'#64748b',london:'#38bdf8',newyork:'#f97316'},
     sessions:{asia:{start:'03:00',end:'08:00'},london:{start:'11:00',end:'13:00'},newyork:{start:'16:00',end:'18:00'}},
     ichimoku:{tenkan:9,kijun:26,senkouB:52,displacement:26,showTenkan:true,showKijun:true,showChikou:true,showCloud:true,showCloudOutlines:false},
-    omarnowick:{showNoWick:true,signalCount:40,arrowSize:'Large',arrowSizePx:40,arrowGapPx:28,bullArrowColor:'#16a34a',bearArrowColor:'#ef4444'}
+    omarnowick:{showNoWick:true,signalCount:40,arrowSize:'Large',arrowSizePx:25,arrowGapPx:14,bullArrowColor:'#16a34a',bearArrowColor:'#ef4444'}
   };
   const safeLoad=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')||fallback}catch{return fallback}};
   const active=safeLoad('mr-indicator-active',{});
@@ -46,6 +46,11 @@
   config.sessions={...DEFAULTS.sessions,...(config.sessions||{})};
   for(const k of Object.keys(DEFAULTS.sessions))config.sessions[k]={...DEFAULTS.sessions[k],...(config.sessions[k]||{})};
   config.sessionColors={...DEFAULTS.sessionColors,...(config.sessionColors||{})};
+  // Migrate the previous built-in Omar Nowick arrow defaults without
+  // overwriting custom values saved by the user.
+  if(config.omarnowick.arrowSizePx===40)config.omarnowick.arrowSizePx=25;
+  if(config.omarnowick.arrowGapPx===28)config.omarnowick.arrowGapPx=14;
+
   // Migrate the previous +3 default: CSV timestamps already represent UTC+3 clock time.
   if(Number(config.htfCandleViewer.marketOffsetHours)===3)config.htfCandleViewer.marketOffsetHours=0;
   const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
@@ -216,27 +221,23 @@
         const count=integer(config.omarnowick.signalCount,1,500,40),end=lo,start=Math.max(first,end-count);
         // Draw proper, high-visibility arrows well clear of candle wicks.
         // All dimensions are CSS pixels in the chart coordinate system.
-        const width=integer(config.omarnowick.arrowSizePx,12,60,40);
-        const size=width/2;
-        const gap=integer(config.omarnowick.arrowGapPx,0,80,28);
-        const headH=Math.round(width*.425),shaftW=Math.max(2,Math.round(width*.14)),shaftH=Math.round(width*.45);
+        const width=integer(config.omarnowick.arrowSizePx,8,60,25);
+        const half=width/2;
+        const gap=integer(config.omarnowick.arrowGapPx,0,80,14);
+        const height=Math.max(7,Math.round(width*.72));
         ctx.save();
-        ctx.lineJoin='round';ctx.lineCap='round';
+        ctx.lineJoin='round';
         for(let j=start;j<end;j++){
           const i=signals[j],b=D[i],x=xOf(i),bull=b.c>b.o,y=py(bull?b.l:b.h);
           if(!Number.isFinite(x)||!Number.isFinite(y))continue;
           ctx.fillStyle=bull?(config.omarnowick.bullArrowColor||'#16a34a'):(config.omarnowick.bearArrowColor||'#ef4444');
           ctx.beginPath();
           if(bull){
-            const tip=y+gap,base=tip+headH;
-            ctx.moveTo(x,tip);ctx.lineTo(x-size,base);ctx.lineTo(x-shaftW,base);
-            ctx.lineTo(x-shaftW,base+shaftH);ctx.lineTo(x+shaftW,base+shaftH);
-            ctx.lineTo(x+shaftW,base);ctx.lineTo(x+size,base);ctx.closePath();
+            const tip=y+gap,base=tip+height;
+            ctx.moveTo(x,tip);ctx.lineTo(x-half,base);ctx.lineTo(x+half,base);ctx.closePath();
           }else{
-            const tip=y-gap,base=tip-headH;
-            ctx.moveTo(x,tip);ctx.lineTo(x-size,base);ctx.lineTo(x-shaftW,base);
-            ctx.lineTo(x-shaftW,base-shaftH);ctx.lineTo(x+shaftW,base-shaftH);
-            ctx.lineTo(x+shaftW,base);ctx.lineTo(x+size,base);ctx.closePath();
+            const tip=y-gap,base=tip-height;
+            ctx.moveTo(x,tip);ctx.lineTo(x-half,base);ctx.lineTo(x+half,base);ctx.closePath();
           }
           ctx.fill();
         }
