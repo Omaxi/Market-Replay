@@ -1079,8 +1079,12 @@ const AUDIO_KEY='mr-audio-settings-v3';
 const audioDefaults={master:true,music:true,musicVolume:70,effects:true,effectsVolume:100};
 let audioPrefs={...audioDefaults};
 try{
- const saved=JSON.parse(localStorage.getItem(AUDIO_KEY)||localStorage.getItem('mr-audio-settings-v2')||'null');
- if(saved&&typeof saved==='object')audioPrefs={...audioDefaults,...saved};
+ const current=localStorage.getItem(AUDIO_KEY);
+ if(current){const saved=JSON.parse(current);if(saved&&typeof saved==='object')audioPrefs={...audioDefaults,...saved}}
+ else{
+  const legacy=JSON.parse(localStorage.getItem('mr-audio-settings-v2')||'null');
+  if(legacy&&typeof legacy==='object')audioPrefs={...audioDefaults,...legacy,musicVolume:70,effectsVolume:100};
+ }
 }catch(e){}
 let audioUnlocked=false,audioContext=null,soundtrackAudio=null,tpAudio=null;
 const audioAsset=(name)=>new URL('sounds/'+name,document.baseURI).href;
