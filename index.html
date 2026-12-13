@@ -844,6 +844,25 @@ function nice(r){const e=Math.pow(10,Math.floor(Math.log10(r))),f=r/e;return(f<1
 function rng(a,b){let lo=Infinity,hi=-Infinity;for(let i=a;i<=b;i++){const k=D[i];if(k.l<lo)lo=k.l;if(k.h>hi)hi=k.h}const p=(hi-lo)*.08||1;return[lo-p,hi+p]}
 function pill(txt,x,y,bg,fg='#fff'){cx.font='600 12px sans-serif';const w=cx.measureText(txt).width+12;cx.fillStyle=bg;cx.beginPath();cx.roundRect(x-w/2,y-11,w,22,4);cx.fill();cx.fillStyle=fg;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,x,y)}
 function axLbl(txt,y,bg,fg='#fff'){cx.fillStyle=bg;cx.fillRect(PW,y-10,AX,20);cx.fillStyle=fg;cx.font='12px sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.fillText(txt,PW+6,y)}
+function candleRemainingLabel(price,y,color){
+ const interval=Math.max(tf,base)*60;
+ if(!(interval>0)||!raw.length||!Number.isFinite(interval)){axLbl(price,y,color);return}
+ const cursor=rep?Math.max(0,Math.min(raw.length-1,Rr-1)):raw.length-1;
+ const currentTime=raw[cursor]?.t;
+ if(!Number.isFinite(currentTime)){axLbl(price,y,color);return}
+ const end=(Math.floor(currentTime/interval)+1)*interval;
+ let seconds=Math.max(0,end-currentTime);
+ const days=Math.floor(seconds/86400);seconds%=86400;
+ const hours=Math.floor(seconds/3600);seconds%=3600;
+ const minutes=Math.floor(seconds/60);const secs=seconds%60;
+ let timer=days?days+'d '+(hours?hours+'h':''):hours?hours+'h '+(minutes?minutes+'m':''):minutes?minutes+'m':secs+'s';
+ const center=Math.max(20,Math.min(H-20,y));
+ cx.save();cx.fillStyle=color;cx.fillRect(PW,center-19,AX,38);
+ cx.fillStyle='#fff';cx.font='600 12px sans-serif';cx.textAlign='left';cx.textBaseline='middle';
+ cx.fillText(price,PW+6,center-8);
+ cx.font='600 10px sans-serif';cx.fillText(timer,PW+6,center+10);
+ cx.restore();
+}
 function drawIndicatorDelete(key,x1,y,x2){const bx=x2+15,over=!!(mouse&&Math.abs(mouse.y-y)<=11&&((mouse.x>=x1&&mouse.x<=x2)||(Math.abs(mouse.x-bx)<=10))),r={key,x1,y1:y-11,x2,y2:y+11,bx,by:y,visible:over};indHitRects.push(r);if(over){cx.save();cx.strokeStyle='#df5965';cx.lineWidth=1.5;cx.beginPath();cx.arc(r.bx,r.by,8,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(r.bx-3,r.by-3);cx.lineTo(r.bx+3,r.by+3);cx.moveTo(r.bx+3,r.by-3);cx.lineTo(r.bx-3,r.by+3);cx.stroke();cx.restore()}}
 function line(x1,y1,x2,y2,c,w=1,dash=[]){const horizontal=Math.abs(y2-y1)<.001,vertical=Math.abs(x2-x1)<.001;if(dash&&dash.length){cx.save();cx.strokeStyle=c;cx.lineWidth=Math.max(.1,w);cx.lineCap=dash.length===2&&dash[0]<=1.5?'round':'butt';cx.lineJoin='round';cx.setLineDash(dash);cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();cx.setLineDash([]);cx.restore();return}if(horizontal||vertical){const scale=horizontal?dpY:dpX,along=horizontal?dpX:dpY,dw=Math.max(1,Math.round(Math.max(.01,w)*scale)),alpha=Math.min(1,Math.max(.01,w)*scale/dw),coord=horizontal?y1:x1,start=horizontal?Math.min(x1,x2):Math.min(y1,y2),end=horizontal?Math.max(x1,x2):Math.max(y1,y2),cross=Math.round(coord*scale-dw/2)/scale;cx.save();cx.globalAlpha*=alpha;cx.fillStyle=c;const a=Math.round(start*along),b=Math.max(a+1,Math.round(end*along));if(horizontal)cx.fillRect(a/dpX,cross,(b-a)/dpX,dw/dpY);else cx.fillRect(cross,a/dpY,dw/dpX,(b-a)/dpY);cx.restore();return}cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()}
  // Render sub-pixel grid widths as one device-pixel strip with proportional opacity.
@@ -901,7 +920,7 @@ function drawNow(){const dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.cl
  // price axis
  cx.fillStyle=css('--pn');cx.fillRect(PW,0,AX,H);line(PW,0,PW,H,css('--bd'),1);cx.fillStyle=mu;cx.textBaseline='middle';cx.textAlign='left';cx.font='12px sans-serif';
  for(let v=Math.ceil(M.lo/s)*s;v<M.hi;v+=s)cx.fillText(fp(v),PW+8,py(v));
- alerts.forEach(a=>axLbl(fp(a),py(a),'#d7a34a'));TLs.forEach(l=>axLbl(fp(l.p),py(l.p),l.c));axLbl(fp(last.c),py(last.c),lc);
+ alerts.forEach(a=>axLbl(fp(a),py(a),'#d7a34a'));TLs.forEach(l=>axLbl(fp(l.p),py(l.p),l.c));candleRemainingLabel(fp(last.c),py(last.c),lc);
  // sub panes
  indHitRects=[];P.slice(1).forEach(p=>subPane(p,i0,i1,UP,DN,mu,gr));
  // indicator legends (no group heading/count)
