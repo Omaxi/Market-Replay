@@ -23,6 +23,7 @@ jobs:
       - name: Validate bundled app scripts
         run: |
           node --check indicators.js
+          node --check audio-data.js
           node - <<'NODE'
           const fs = require('fs');
           for (const file of ['index.html','analytics.html']) {
@@ -42,7 +43,7 @@ jobs:
       - name: Assemble portable folder
         run: |
           mkdir -p Market-Replay-Portable/sounds
-          cp index.html analytics.html indicators.js README.txt favicon*.svg market-replay-logo* Market-Replay-Portable/
+          cp index.html analytics.html indicators.js audio-data.js README.txt favicon*.svg market-replay-logo* Market-Replay-Portable/
           cp sounds/*.mp3 Market-Replay-Portable/sounds/
           cat > Market-Replay-Portable/START-HERE.txt <<'EOF'
           MARKET REPLAY — PORTABLE OFFLINE WEB APP
