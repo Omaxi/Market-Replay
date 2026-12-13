@@ -1153,10 +1153,9 @@ function playTPAudio(){
 function playTradeSound(kind){
  if(!audioPrefs.master||!audioPrefs.effects||Number(audioPrefs.effectsVolume)<=0)return;
  unlockAppAudio();
- if(kind==='tp'){playTPAudio();return}
+ if(kind==='tp'||kind==='order'){playTPAudio();return}
  const v=.22;
- if(kind==='order'){audioTone(660,0,.10,v,'sine');audioTone(880,.10,.12,v,'sine')}
- else if(kind==='sl'){audioTone(440,0,.16,v,'triangle');audioTone(330,.14,.20,v,'triangle');audioTone(220,.32,.32,v,'triangle')}
+ if(kind==='sl'){audioTone(440,0,.16,v,'triangle');audioTone(330,.14,.20,v,'triangle');audioTone(220,.32,.32,v,'triangle')}
 }
 function syncAudioControls(){
  [['audioMaster','master'],['audioMusic','music'],['audioEffects','effects'],['audioMusicVolume','musicVolume'],['audioEffectsVolume','effectsVolume']].forEach(([id,key])=>{
