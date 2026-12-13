@@ -1554,13 +1554,30 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   var bucketTs=Math.floor(ts/iv())*iv();
   var end=Math.min(D.length,lb(D,bucketTs)+1);
   N=Math.max(1,end);yView=null;
-  var width=Math.max(240,(byId('cv').clientWidth||1000)-66);
-  // Lock the active candle to the chart's horizontal midpoint. Older candles
-  // move left as replay advances; the active candle never drifts sideways.
-  vw.bw=Math.max(6,Math.min(12,width/Math.min(Math.max(1,N),100)));
-  replayAnchorX=replayCenterX();
-  vw.right=replayIndex()+(PW-replayAnchorX)/vw.bw;
+  // On a cold app start the canvas may not have completed its first layout
+  // yet. Never calculate the replay anchor from the previous/zero PW value:
+  // measure the live canvas and establish the plot width before centering.
+  var canvas=byId('cv'),canvasWidth=canvas&&canvas.clientWidth?canvas.clientWidth:1000;
+  var plotWidth=Math.max(1,canvasWidth-AX);
+  PW=plotWidth;
+  // Keep the same readable candle spacing as the manual chart reset.
+  vw.bw=Math.max(6,Math.min(12,plotWidth/Math.min(Math.max(1,N),100)));
+  // Center the active candle in the actual plot area, not the page/canvas
+  // including the price axis.
+  replayAnchorX=Math.max(40,Math.min(plotWidth-40,plotWidth*.5));
+  vw.right=replayIndex()+(plotWidth-replayAnchorX)/vw.bw;
   draw();
+  // Reconcile once the browser has painted the chart at its final startup
+  // dimensions (including responsive layout and hidden-to-visible transitions).
+  requestAnimationFrame(function(){
+   if(!rep||!Number.isFinite(replayAnchorX))return;
+   var liveWidth=canvas&&canvas.clientWidth?canvas.clientWidth:canvasWidth;
+   var livePlotWidth=Math.max(1,liveWidth-AX);
+   PW=livePlotWidth;
+   replayAnchorX=Math.max(40,Math.min(livePlotWidth-40,livePlotWidth*.5));
+   vw.right=replayIndex()+(livePlotWidth-replayAnchorX)/Math.max(.35,vw.bw);
+   draw();
+  });
  }
  function followReplayCursor(){
   if(!N||!Number.isFinite(vw.bw)||vw.bw<=0||!Number.isFinite(PW)||PW<=0)return;
