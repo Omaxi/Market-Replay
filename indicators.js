@@ -22,7 +22,7 @@
     fvg:{showCurrent:true,showHigher:true,higherTimeframe:15},
     htfCandleViewer:{timeframe:240,marketOffsetHours:0},
     pdhPdl:{timeframe:1440,showHigh:true,showLow:true,showOpen:false,showClose:true},
-    sessionBias:{position:'top-right'},sessionColors:{asia:'#64748b',london:'#38bdf8',newyork:'#f97316'},
+    sessionBias:{position:'bottom-right'},sessionColors:{asia:'#64748b',london:'#38bdf8',newyork:'#f97316'},
     sessions:{asia:{start:'03:00',end:'08:00'},london:{start:'11:00',end:'13:00'},newyork:{start:'16:00',end:'18:00'}},
     ichimoku:{tenkan:9,kijun:26,senkouB:52,displacement:26,showTenkan:true,showKijun:true,showChikou:true,showCloud:true,showCloudOutlines:false},
     omarnowick:{showNoWick:true,signalCount:40,arrowSize:'Large',arrowSizePx:14,arrowGapPx:14,bullArrowColor:'#16a34a',bearArrowColor:'#ef4444'}
@@ -46,6 +46,19 @@
   config.sessions={...DEFAULTS.sessions,...(config.sessions||{})};
   for(const k of Object.keys(DEFAULTS.sessions))config.sessions[k]={...DEFAULTS.sessions[k],...(config.sessions[k]||{})};
   config.sessionColors={...DEFAULTS.sessionColors,...(config.sessionColors||{})};
+  // One-time migration: replace the former built-in top-right default with bottom-right.
+  // Preserve any position the user has already changed to another corner.
+  try{
+    if(localStorage.getItem('mr-session-bias-position-default-v2')!=='applied'){
+      const savedConfig=JSON.parse(localStorage.getItem('mr-indicator-config')||'{}');
+      if(savedConfig.sessionBias?.position==='top-right'){
+        config.sessionBias.position='bottom-right';
+        localStorage.setItem('mr-indicator-config',JSON.stringify({...savedConfig,sessionBias:{...savedConfig.sessionBias,position:'bottom-right'}}));
+      }
+      localStorage.setItem('mr-session-bias-position-default-v2','applied');
+    }
+  }catch{config.sessionBias.position='bottom-right'}
+
   // Migrate the previous built-in Omar Nowick arrow defaults without
   // overwriting custom values saved by the user.
   if(config.omarnowick.arrowSizePx===40)config.omarnowick.arrowSizePx=25;
