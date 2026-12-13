@@ -425,9 +425,9 @@ body.has #landing{display:none}
 .visual-top span:first-child{display:flex;align-items:center;gap:7px;color:var(--tx)}
 .visual-top b{width:6px;height:6px;border-radius:50%;background:#2fb78a}
 .visual-top span:last-child{font-size:8px}
-.visual-chart{height:clamp(160px,32vh,250px);position:relative;margin:20px 0 16px;overflow:hidden;border:1px solid var(--bd);border-radius:8px;box-sizing:border-box;background:linear-gradient(180deg,rgba(52,137,200,.035),transparent)}
+.visual-chart{height:clamp(190px,34vh,270px);position:relative;margin:20px 0 16px;overflow:hidden;border:1px solid var(--bd);border-radius:8px;box-sizing:border-box;background:linear-gradient(180deg,rgba(52,137,200,.025),transparent)}
 .visual-grid{position:absolute;inset:0;background-image:linear-gradient(to right,var(--bd) 1px,transparent 1px),linear-gradient(to bottom,var(--bd) 1px,transparent 1px);background-size:20% 25%;opacity:.6}
-.visual-chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.visual-chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;color:var(--mu)}
 .visual-price{position:absolute;right:8px;top:13px;background:#2fb78a;color:#fff;padding:6px 9px;border-radius:4px;font-size:11px;font-weight:700}
 .visual-price span{opacity:.8;margin-left:5px}
 .visual-crosshair{position:absolute;left:62%;top:0;bottom:0;border-left:1px dashed var(--mu);opacity:.5}
@@ -574,11 +574,66 @@ body.light{
    <div class="visual-top"><span><b></b> MARKET REPLAY</span><span>HISTORICAL SESSION</span></div>
    <div class="visual-chart">
     <div class="visual-grid"></div>
-    <svg viewBox="0 0 560 250" preserveAspectRatio="none">
-     <defs><linearGradient id="mrArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3489c8" stop-opacity=".22"/><stop offset="1" stop-color="#3489c8" stop-opacity="0"/></linearGradient></defs>
-     <path d="M0 197 C32 185 38 172 62 179 S101 204 127 166 S165 142 184 151 S219 180 242 138 S282 120 301 133 S329 104 353 113 S388 80 409 92 S449 72 468 83 S514 43 560 31 L560 250 L0 250Z" fill="url(#mrArea)"/>
-     <path d="M0 197 C32 185 38 172 62 179 S101 204 127 166 S165 142 184 151 S219 180 242 138 S282 120 301 133 S329 104 353 113 S388 80 409 92 S449 72 468 83 S514 43 560 31" fill="none" stroke="#3489c8" stroke-width="3" stroke-linecap="round"/>
-     <g stroke-linecap="round" stroke-width="2"><path d="M48 145v43m-6-30h12" stroke="#df5965"/><path d="M88 157v39m-6-23h12" stroke="#2fb78a"/><path d="M128 133v48m-6-29h12" stroke="#2fb78a"/><path d="M168 112v51m-6-32h12" stroke="#df5965"/><path d="M208 126v43m-6-27h12" stroke="#2fb78a"/><path d="M248 101v50m-6-31h12" stroke="#2fb78a"/><path d="M288 88v46m-6-30h12" stroke="#df5965"/><path d="M328 72v54m-6-34h12" stroke="#2fb78a"/><path d="M368 61v45m-6-27h12" stroke="#2fb78a"/><path d="M408 42v53m-6-32h12" stroke="#2fb78a"/><path d="M448 33v43m-6-27h12" stroke="#df5965"/><path d="M488 18v48m-6-31h12" stroke="#2fb78a"/></g>
+    <svg viewBox="0 0 560 250" preserveAspectRatio="none" role="img" aria-label="Illustrative historical candlestick price chart with bullish and bearish candles and volume bars">
+     <defs><clipPath id="mrPlotClip"><rect x="0" y="12" width="560" height="238"/></clipPath></defs>
+     <g clip-path="url(#mrPlotClip)">
+      <g opacity=".22" stroke="currentColor" stroke-width=".7"><path d="M0 42H560M0 82H560M0 122H560M0 162H560M0 202H560"/><path d="M56 12V250M168 12V250M280 12V250M392 12V250M504 12V250"/></g>
+      <path d="M0 198H560" stroke="currentColor" stroke-width=".8" opacity=".28"/>
+      <g><rect x="22.0" y="223.3" width="10" height="26.7" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="42.1" y="225.5" width="10" height="24.5" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="62.2" y="221.4" width="10" height="28.6" rx="1" fill="#e45a67" opacity=".32"/>
+      <rect x="82.3" y="215.2" width="10" height="34.8" rx="1" fill="#e45a67" opacity=".32"/>
+      <rect x="102.4" y="217.4" width="10" height="32.6" rx="1" fill="#e45a67" opacity=".32"/>
+      <rect x="122.5" y="225.4" width="10" height="24.6" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="142.6" y="221.3" width="10" height="28.7" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="162.7" y="221.4" width="10" height="28.6" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="182.8" y="219.4" width="10" height="30.6" rx="1" fill="#e45a67" opacity=".32"/>
+      <rect x="202.9" y="215.3" width="10" height="34.7" rx="1" fill="#e45a67" opacity=".32"/>
+      <rect x="223.0" y="223.3" width="10" height="26.7" rx="1" fill="#e45a67" opacity=".32"/>
+      <rect x="243.1" y="223.4" width="10" height="26.6" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="263.2" y="219.3" width="10" height="30.7" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="283.3" y="217.3" width="10" height="32.7" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="303.4" y="215.3" width="10" height="34.7" rx="1" fill="#e45a67" opacity=".32"/>
+      <rect x="323.5" y="223.3" width="10" height="26.7" rx="1" fill="#e45a67" opacity=".32"/>
+      <rect x="343.6" y="221.3" width="10" height="28.7" rx="1" fill="#e45a67" opacity=".32"/>
+      <rect x="363.7" y="219.3" width="10" height="30.7" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="383.8" y="215.2" width="10" height="34.8" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="403.9" y="215.3" width="10" height="34.7" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="424.0" y="225.4" width="10" height="24.6" rx="1" fill="#e45a67" opacity=".32"/>
+      <rect x="444.1" y="219.2" width="10" height="30.8" rx="1" fill="#e45a67" opacity=".32"/>
+      <rect x="464.2" y="219.3" width="10" height="30.7" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="484.3" y="215.2" width="10" height="34.8" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="504.4" y="213.2" width="10" height="36.8" rx="1" fill="#159f7b" opacity=".32"/>
+      <rect x="524.5" y="223.3" width="10" height="26.7" rx="1" fill="#159f7b" opacity=".32"/></g>
+      <g><g class="bull"><path d="M27.0 133.9V169.6" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="22.0" y="139" width="10" height="15.3" rx="0.8" fill="#159f7b"/></g>
+      <g class="bull"><path d="M47.1 123.7V149.2" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="42.1" y="128.8" width="10" height="10.2" rx="0.8" fill="#159f7b"/></g>
+      <g class="bear"><path d="M67.2 113.5V144.1" stroke="#e45a67" stroke-width="1.6" stroke-linecap="round"/><rect x="62.2" y="128.8" width="10" height="5.1" rx="0.8" fill="#e45a67"/></g>
+      <g class="bear"><path d="M87.3 123.7V164.5" stroke="#e45a67" stroke-width="1.6" stroke-linecap="round"/><rect x="82.3" y="133.9" width="10" height="20.4" rx="0.8" fill="#e45a67"/></g>
+      <g class="bear"><path d="M107.4 144.1V174.7" stroke="#e45a67" stroke-width="1.6" stroke-linecap="round"/><rect x="102.4" y="154.3" width="10" height="10.2" rx="0.8" fill="#e45a67"/></g>
+      <g class="bull"><path d="M127.5 139V169.6" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="122.5" y="144.1" width="10" height="20.4" rx="0.8" fill="#159f7b"/></g>
+      <g class="bull"><path d="M147.6 118.6V154.3" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="142.6" y="123.7" width="10" height="20.4" rx="0.8" fill="#159f7b"/></g>
+      <g class="bull"><path d="M167.7 103.3V133.9" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="162.7" y="113.5" width="10" height="10.2" rx="0.8" fill="#159f7b"/></g>
+      <g class="bear"><path d="M187.8 98.2V128.8" stroke="#e45a67" stroke-width="1.6" stroke-linecap="round"/><rect x="182.8" y="113.5" width="10" height="10.2" rx="0.8" fill="#e45a67"/></g>
+      <g class="bear"><path d="M207.9 108.4V144.1" stroke="#e45a67" stroke-width="1.6" stroke-linecap="round"/><rect x="202.9" y="123.7" width="10" height="15.3" rx="0.8" fill="#e45a67"/></g>
+      <g class="bear"><path d="M228.0 123.7V159.4" stroke="#e45a67" stroke-width="1.6" stroke-linecap="round"/><rect x="223.0" y="139" width="10" height="10.2" rx="0.8" fill="#e45a67"/></g>
+      <g class="bull"><path d="M248.1 133.9V164.5" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="243.1" y="139" width="10" height="10.2" rx="0.8" fill="#159f7b"/></g>
+      <g class="bull"><path d="M268.2 113.5V149.2" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="263.2" y="118.6" width="10" height="20.4" rx="0.8" fill="#159f7b"/></g>
+      <g class="bull"><path d="M288.3 93.1V128.8" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="283.3" y="103.3" width="10" height="15.3" rx="0.8" fill="#159f7b"/></g>
+      <g class="bear"><path d="M308.4 88V123.7" stroke="#e45a67" stroke-width="1.6" stroke-linecap="round"/><rect x="303.4" y="103.3" width="10" height="10.2" rx="0.8" fill="#e45a67"/></g>
+      <g class="bear"><path d="M328.5 98.2V133.9" stroke="#e45a67" stroke-width="1.6" stroke-linecap="round"/><rect x="323.5" y="113.5" width="10" height="10.2" rx="0.8" fill="#e45a67"/></g>
+      <g class="bear"><path d="M348.6 108.4V144.1" stroke="#e45a67" stroke-width="1.6" stroke-linecap="round"/><rect x="343.6" y="123.7" width="10" height="10.2" rx="0.8" fill="#e45a67"/></g>
+      <g class="bull"><path d="M368.7 103.3V139" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="363.7" y="108.4" width="10" height="25.5" rx="0.8" fill="#159f7b"/></g>
+      <g class="bull"><path d="M388.8 77.8V118.6" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="383.8" y="88" width="10" height="20.4" rx="0.8" fill="#159f7b"/></g>
+      <g class="bull"><path d="M408.9 67.6V103.3" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="403.9" y="77.8" width="10" height="10.2" rx="0.8" fill="#159f7b"/></g>
+      <g class="bear"><path d="M429.0 62.5V93.1" stroke="#e45a67" stroke-width="1.6" stroke-linecap="round"/><rect x="424.0" y="77.8" width="10" height="10.2" rx="0.8" fill="#e45a67"/></g>
+      <g class="bear"><path d="M449.1 72.7V113.5" stroke="#e45a67" stroke-width="1.6" stroke-linecap="round"/><rect x="444.1" y="88" width="10" height="15.3" rx="0.8" fill="#e45a67"/></g>
+      <g class="bull"><path d="M469.2 82.9V118.6" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="464.2" y="88" width="10" height="15.3" rx="0.8" fill="#159f7b"/></g>
+      <g class="bull"><path d="M489.3 57.4V98.2" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="484.3" y="67.6" width="10" height="20.4" rx="0.8" fill="#159f7b"/></g>
+      <g class="bull"><path d="M509.4 42.1V82.9" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="504.4" y="52.3" width="10" height="15.3" rx="0.8" fill="#159f7b"/></g>
+      <g class="bull"><path d="M529.5 31.9V67.6" stroke="#159f7b" stroke-width="1.6" stroke-linecap="round"/><rect x="524.5" y="42.1" width="10" height="10.2" rx="0.8" fill="#159f7b"/></g></g>
+      <path d="M0 42.1H560" stroke="#159f7b" stroke-width="1.2" stroke-dasharray="3 4" opacity=".8"/>
+      <path d="M0 207H560" stroke="currentColor" stroke-width=".8" opacity=".22"/>
+     </g>
     </svg>
     <div class="visual-price">4,373.42 <span>+0.84%</span></div>
     <div class="visual-crosshair"></div>
