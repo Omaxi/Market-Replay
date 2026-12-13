@@ -135,10 +135,15 @@
       const p=config.pdhPdl,m=Number(p.timeframe)||1440,offset=0,curBucket=bucket(cur?.t||0,m,offset),bars=aggregate(raw,m,offset);out.previous=bars.filter(b=>b.t<curBucket).at(-1)||null}
     return out;
   }
+  let calculationCache=null;
   function render(env){
     const {ctx,cx,cy,py,xOf,D,raw,tf,cursorIndex,i0,i1,PW,H,TX,M,css,fp,line,ind}=env;
     if(!D.length||!M)return;
-    const visibleBars=D.slice(0,env.rep?env.N:D.length),reachedRaw=raw.slice(0,cursorIndex+1),data=calculate(visibleBars,reachedRaw,tf,cursorIndex,!!env.rep),lastIndex=Math.min(i1,visibleBars.length-1);
+    const visibleLength=env.rep?env.N:D.length,signature=JSON.stringify([active,config]);
+    let data;
+    if(calculationCache&&calculationCache.D===D&&calculationCache.raw===raw&&calculationCache.tf===tf&&calculationCache.cursorIndex===cursorIndex&&calculationCache.rep===!!env.rep&&calculationCache.visibleLength===visibleLength&&calculationCache.signature===signature)data=calculationCache.data;
+    else{const visibleBars=D.slice(0,visibleLength),reachedRaw=raw.slice(0,cursorIndex+1);data=calculate(visibleBars,reachedRaw,tf,cursorIndex,!!env.rep);calculationCache={D,raw,tf,cursorIndex,rep:!!env.rep,visibleLength,signature,data};}
+    const lastIndex=Math.min(i1,visibleLength-1);
     const path=(values,color,width=1.5,dash=[])=>{ctx.save();ctx.beginPath();let begun=false;values.forEach((v,i)=>{if(!Number.isFinite(v)||i<i0||i>i1){begun=false;return}const x=xOf(i),y=py(v);if(!Number.isFinite(x)||!Number.isFinite(y)){begun=false;return}if(!begun){ctx.moveTo(x,y);begun=true}else ctx.lineTo(x,y)});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.restore()};
     const pathProjected=(values,color,width=1)=>{ctx.save();ctx.beginPath();let begun=false;const end=Math.min(Math.ceil(env.viewRight??i1),values.length-1);for(let i=Math.max(0,i0);i<=end;i++){const v=values[i];if(!Number.isFinite(v)){begun=false;continue}const x=xOf(i),y=py(v);if(!Number.isFinite(x)||!Number.isFinite(y)){begun=false;continue}if(!begun){ctx.moveTo(x,y);begun=true}else ctx.lineTo(x,y)}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.restore()};
     if(active.ma){(config.ma.instances||[]).forEach(it=>{const a=data['ma_'+it.id]||[];path(a,it.color||'#f59e0b',1.6)})}
