@@ -521,6 +521,44 @@ body.light .order-dialog .order-check>input:checked{
   border-color:var(--accent);
 }
 </style>
+
+<style id="mr-unified-scrollbars">
+/* One scrollbar system across the entire app; colors follow the active theme. */
+:root{
+  --scroll-track:#171d28;
+  --scroll-thumb:#465267;
+  --scroll-thumb-hover:#64738b;
+}
+body.light{
+  --scroll-track:#f1f3f7;
+  --scroll-thumb:#b8c0ce;
+  --scroll-thumb-hover:#929eaf;
+}
+*{
+  scrollbar-width:thin;
+  scrollbar-color:var(--scroll-thumb) var(--scroll-track);
+}
+*::-webkit-scrollbar{
+  width:10px;
+  height:10px;
+}
+*::-webkit-scrollbar-track{
+  background:var(--scroll-track);
+  border-radius:8px;
+}
+*::-webkit-scrollbar-thumb{
+  background:var(--scroll-thumb);
+  border:2px solid var(--scroll-track);
+  border-radius:8px;
+  min-height:28px;
+}
+*::-webkit-scrollbar-thumb:hover{
+  background:var(--scroll-thumb-hover);
+}
+*::-webkit-scrollbar-corner{
+  background:var(--scroll-track);
+}
+</style>
 </head><body class="light">
 <main id="landing" aria-label="Market Replay home">
  <nav class="landing-nav"><div class="landing-brand"><img class="mr-brand-mark" src="./market-replay-logo.png?v=11" alt="" width="40" height="40" decoding="async"><span>Market Replay</span></div><div class="landing-nav-note">A focused workspace for historical market practice</div></nav>
@@ -1179,7 +1217,7 @@ function openMRIndicatorSettings(){
  let overlay=$('#mr-ind-overlay');if(overlay)overlay.remove();document.body.insertAdjacentHTML('beforeend',html);overlay=$('#mr-ind-overlay');
  $('#mr-ind-close').onclick=()=>overlay.remove();
  $('#mr-ind-reset').onclick=()=>{if(!confirm('Reset all indicator settings to their defaults?'))return;localStorage.removeItem('mr-indicator-config');location.reload()};
- $('#mr-ind-save').onclick=()=>{overlay.querySelectorAll('[data-mr-path]').forEach(el=>{const path=el.dataset.mrPath.split('.');let obj=q;for(let i=0;i<path.length-1;i++){const key=/^\d+$/.test(path[i])?+path[i]:path[i];obj=obj[key]??(obj[key]={})}const last=path[path.length-1],key=/^\d+$/.test(last)?+last:last;obj[key]=el.type==='checkbox'?el.checked:el.type==='number'?Number(el.value):el.value;if(path.join('.')==='omarnowick.signalCount')obj[key]=Math.max(1,Math.min(500,Math.round(Number(el.value)||40)));if(path.join('.')==='omarnowick.arrowSizePx')obj[key]=Math.max(12,Math.min(60,Math.round(Number(el.value)||40)));if(path.join('.')==='omarnowick.arrowGapPx')obj[key]=Math.max(0,Math.min(80,Math.round(Number(el.value)||28)))});api.persist();overlay.remove();im();draw()};
+ $('#mr-ind-save').onclick=()=>{overlay.querySelectorAll('[data-mr-path]').forEach(el=>{const path=el.dataset.mrPath.split('.');let obj=q;for(let i=0;i<path.length-1;i++){const key=/^\d+$/.test(path[i])?+path[i]:path[i];obj=obj[key]??(obj[key]={})}const last=path[path.length-1],key=/^\d+$/.test(last)?+last:last;obj[key]=el.type==='checkbox'?el.checked:el.type==='number'?Number(el.value):el.value;if(path.join('.')==='omarnowick.signalCount')obj[key]=Math.max(1,Math.min(500,Math.round(Number(el.value)||40)));if(path.join('.')==='omarnowick.arrowSizePx')obj[key]=Math.max(8,Math.min(60,Math.round(Number(el.value)||14)));if(path.join('.')==='omarnowick.arrowGapPx')obj[key]=Math.max(0,Math.min(80,Math.round(Number(el.value)||14)))});api.persist();overlay.remove();im();draw()};
  overlay.addEventListener('pointerdown',e=>{if(e.target===overlay)overlay.remove()});
 }
 function im(){
