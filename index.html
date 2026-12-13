@@ -1076,16 +1076,14 @@ function applyOrderRR(){
 }
 function setPositionToolRR(d){
  const select=$('#o-rr');
- // A manually drawn Long/Short tool is the source of truth for the initial TP.
- // Never replace that chart target with the user's previously saved fixed R multiple.
+ // Keep the manually drawn position tool as the selected source until the user
+ // explicitly chooses one of the fixed risk/reward ratios.
  select.querySelectorAll('option[data-custom]').forEach(o=>o.remove());
- const risk=Math.abs(d.e-d.s),reward=Math.abs(d.g-d.e),ratio=risk>0?reward/risk:NaN;
+ const side=d.g>d.e?'LONG':'SHORT';
  const option=document.createElement('option');
  option.value='custom';
  option.dataset.custom='1';
- option.textContent=Number.isFinite(ratio)&&ratio>0
-  ? 'Manual · '+ratio.toFixed(2)+'R (from chart)'
-  : 'Manual take profit (from chart)';
+ option.textContent='From '+side+' position tool';
  select.appendChild(option);
  select.value='custom';
 }
