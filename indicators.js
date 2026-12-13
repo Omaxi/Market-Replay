@@ -195,15 +195,18 @@
     if(active.omarnowick&&config.omarnowick.showNoWick!==false){
       // Cache no-wick candle indices once per timeframe data array. Pan/zoom
       // only changes the visible range, so it never rescans historical candles.
-      let signals=noWickSignalCache.get(D);
-      if(!signals){
-        signals=[];
-        for(let i=0;i<D.length;i++){
-          const b=D[i];if(!b)continue;
-          if((b.c>b.o&&b.o===b.l)||(b.c<b.o&&b.o===b.h))signals.push(i);
-        }
-        noWickSignalCache.set(D,signals);
+      let signalCache=noWickSignalCache.get(D);
+      if(!signalCache){signalCache={length:0,signals:[]};noWickSignalCache.set(D,signalCache)}
+      // In replay, D is updated in place: only its last candle can change and
+      // new candles are appended. Recheck that tail incrementally, not history.
+      if(signalCache.length>D.length){signalCache.length=0;signalCache.signals.length=0}
+      const rebuildFrom=Math.max(0,signalCache.length-1);
+      while(signalCache.signals.length&&signalCache.signals[signalCache.signals.length-1]>=rebuildFrom)signalCache.signals.pop();
+      for(let i=rebuildFrom;i<D.length;i++){
+        const b=D[i];if(b&&((b.c>b.o&&b.o===b.l)||(b.c<b.o&&b.o===b.h)))signalCache.signals.push(i);
       }
+      signalCache.length=D.length;
+      const signals=signalCache.signals;
       const left=Math.max(0,i0),right=Math.min(i1,cursorIndex,D.length-1);
       if(right>=left&&signals.length){
         let lo=0,hi=signals.length;
