@@ -681,26 +681,43 @@ function pdt(d,t,m){d=(d||'').trim();t=(t||'').trim();
  if(tn.length==1){const x=tn[0];tn=x.length>=6?[x.slice(0,2),x.slice(2,4),x.slice(4,6)]:x.length>=3?[x.slice(0,-2),x.slice(-2)]:[x]}
  let h=+tn[0]||0;const ap=(t+d).toLowerCase();if(/pm/.test(ap)&&h<12)h+=12;if(/am/.test(ap)&&h==12)h=0;
  return Date.UTC(Y,M-1,Dd,h,+tn[1]||0,+tn[2]||0)/1e3}
-function load(txt,name,rangeStart,rangeEnd){
- const L=txt.split(/\r?\n/).filter(x=>x.trim()),dl=[',',';','\t'].map(d=>[d,L[0].split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
- const H=L[0].split(dl).map(h=>h.toLowerCase().replace(/[^a-z]/g,'')),ix=(...k)=>H.findIndex(h=>k.includes(h));
+async function load(txt,name,rangeStart,rangeEnd,onProgress){
+ let cursor=0;
+ function nextLine(){if(cursor>=txt.length)return null;let e=txt.indexOf('\n',cursor);if(e<0)e=txt.length;let v=txt.slice(cursor,e);cursor=e+1;return v.endsWith('\r')?v.slice(0,-1):v}
+ function nextNonEmpty(){let v;while((v=nextLine())!==null){if(v.trim())return v}return null}
+ const headerLine=nextNonEmpty();if(!headerLine)return bad('CSV file is empty.');
+ const dl=[',',';','\t'].map(d=>[d,headerLine.split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const H=headerLine.split(dl).map(h=>h.toLowerCase().replace(/[^a-z]/g,'')),ix=(...k)=>H.findIndex(h=>k.includes(h));
  const c={d:ix('date','datetime','timestamp','dt'),t:ix('time'),o:ix('open','o'),h:ix('high','h'),l:ix('low','l'),c:ix('close','c'),v:ix('volume','vol','tickvol','tickvolume')};
- if(c.d<0||c.o<0||c.c<0)return bad('CSV header must contain: date, time, open, high, low, close, volume');
- let dmy=0,mdy=0;for(let i=1;i<Math.min(L.length,3000);i++){const n=(L[i].split(dl)[c.d]||'').match(/\d+/g)||[];if(n.length>=3&&n[0].length!=4){if(+n[0]>12)dmy=1;else if(+n[1]>12)mdy=1}}
+ if(c.d<0||c.o<0||c.h<0||c.l<0||c.c<0)return bad('CSV header must contain: date, time, open, high, low, close, volume');
+ const dataStart=cursor;let dmy=0,mdy=0;
+ for(let i=1;i<3000;i++){const line=nextNonEmpty();if(line===null)break;const n=(line.split(dl)[c.d]||'').match(/\d+/g)||[];if(n.length>=3&&n[0].length!==4){if(+n[0]>12)dmy=1;else if(+n[1]>12)mdy=1}}
+ cursor=dataStart;
  const mode=mdy&&!dmy?'mdy':'dmy',num=x=>+(dl==','?x:(x||'').replace(',','.')),o=[];dec=2;
- for(let i=1;i<L.length;i++){const p=L[i].split(dl),t=pdt(p[c.d],c.t>=0?p[c.t]:'',mode);if(isNaN(t))continue;
-  const k=p[c.c]||'',f=(k.split(/[.,]/)[1]||'').length;if(i<200&&f>dec)dec=Math.min(f,6);
-  if((rangeStart==null||t>=rangeStart)&&(rangeEnd==null||t<=rangeEnd))o.push({t,o:num(p[c.o]),h:num(p[c.h]),l:num(p[c.l]),c:num(p[c.c]),v:c.v>=0?num(p[c.v])||0:0})}
+ let ordered=true,previous=-Infinity,rows=0;
+ while(cursor<txt.length){
+  const line=nextNonEmpty();if(line===null)break;rows++;
+  const p=line.split(dl),t=pdt(p[c.d],c.t>=0?p[c.t]:'',mode);
+  if(Number.isFinite(t)){
+   const op=num(p[c.o]),hi=num(p[c.h]),lo=num(p[c.l]),cl=num(p[c.c]);
+   if(Number.isFinite(op)&&Number.isFinite(hi)&&Number.isFinite(lo)&&Number.isFinite(cl)){
+    const k=p[c.c]||'',f=(k.split(/[.,]/)[1]||'').length;if(rows<200&&f>dec)dec=Math.min(f,6);
+    if((rangeStart==null||t>=rangeStart)&&(rangeEnd==null||t<=rangeEnd)){if(t<previous)ordered=false;previous=t;o.push({t,o:op,h:hi,l:lo,c:cl,v:c.v>=0?num(p[c.v])||0:0})}
+   }
+  }
+  if(rows%5000===0){if(onProgress)onProgress(rows,Math.max(1,txt.length));await new Promise(resolve=>setTimeout(resolve,0))}
+ }
+ if(onProgress)onProgress(rows,Math.max(1,txt.length));
  if(!o.length)return bad('No valid rows found in the selected date range.');
- let ordered=true;for(let i=1;i<o.length;i++){if(o[i].t<o[i-1].t){ordered=false;break}}
  if(!ordered)o.sort((a,b)=>a.t-b.t);
- raw=o.filter((b,i)=>!i||b.t!=o[i-1].t);
+ let write=0,lastTime=null;
+ for(let i=0;i<o.length;i++){const b=o[i];if(b.t===lastTime)continue;o[write++]=b;lastTime=b.t}
+ o.length=write;raw=o;
  let m=Infinity;for(let i=1;i<Math.min(raw.length,600);i++)m=Math.min(m,raw[i].t-raw[i-1].t);base=Math.max(1,Math.round((m||60)/60));
  $('#symn').textContent=name.replace(/\.[^.]+$/,'').split(/[_\s-]/)[0].toUpperCase();$('#msg').style.display='none';
  dr=[];hist=[];rdo=[];yView=null;rep=0;playing=0;OP=[];PO=[];document.body.classList.add('has');document.body.classList.remove('rep');setTF(Math.max(tf,base));
- // Start with a readable recent-candle window instead of fitting the entire CSV history into the chart.
- // All bars remain available for panning/replay.
- vw.bw=8;vw.right=N+6;rl();draw()}
+ vw.bw=8;vw.right=N+6;rl();draw();
+}
 function rs(n){if(n<=base)return raw;const s=n*60,o=[];let c=null;for(const b of raw){const k=Math.floor(b.t/s)*s;if(c&&c.t==k){c.h=Math.max(c.h,b.h);c.l=Math.min(c.l,b.l);c.c=b.c;c.v+=b.v}else{c={...b,t:k};o.push(c)}}return o}
 // ---------- indicators
 const ema=(a,n)=>{const k=2/(n+1);let p;return a.map((x,i)=>p=i?x*k+p*(1-k):x)};
@@ -765,7 +782,7 @@ function draw(){const dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clien
  else{cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),py(D[i].c));cx.strokeStyle='#3489c8';cx.lineWidth=2;cx.stroke();
   if(ctype=='area'){cx.lineTo(xOf(i1),M.h);cx.lineTo(xOf(i0),M.h);cx.globalAlpha=.15;cx.fillStyle='#3489c8';cx.fill();cx.globalAlpha=1}}
  // Indicators use the chart's real viewport edge so Ichimoku can project forward.
- if(window.MRIndicators&&raw.length){const indicatorCursor=rep?Math.max(0,Rr-1):raw.length-1;window.MRIndicators.render({ctx:cx,cx,cy:0,py,xOf,D,raw,tf,cursorIndex:indicatorCursor,N,i0,i1,viewRight:right,PW,H,TX,M,css,fp,line,ind,rep,timeX:fx})}
+ if(!window.__mrDeferIndicatorRender&&window.MRIndicators&&raw.length){const indicatorCursor=rep?Math.max(0,Rr-1):raw.length-1;window.MRIndicators.render({ctx:cx,cx,cy:0,py,xOf,D,raw,tf,cursorIndex:indicatorCursor,N,i0,i1,viewRight:right,PW,H,TX,M,css,fp,line,ind,rep,timeX:fx})}
  if(ind.ema){cx.beginPath();for(let i=i0;i<=i1;i++)cx[i==i0?'moveTo':'lineTo'](xOf(i),py(I.ema[i]));cx.strokeStyle='#d7a34a';cx.lineWidth=1.5;cx.stroke()}
  const last=D[n-1],lc=last.c>=last.o?UP:DN;if(chartStyle.showLastPrice)drawLastPriceLine(py(last.c),lc);
  alerts.forEach(a=>line(0,py(a),PW,py(a),'#d7a34a',1,[6,4]));
@@ -1318,12 +1335,14 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
   byId('nbSummary').textContent=a+' to '+b+' · '+validInfo.valid.toLocaleString()+' valid candles · Initial capital '+capital.toLocaleString()+' · Daily drawdown '+daily+'% · Maximum drawdown '+max+'%';
   byId('nbNext').disabled=false;byId('nbNext').textContent='Start Backtest';byId('nbNext').onclick=startBacktest;
  }
- function startBacktest(){
+ async function startBacktest(){
+  var startButton=byId('nbNext');if(startButton.disabled)return;startButton.disabled=true;startButton.textContent='Loading candles… 0%';window.__mrDeferIndicatorRender=true;
   try{
    var rangeStart=Date.parse(config.start+'T00:00:00Z')/1000,rangeEnd=Date.parse(config.end+'T23:59:59Z')/1000;
    // Load the full CSV so earlier candles remain visible as market context.
    // Replay execution is separately restricted to the configured date range.
-   originalLoad(stagedText,stagedName);
+   await originalLoad(stagedText,stagedName,function(done,total){startButton.textContent='Loading candles… '+Math.min(99,Math.round(done/total*100))+'%'});
+   window.__mrDeferIndicatorRender=false;
    if(!raw||!raw.length)throw new Error('No valid candles were found in the CSV.');
    var firstReplayIndex=lb(raw,rangeStart),lastReplayIndex=lb(raw,rangeEnd+1);
    // If the selected start date is also the first date in the CSV, there is
@@ -1352,7 +1371,7 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
    byId('pk').style.display='none';
    stagedText=null;
    hide(modal);
-  }catch(err){alert('Unable to start backtest: '+err.message)}
+  }catch(err){window.__mrDeferIndicatorRender=false;alert('Unable to start backtest: '+err.message)}finally{if(modal.classList.contains('open')){startButton.disabled=false;startButton.textContent='Start Backtest'}}
  }
  function equityAt(price){var floating=0;for(var i=0;i<OP.length;i++)floating+=fl(OP[i],price);return acct.bal+floating}
  function contextCountFor(ts){  var d=new Date(ts*1000),end=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1)/1000;
