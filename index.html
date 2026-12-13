@@ -1189,10 +1189,20 @@ function saveAudioPrefs(){try{localStorage.setItem(AUDIO_KEY,JSON.stringify(audi
 function loadAudioBuffer(name){
  if(audioBuffers[name])return Promise.resolve(audioBuffers[name]);
  if(audioLoads[name])return audioLoads[name];
- audioLoads[name]=fetch(audioAsset(name)+'?v=audio-assets-20261213-2',{cache:'no-store'}).then(response=>{
-  if(!response.ok)throw new Error('HTTP '+response.status+' loading '+name);
-  return response.arrayBuffer();
- }).then(bytes=>{
+ // The portable build embeds MP3 bytes as base64. Decode them directly:
+ // do not pass a data: URL to fetch(), or append a cache-busting query string.
+ const embedded=window.MR_AUDIO_ASSETS&&window.MR_AUDIO_ASSETS[name];
+ const bytesPromise=embedded
+  ? Promise.resolve().then(()=>{
+     const binary=atob(embedded),bytes=new Uint8Array(binary.length);
+     for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+     return bytes.buffer;
+    })
+  : fetch(audioAsset(name)+'?v=audio-assets-20261213-3',{cache:'no-store'}).then(response=>{
+     if(!response.ok)throw new Error('HTTP '+response.status+' loading '+name);
+     return response.arrayBuffer();
+    });
+ audioLoads[name]=bytesPromise.then(bytes=>{
   const ctx=audioContextReady();if(!ctx)throw new Error('Web Audio unavailable');
   return ctx.decodeAudioData(bytes.slice(0));
  }).then(buffer=>{
