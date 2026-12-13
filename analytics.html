@@ -147,39 +147,41 @@ html:not(.light) button:hover{background:#252d3b}
 </style>
 
 <style id="mr-calendar-full-cell-colors">
-/* The complete day tile communicates the realized daily result. */
+/* Soft, low-contrast result fills; keep P&L legible in both themes. */
 html:not(.light) .calendar-day.profit{
-  background:#176b53 !important;
-  border-color:#279b79 !important;
+  background:rgba(35,166,119,.14) !important;
+  border-color:rgba(67,190,145,.30) !important;
 }
 html:not(.light) .calendar-day.loss{
-  background:#762f3d !important;
-  border-color:#b94c60 !important;
+  background:rgba(205,75,96,.14) !important;
+  border-color:rgba(220,103,120,.30) !important;
+}
+html:not(.light) .calendar-day.profit .day-pnl{
+  color:#58c99e !important;
+}
+html:not(.light) .calendar-day.loss .day-pnl{
+  color:#e98796 !important;
 }
 html:not(.light) .calendar-day.profit .day-number,
 html:not(.light) .calendar-day.profit .day-count,
 html:not(.light) .calendar-day.loss .day-number,
 html:not(.light) .calendar-day.loss .day-count{
-  color:rgba(255,255,255,.82) !important;
-}
-html:not(.light) .calendar-day.profit .day-pnl,
-html:not(.light) .calendar-day.loss .day-pnl{
-  color:#fff !important;
+  color:var(--muted) !important;
 }
 html.light .calendar-day.profit{
-  background:#bcebdc !important;
-  border-color:#69c5a5 !important;
+  background:rgba(15,159,120,.11) !important;
+  border-color:rgba(15,159,120,.30) !important;
 }
 html.light .calendar-day.loss{
-  background:#f7c6cf !important;
-  border-color:#e58b9b !important;
+  background:rgba(229,72,91,.10) !important;
+  border-color:rgba(229,72,91,.28) !important;
 }
 html.light .calendar-day.profit .day-number,
-html.light .calendar-day.profit .day-count{color:#155b46 !important}
+html.light .calendar-day.profit .day-count{color:#477d6b !important}
 html.light .calendar-day.loss .day-number,
-html.light .calendar-day.loss .day-count{color:#762b3a !important}
-html.light .calendar-day.profit .day-pnl{color:#075c43 !important}
-html.light .calendar-day.loss .day-pnl{color:#8d263a !important}
+html.light .calendar-day.loss .day-count{color:#98606a !important}
+html.light .calendar-day.profit .day-pnl{color:#087653 !important}
+html.light .calendar-day.loss .day-pnl{color:#bd394d !important}
 </style>
 </head>
 <body>
