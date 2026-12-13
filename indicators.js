@@ -25,7 +25,7 @@
     sessionBias:{},sessionColors:{asia:'#64748b',london:'#38bdf8',newyork:'#f97316'},
     sessions:{asia:{start:'03:00',end:'08:00'},london:{start:'11:00',end:'13:00'},newyork:{start:'16:00',end:'18:00'}},
     ichimoku:{tenkan:9,kijun:26,senkouB:52,displacement:26,showTenkan:true,showKijun:true,showChikou:true,showCloud:true,showCloudOutlines:false},
-    omarnowick:{showNoWick:true,arrowSize:'Small',bullArrowColor:'#16a34a',bearArrowColor:'#ef4444'}
+    omarnowick:{showNoWick:true,signalCount:40,arrowSize:'Large',bullArrowColor:'#16a34a',bearArrowColor:'#ef4444'}
   };
   const safeLoad=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')||fallback}catch{return fallback}};
   const active=safeLoad('mr-indicator-active',{});
@@ -213,15 +213,18 @@
         while(lo<hi){const mid=(lo+hi)>>>1;if(signals[mid]<left)lo=mid+1;else hi=mid}
         const first=lo;lo=first;hi=signals.length;
         while(lo<hi){const mid=(lo+hi)>>>1;if(signals[mid]<=right)lo=mid+1;else hi=mid}
-        const end=lo,start=Math.max(first,end-10),sz=config.omarnowick.arrowSize==='Normal'?7:5;
+        const count=integer(config.omarnowick.signalCount,1,500,40),end=lo,start=Math.max(first,end-count);
+        const size=config.omarnowick.arrowSize==='Small'?9:config.omarnowick.arrowSize==='Normal'?11:13;
+        const gap=11,stem=13;
         ctx.save();
+        ctx.lineJoin='round';
         for(let j=start;j<end;j++){
           const i=signals[j],b=D[i],x=xOf(i),bull=b.c>b.o,y=py(bull?b.l:b.h);
           if(!Number.isFinite(x)||!Number.isFinite(y))continue;
           ctx.fillStyle=bull?(config.omarnowick.bullArrowColor||'#16a34a'):(config.omarnowick.bearArrowColor||'#ef4444');
           ctx.beginPath();
-          if(bull){ctx.moveTo(x,y-2);ctx.lineTo(x-sz,y+sz+2);ctx.lineTo(x+sz,y+sz+2)}
-          else{ctx.moveTo(x,y+2);ctx.lineTo(x-sz,y-sz-2);ctx.lineTo(x+sz,y-sz-2)}
+          if(bull){const tip=y+gap;ctx.moveTo(x,tip);ctx.lineTo(x-size,tip+stem);ctx.lineTo(x+size,tip+stem)}
+          else{const tip=y-gap;ctx.moveTo(x,tip);ctx.lineTo(x-size,tip-stem);ctx.lineTo(x+size,tip-stem)}
           ctx.closePath();ctx.fill();
         }
         ctx.restore();
