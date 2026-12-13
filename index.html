@@ -718,11 +718,10 @@ async function load(txt,name,rangeStart,rangeEnd,onProgress){
  dr=[];hist=[];rdo=[];yView=null;rep=0;playing=0;OP=[];PO=[];document.body.classList.add('has');document.body.classList.remove('rep');
  if(onProgress)onProgress(0,Math.max(1,raw.length),'Building chart timeframe…');await new Promise(resolve=>setTimeout(resolve,0));
  tf=Math.max(tf,base);D=rs(tf);N=D.length;
- await calcAsync(onProgress);
+ calc();
  N=D.length;yView=null;if(rep)syncReplay();vw.right=N+6;
  document.querySelectorAll('#tfs button').forEach(b=>b.classList.toggle('on',+b.dataset.m==tf));
- if(onProgress)onProgress(1,1,'Finalizing chart…');await new Promise(resolve=>setTimeout(resolve,0));
- vw.bw=8;vw.right=N+6;rl();draw();
+ if(onProgress)onProgress(1,1,'Chart data ready');
 }function rs(n){if(n<=base)return raw;const s=n*60,o=[];let c=null;for(const b of raw){const k=Math.floor(b.t/s)*s;if(c&&c.t==k){c.h=Math.max(c.h,b.h);c.l=Math.min(c.l,b.l);c.c=b.c;c.v+=b.v}else{c={...b,t:k};o.push(c)}}return o}
 // ---------- indicators
 const ema=(a,n)=>{const k=2/(n+1);let p;return a.map((x,i)=>p=i?x*k+p*(1-k):x)};
@@ -731,31 +730,6 @@ function calc(){const C=D.map(b=>b.c);let A=0,fu,fl,dir=1;I.st={l:[],d:[]};
   if(i){fu=(bu<fu||pc>fu)?bu:fu;fl=(bl>fl||pc<fl)?bl:fl;dir=dir==1?(b.c<fl?-1:1):(b.c>fu?1:-1)}else{fu=bu;fl=bl}I.st.l.push(dir==1?fl:fu);I.st.d.push(dir)});
  const e26=ema(C,26),e12=ema(C,12),mm=C.map((_,i)=>e12[i]-e26[i]),sg=ema(mm,9);I.macd={m:mm,s:sg,h:mm.map((x,i)=>x-sg[i])};
  I.ema=ema(C,20);let ag=0,al=0;I.rsi=C.map((c,i)=>{if(!i)return null;const d=c-C[i-1],gain=Math.max(d,0),loss=Math.max(-d,0);if(i<14){ag+=gain;al+=loss;return null}if(i===14){ag=(ag+gain)/14;al=(al+loss)/14}else{ag=(ag*13+gain)/14;al=(al*13+loss)/14}return al===0?(ag===0?50:100):100-100/(1+ag/al)})}
-async function calcAsync(onProgress){
- const len=D.length,chunk=20000,yieldUI=()=>new Promise(resolve=>setTimeout(resolve,0));
- const C=new Array(len),stL=new Array(len),stD=new Array(len);
- let A=0,fu,fl,dir=1;
- for(let i=0;i<len;i+=chunk){
-  const end=Math.min(len,i+chunk);
-  for(let j=i;j<end;j++){const b=D[j],pc=j?D[j-1].c:b.c,tr=Math.max(b.h-b.l,Math.abs(b.h-pc),Math.abs(b.l-pc));C[j]=b.c;A=j?(A*9+tr)/10:tr;const mid=(b.h+b.l)/2,bu=mid+3*A,bl=mid-3*A;
-   if(j){fu=(bu<fu||pc>fu)?bu:fu;fl=(bl>fl||pc<fl)?bl:fl;dir=dir==1?(b.c<fl?-1:1):(b.c>fu?1:-1)}else{fu=bu;fl=bl}
-   stL[j]=dir==1?fl:fu;stD[j]=dir;
-  }
-  if(onProgress)onProgress(end,Math.max(1,len),'Calculating indicators… '+Math.round(end/Math.max(1,len)*35)+'%');await yieldUI();
- }
- async function emaAsync(a,n,offset,weight){
-  const out=new Array(len),k=2/(n+1);let p;
-  for(let i=0;i<len;i+=chunk){const end=Math.min(len,i+chunk);for(let j=i;j<end;j++)out[j]=p=j?a[j]*k+p*(1-k):a[j];if(onProgress)onProgress(i+end/Math.max(1,len),Math.max(1,len),'Calculating indicators…');await yieldUI()}
-  return out;
- }
- const e26=await emaAsync(C,26),e12=await emaAsync(C,12),mm=new Array(len);
- for(let i=0;i<len;i++)mm[i]=e12[i]-e26[i];
- const sg=await emaAsync(mm,9),macdH=new Array(len);for(let i=0;i<len;i++)macdH[i]=mm[i]-sg[i];
- const e20=await emaAsync(C,20),rsi=new Array(len);let ag=0,al=0;
- for(let i=0;i<len;i+=chunk){const end=Math.min(len,i+chunk);for(let j=i;j<end;j++){if(!j){rsi[j]=null;continue}const d=C[j]-C[j-1],gain=Math.max(d,0),loss=Math.max(-d,0);if(j<14){ag+=gain;al+=loss;rsi[j]=null}else if(j===14){ag=(ag+gain)/14;al=(al+loss)/14;rsi[j]=al===0?(ag===0?50:100):100-100/(1+ag/al)}else{ag=(ag*13+gain)/14;al=(al*13+loss)/14;rsi[j]=al===0?(ag===0?50:100):100-100/(1+ag/al)}}if(onProgress)onProgress(end,Math.max(1,len),'Calculating indicators…');await yieldUI()}
- I.st={l:stL,d:stD};I.macd={m:mm,s:sg,h:macdH};I.ema=e20;I.rsi=rsi;
- if(onProgress)onProgress(1,1,'Indicators ready');await yieldUI();
-}
 function setTF(n){tf=n;D=rs(n);calc();N=D.length;yView=null;if(rep)syncReplay();vw.right=N+6;draw();document.querySelectorAll('#tfs button').forEach(b=>b.classList.toggle('on',+b.dataset.m==tf))}
 // ---------- canvas & helpers
 const cv=$('canvas'),cx=cv.getContext('2d');let W,H,PW,TX=26,AX=66,P=[],M,dp=1,dpX=1,dpY=1;
@@ -1396,7 +1370,8 @@ tb();im();rl();dp=devicePixelRatio||1;draw();
    // originalLoad already built the selected-range timeframe and calculated its indicators.
    // Avoid a second aggregation and indicator pass.
    peak=config.capital;dayStart=config.capital;dayStamp='';riskNow={daily:0,max:0,equity:config.capital};stopped=false;
-   save();rl();draw();
+   save();
+   // startReplay performs the single required chart/list render.
    startReplay(0);
    byId('pk').style.display='none';
    stagedText=null;
