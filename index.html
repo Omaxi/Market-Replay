@@ -751,7 +751,9 @@ function line(x1,y1,x2,y2,c,w=1,dash=[]){const horizontal=Math.abs(y2-y1)<.001,v
  // Half-pixel visual-weight dotted price guide, rasterized on the device-pixel grid.
  function drawLastPriceLine(y,c){const yy=(Math.round(y*dpY)+.5)/dpY;cx.save();cx.globalAlpha*=.5;cx.strokeStyle=c;cx.lineWidth=1/dpY;cx.setLineDash([1/dpX,2/dpX]);cx.beginPath();cx.moveTo(0,yy);cx.lineTo(PW,yy);cx.stroke();cx.restore()}
 // ---------- draw
-function draw(){const dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);dpX=cv.width/W;dpY=cv.height/H;dp=Math.min(dpX,dpY);cx.setTransform(dpX,0,0,dpY,0,0);PW=W-AX;if(rep&&Number.isFinite(replayAnchorX)){vw.right=replayIndex()+(PW-replayAnchorX)/Math.max(.35,vw.bw)}
+let drawFramePending=false;
+function draw(){if(drawFramePending)return;drawFramePending=true;requestAnimationFrame(function(){drawFramePending=false;drawNow()})}
+function drawNow(){const dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;const pixelW=Math.round(W*dpr),pixelH=Math.round(H*dpr);if(cv.width!==pixelW||cv.height!==pixelH){cv.width=pixelW;cv.height=pixelH}dpX=cv.width/W;dpY=cv.height/H;dp=Math.min(dpX,dpY);cx.setTransform(dpX,0,0,dpY,0,0);PW=W-AX;if(rep&&Number.isFinite(replayAnchorX)){vw.right=replayIndex()+(PW-replayAnchorX)/Math.max(.35,vw.bw)}
  const bg=chartStyle.background,gr=chartStyle.gridColor,tx=css('--tx'),mu=css('--mu'),UP=chartStyle.bullColor,DN=chartStyle.bearColor;cx.fillStyle=bg;cx.fillRect(0,0,W,H);if(!N)return;
  if(!Number.isFinite(vw.bw)||vw.bw<=0)vw.bw=8;vw.bw=Math.max(.35,Math.min(60,vw.bw));setViewRight(vw.right);layout();
  const n=N,left=vw.right-PW/vw.bw,right=vw.right;
