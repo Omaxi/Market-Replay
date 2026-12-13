@@ -1075,15 +1075,19 @@ function applyOrderRR(){
  if(activePositionTool)activePositionTool.g=target;
 }
 function setPositionToolRR(d){
- const select=$('#o-rr');select.querySelectorAll('option[data-custom]').forEach(o=>o.remove());
- let hasSaved=false;try{hasSaved=localStorage.getItem('mr-order-rr')!==null}catch(e){}
- if(hasSaved){select.value=String(savedOrderRR());applyOrderRR();return}
- const risk=Math.abs(d.e-d.s),ratio=risk?Math.abs(d.g-d.e)/risk:NaN;
- if(Number.isFinite(ratio)&&ratio>=1&&ratio<=5){
-  const rounded=Math.round(ratio);
-  if(Math.abs(ratio-rounded)<.015)select.value=String(rounded);
-  else{const option=document.createElement('option');option.value='custom';option.textContent=ratio.toFixed(2)+'R · From position tool';option.dataset.custom='1';select.appendChild(option);select.value='custom'}
- }else select.value=String(savedOrderRR());
+ const select=$('#o-rr');
+ // A manually drawn Long/Short tool is the source of truth for the initial TP.
+ // Never replace that chart target with the user's previously saved fixed R multiple.
+ select.querySelectorAll('option[data-custom]').forEach(o=>o.remove());
+ const risk=Math.abs(d.e-d.s),reward=Math.abs(d.g-d.e),ratio=risk>0?reward/risk:NaN;
+ const option=document.createElement('option');
+ option.value='custom';
+ option.dataset.custom='1';
+ option.textContent=Number.isFinite(ratio)&&ratio>0
+  ? 'Manual · '+ratio.toFixed(2)+'R (from chart)'
+  : 'Manual take profit (from chart)';
+ select.appendChild(option);
+ select.value='custom';
 }
 function preparePositionOrder(d){
  if(!N)return;
