@@ -43,6 +43,10 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html analytics.html indicators.js favicon-light.svg favicon-dark.svg market-replay-logo.png _site/
+          mkdir -p _site/sounds
+          cp sounds/soundtrack.mp3 sounds/tphit.mp3 _site/sounds/
+          test -s _site/sounds/soundtrack.mp3
+          test -s _site/sounds/tphit.mp3
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
