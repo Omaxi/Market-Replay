@@ -149,12 +149,12 @@ html:not(.light) button:hover{background:#252d3b}
 <style id="mr-calendar-full-cell-colors">
 /* Soft, low-contrast result fills; keep P&L legible in both themes. */
 html:not(.light) .calendar-day.profit{
-  background:rgba(35,166,119,.14) !important;
-  border-color:rgba(67,190,145,.30) !important;
+  background:rgba(35,166,119,.07) !important;
+  border-color:rgba(67,190,145,.22) !important;
 }
 html:not(.light) .calendar-day.loss{
-  background:rgba(205,75,96,.14) !important;
-  border-color:rgba(220,103,120,.30) !important;
+  background:rgba(205,75,96,.07) !important;
+  border-color:rgba(220,103,120,.22) !important;
 }
 html:not(.light) .calendar-day.profit .day-pnl{
   color:#58c99e !important;
@@ -169,12 +169,12 @@ html:not(.light) .calendar-day.loss .day-count{
   color:var(--muted) !important;
 }
 html.light .calendar-day.profit{
-  background:rgba(15,159,120,.11) !important;
-  border-color:rgba(15,159,120,.30) !important;
+  background:rgba(15,159,120,.075) !important;
+  border-color:rgba(15,159,120,.22) !important;
 }
 html.light .calendar-day.loss{
-  background:rgba(229,72,91,.10) !important;
-  border-color:rgba(229,72,91,.28) !important;
+  background:rgba(229,72,91,.065) !important;
+  border-color:rgba(229,72,91,.20) !important;
 }
 html.light .calendar-day.profit .day-number,
 html.light .calendar-day.profit .day-count{color:#477d6b !important}
@@ -321,10 +321,7 @@ function renderCalendar(){
   if(day>=1&&day<=days){
    var key=monthKey+'-'+pad(day),has=Object.prototype.hasOwnProperty.call(byDate,key),value=has?byDate[key]:0;
    if(has)weekTotal+=value;
-   var tileStyle='';
-   if(has&&value>0) tileStyle=reportTheme==='light'?'background:#bcebdc!important;border-color:#69c5a5!important':'background:#176b53!important;border-color:#279b79!important';
-   else if(has&&value<0) tileStyle=reportTheme==='light'?'background:#f7c6cf!important;border-color:#e58b9b!important':'background:#762f3d!important;border-color:#b94c60!important';
-   html+='<div class="calendar-day'+(has?(value>0?' profit':value<0?' loss':''):'')+(key===todayKey?' today':'')+'"'+(tileStyle?' style="'+tileStyle+'"':'')+'><span class="day-number">'+day+'</span>'+
+   html+='<div class="calendar-day'+(has?(value>0?' profit':value<0?' loss':''):'')+(key===todayKey?' today':'')+'"><span class="day-number">'+day+'</span>'+
     (has?'<span class="day-pnl">'+signed(value)+'</span><span class="day-count">'+(dayCounts[key]||0)+' trade'+((dayCounts[key]||0)===1?'':'s')+'</span>':'')+'</div>';
   }else{
    html+='<div class="calendar-day empty"></div>';
