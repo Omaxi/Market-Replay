@@ -705,9 +705,9 @@ async function load(txt,name,rangeStart,rangeEnd,onProgress){
     if((rangeStart==null||t>=rangeStart)&&(rangeEnd==null||t<=rangeEnd)){if(t<previous)ordered=false;previous=t;o.push({t,o:op,h:hi,l:lo,c:cl,v:c.v>=0?num(p[c.v])||0:0})}
    }
   }
-  if(rows%5000===0){if(onProgress)onProgress(rows,Math.max(1,txt.length));await new Promise(resolve=>setTimeout(resolve,0))}
+  if(rows%5000===0){if(onProgress)onProgress(cursor,Math.max(1,txt.length));await new Promise(resolve=>setTimeout(resolve,0))}
  }
- if(onProgress)onProgress(rows,Math.max(1,txt.length));
+ if(onProgress)onProgress(cursor,Math.max(1,txt.length));
  if(!o.length)return bad('No valid rows found in the selected date range.');
  if(!ordered)o.sort((a,b)=>a.t-b.t);
  let write=0,lastTime=null;
