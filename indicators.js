@@ -190,7 +190,8 @@
       const q=config.omarnowick,plotH=Math.max(40,H-TX),lastRaw=raw[cursorIndex];
       const fmtParts=(t,tz)=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t*1000));const o={};p.forEach(x=>o[x.type]=x.value);return{date:o.year+'-'+o.month+'-'+o.day,minute:Number(o.hour)*60+Number(o.minute),year:Number(o.year),month:Number(o.month),day:Number(o.day)}};
       const range=(v)=>{const m=/^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/.exec(String(v||''));return m?{start:+m[1]*60 + +m[2],end:+m[3]*60 + +m[4]}:null};
-      const sessions=[['zone',q.showZone,q.zoneTime,q.zoneColor,q.showZoneText?'NO TRADING ZONE':''],['asia',q.showAsia,q.asiaTime,q.asiaColor,q.showAsiaText?'ASIA':''],['london',q.showLon,q.lonTime,q.lonColor,q.showLonText?'LONDON':''],['ny',q.showNY,q.nyTime,q.nyColor,q.showNYText?'NEW YORK':'']];
+      const chartSymbol=String(document.getElementById('symn')?.textContent||'').toUpperCase(),metal=chartSymbol.includes('XAU')||chartSymbol.includes('GOLD')||chartSymbol.includes('XAG')||chartSymbol.includes('SILVER'),zoneHours=metal&&q.zoneTime==='15:00-19:00'?'15:00-20:00':q.zoneTime;
+      const sessions=[['zone',q.showZone,zoneHours,q.zoneColor,q.showZoneText?'NO TRADING ZONE':''],['asia',q.showAsia,q.asiaTime,q.asiaColor,q.showAsiaText?'ASIA':''],['london',q.showLon,q.lonTime,q.lonColor,q.showLonText?'LONDON':''],['ny',q.showNY,q.nyTime,q.nyColor,q.showNYText?'NEW YORK':'']];
       sessions.forEach(([key,on,time,color,label])=>{
         if(!on)return;const r=range(time);if(!r||r.start===r.end)return;
         let first=null,prev=null,hi=-Infinity,lo=Infinity;
@@ -199,8 +200,27 @@
           if(inside){if(!first)first={t:b.t,i};prev={t:b.t,i};hi=Math.max(hi,b.h);lo=Math.min(lo,b.l)}else if(first&&prev){flush(prev);prev=null}}
         if(first&&prev)flush({t:prev.t+tf*60,i:prev.i+1});
       });
+      if(q.showZone&&lastRaw&&env.timeX){
+        const r=range(zoneHours),tz=q.timezone||'America/New_York';
+        if(r){
+          const now=fmtParts(lastRaw.t,tz),overnight=r.end<r.start;
+          let offset=(overnight?(now.minute>=r.start||now.minute<r.end):now.minute>=r.start)?1:0;
+          const date=new Date(Date.UTC(now.year,now.month-1,now.day+offset));
+          const dow=date.getUTCDay();if(dow===6)date.setUTCDate(date.getUTCDate()+2);else if(dow===0)date.setUTCDate(date.getUTCDate()+1);
+          const toEpoch=minutes=>{const target=Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate(),Math.floor(minutes/60),minutes%60);let guess=target;for(let n=0;n<3;n++){const p=fmtParts(guess/1000,tz),actual=Date.UTC(p.year,p.month-1,p.day,Math.floor(p.minute/60),p.minute%60);guess+=target-actual}return guess/1000};
+          const start=toEpoch(r.start),endDate=new Date(date);if(overnight)endDate.setUTCDate(endDate.getUTCDate()+1);
+          const endTarget=Date.UTC(endDate.getUTCFullYear(),endDate.getUTCMonth(),endDate.getUTCDate(),Math.floor(r.end/60),r.end%60);let endGuess=endTarget;
+          for(let n=0;n<3;n++){const p=fmtParts(endGuess/1000,tz),actual=Date.UTC(p.year,p.month-1,p.day,Math.floor(p.minute/60),p.minute%60);endGuess+=endTarget-actual}
+          const x1=env.timeX(start),x2=env.timeX(endGuess/1000);
+          ctx.save();ctx.strokeStyle=q.zoneColor;ctx.lineWidth=2;ctx.setLineDash([5,4]);
+          if(Number.isFinite(x1)&&x1>=0&&x1<=PW){ctx.beginPath();ctx.moveTo(x1,0);ctx.lineTo(x1,plotH);ctx.stroke()}
+          if(Number.isFinite(x2)&&x2>=0&&x2<=PW){ctx.beginPath();ctx.moveTo(x2,0);ctx.lineTo(x2,plotH);ctx.stroke()}
+          if(Number.isFinite(x1)&&x1>=0&&x1<=PW){ctx.setLineDash([]);ctx.font='600 10px sans-serif';ctx.fillStyle=q.zoneColor;ctx.fillText('NEXT NO-TRADING ZONE',x1+4,12)}
+          ctx.restore();
+        }
+      }
       if(q.showNoWick){for(let i=Math.max(i0,0);i<=Math.min(i1,cursorIndex);i++){const b=D[i];if(!b)continue;const bull=b.c>b.o&&b.o===b.l,bear=b.c<b.o&&b.o===b.h;if(!bull&&!bear)continue;const x=xOf(i),y=py(bull?b.l:b.h),sz=q.arrowSize==='Normal'?7:5;ctx.save();ctx.fillStyle=bull?q.bullArrowColor:q.bearArrowColor;ctx.beginPath();ctx.moveTo(x,y+(bull?sz+2:-sz-2));ctx.lineTo(x-sz,y+(bull?2:-2));ctx.lineTo(x+sz,y+(bull?2:-2));ctx.closePath();ctx.fill();ctx.restore()}}
-      if(q.showRiskDash){const symbol=String(document.getElementById('symn')?.textContent||'').toUpperCase(),gold=symbol.includes('XAU')||symbol.includes('GOLD'),silver=symbol.includes('XAG')||symbol.includes('SILVER'),forex=/^[A-Z]{6}/.test(symbol),quote=forex?symbol.slice(3,6):'USD',pip=gold?(q.goldPipMode==='Standard ($0.10)'?.1:.01):silver?(q.silverPipMode==='Standard ($0.01)'?.01:.001):forex?(quote==='JPY'?.01:.0001):.0001,contract=gold?100:silver?5000:100000,pipValue=contract*pip,amount=Math.max(0,Number(q.accountBal)||0)*Math.max(0,Number(q.riskPercent)||0)/100,conversionSupported=q.accountCurr===quote||(gold||silver)&&q.accountCurr==='USD',lot=conversionSupported&&Number(q.slPips)>0&&pipValue>0?amount/(Number(q.slPips)*pipValue):null;
+      if(q.showRiskDash){const symbol=chartSymbol,gold=symbol.includes('XAU')||symbol.includes('GOLD'),silver=symbol.includes('XAG')||symbol.includes('SILVER'),forex=/^[A-Z]{6}/.test(symbol),quote=forex?symbol.slice(3,6):'USD',pip=gold?(q.goldPipMode==='Standard ($0.10)'?.1:.01):silver?(q.silverPipMode==='Standard ($0.01)'?.01:.001):forex?(quote==='JPY'?.01:.0001):.0001,contract=gold?100:silver?5000:100000,pipValue=contract*pip,amount=Math.max(0,Number(q.accountBal)||0)*Math.max(0,Number(q.riskPercent)||0)/100,conversionSupported=q.accountCurr===quote||(gold||silver)&&q.accountCurr==='USD',lot=conversionSupported&&Number(q.slPips)>0&&pipValue>0?amount/(Number(q.slPips)*pipValue):null;
         const lines=[['Risk (%)',(Number(q.riskPercent)||0).toFixed(2)+'% ('+amount.toFixed(2)+' '+q.accountCurr+')'],['Stop Loss (Pips)',String(q.slPips)],['Lot Size',lot==null?'N/A':lot.toFixed(2)]],w=232,h=lines.length*27+16,x=PW-w-12,y=12;ctx.save();ctx.fillStyle=css('--pn');ctx.strokeStyle=css('--bd');ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,h,6);ctx.fill();ctx.stroke();lines.forEach((v,i)=>{ctx.font=i===2?'700 12px sans-serif':'11px sans-serif';ctx.fillStyle=i===2?'#eab308':css('--tx');ctx.textAlign='left';ctx.fillText(v[0],x+10,y+20+i*27);ctx.textAlign='right';ctx.fillText(v[1],x+w-10,y+20+i*27)});ctx.restore()}
       if(q.showBacktest){const total=Math.max(0,Number(q.btWins)||0)+Math.max(0,Number(q.btLosses)||0),wr=total?100*(Number(q.btWins)||0)/total:0,rows=[['Metric','Value'],['Total Trades',String(total)],['Wins',String(q.btWins)],['Losses',String(q.btLosses)],['Win Rate',wr.toFixed(2)+'%']],w=170,h=rows.length*22+10,x=PW-w-12,y=q.showRiskDash?112:12;ctx.save();ctx.fillStyle=css('--pn');ctx.strokeStyle=css('--bd');ctx.beginPath();ctx.roundRect(x,y,w,h,5);ctx.fill();ctx.stroke();rows.forEach((v,i)=>{ctx.font=i===0?'700 11px sans-serif':'11px sans-serif';ctx.fillStyle=i===2?'#16a34a':i===3?'#ef4444':css('--tx');ctx.textAlign='left';ctx.fillText(v[0],x+8,y+18+i*22);ctx.textAlign='right';ctx.fillText(v[1],x+w-8,y+18+i*22)});ctx.restore()}
     }
