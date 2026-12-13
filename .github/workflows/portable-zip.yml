@@ -1,0 +1,71 @@
+name: Build portable offline ZIP
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'analytics.html'
+      - 'indicators.js'
+      - 'favicon*.svg'
+      - 'market-replay-logo*'
+      - 'sounds/**'
+      - 'README.txt'
+      - '.github/workflows/portable-zip.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Validate bundled app scripts
+        run: |
+          node --check indicators.js
+          node - <<'NODE'
+          const fs = require('fs');
+          for (const file of ['index.html','analytics.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const external = [...html.matchAll(/(?:src|href)=["'](https?:)?\/\//gi)];
+            if (external.length) {
+              console.error(file + ' contains external asset references:', external.map(x => x[0]));
+              process.exitCode = 1;
+            }
+            const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+            scripts.forEach((source, i) => {
+              try { new Function(source); }
+              catch (error) { console.error(file + ' inline script ' + (i + 1) + ':', error); process.exitCode = 1; }
+            });
+          }
+          NODE
+      - name: Assemble portable folder
+        run: |
+          mkdir -p Market-Replay-Portable/sounds
+          cp index.html analytics.html indicators.js README.txt favicon*.svg market-replay-logo* Market-Replay-Portable/
+          cp sounds/*.mp3 Market-Replay-Portable/sounds/
+          cat > Market-Replay-Portable/START-HERE.txt <<'EOF'
+          MARKET REPLAY — PORTABLE OFFLINE WEB APP
+          
+          1. Extract this folder anywhere on your Windows PC.
+          2. Open index.html in Chrome or Microsoft Edge.
+          3. Click + New Backtest and import your local CSV file.
+          4. Analytics opens from inside the application.
+          
+          No Python, Node.js, local server, installation, or internet connection is
+          required for normal local use. Keep the files together in this folder.
+          
+          Note: CSV imports, settings, and trading history are stored by the browser
+          for this local app. Browser storage is separate per browser/profile.
+          This package contains the current repository source; it does not include
+          your personal CSV market data.
+          EOF
+          cd Market-Replay-Portable
+          zip -qr ../Market-Replay-Portable.zip .
+      - name: Upload portable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Market-Replay-Portable
+          path: Market-Replay-Portable.zip
+          if-no-files-found: error
+          retention-days: 30
