@@ -42,7 +42,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
-          cp index.html analytics.html indicators.js favicon.svg favicon-light.svg favicon-dark.svg market-replay-logo.svg market-replay-logo.png _site/
+          cp index.html analytics.html indicators.js favicon.svg favicon-tab.svg favicon-light.svg favicon-dark.svg market-replay-logo.svg market-replay-logo.png _site/
           mkdir -p _site/sounds
           cp sounds/soundtrack.mp3 sounds/tphit.mp3 _site/sounds/
           test -s _site/sounds/soundtrack.mp3
