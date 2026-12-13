@@ -61,3 +61,6 @@ CHART TOOLS (left toolbar, top to bottom)
   Top bar: Candles menu (candles, hollow, bars, line, area), Indicators
   (Supertrend, MACD, EMA 20, RSI, Volume), Go to (date), Alerts (price line),
   camera (PNG), sliders (grid), sun (light/dark theme).
+
+OFFLINE AUDIO FIX
+The soundtrack and take-profit hit MP3 files are embedded in audio-data.js as data URLs. This allows playback from the extracted portable folder opened directly with file://, without fetching local MP3 files or running a server.
