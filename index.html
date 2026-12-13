@@ -1088,7 +1088,7 @@ try{
   if(legacy&&typeof legacy==='object')audioPrefs={...audioDefaults,...legacy,musicVolume:70,effectsVolume:100};
  }
 }catch(e){}
-let audioUnlocked=false,audioContext=null,musicSource=null,musicGain=null;
+let audioUnlocked=false,audioContext=null,musicSource=null,musicGain=null,musicStartPromise=null,musicGeneration=0;
 const audioBuffers=Object.create(null),audioLoads=Object.create(null);
 const audioAsset=(name)=>new URL('sounds/'+name,document.baseURI).href;
 function audioStatus(message){const el=$('#audioStatus');if(el)el.textContent=message}
@@ -1120,28 +1120,48 @@ function setMusicVolume(){
  if(musicGain)musicGain.gain.setTargetAtTime(Math.max(0,Math.min(1,Number(audioPrefs.musicVolume)/100)),audioContext.currentTime,.025);
 }
 function stopBackgroundMusic(){
- if(musicSource){try{musicSource.stop()}catch(e){}try{musicSource.disconnect()}catch(e){}}
- musicSource=null;
- if(musicGain){try{musicGain.disconnect()}catch(e){}}
- musicGain=null;
+ // Invalidate every pending start before stopping the active source. This
+ // prevents an old async load/resume from starting music after the user turns it off.
+ musicGeneration++;
+ musicStartPromise=null;
+ const source=musicSource,gain=musicGain;
+ musicSource=null;musicGain=null;
+ if(source){try{source.onended=null;source.stop()}catch(e){}try{source.disconnect()}catch(e){}}
+ if(gain){try{gain.disconnect()}catch(e){}}
 }
-async function startBackgroundMusic(){
- if(!audioPrefs.master||!audioPrefs.music||Number(audioPrefs.musicVolume)<=0){stopBackgroundMusic();return}
- const ctx=audioContextReady();if(!ctx)return;
- try{
-  // Resume immediately while still inside the user's click/touch gesture.
-  if(ctx.state==='suspended')await ctx.resume();
-  if(musicSource)return;
-  const buffer=await loadAudioBuffer('soundtrack.mp3');
-  if(!audioPrefs.master||!audioPrefs.music||Number(audioPrefs.musicVolume)<=0)return;
-  if(ctx.state==='suspended')await ctx.resume();
-  const source=ctx.createBufferSource(),gain=ctx.createGain();
-  source.buffer=buffer;source.loop=true;gain.gain.value=Math.max(0,Math.min(1,Number(audioPrefs.musicVolume)/100));
-  source.connect(gain);gain.connect(ctx.destination);source.onended=()=>{if(musicSource===source)musicSource=null};
-  musicSource=source;musicGain=gain;source.start(0);audioStatus('Background music is playing.');
- }catch(error){
-  audioStatus('Background music could not start: '+(error&&error.message?error.message:'browser audio error')+'. Click Test music to retry.');
+function startBackgroundMusic(){
+ if(!audioPrefs.master||!audioPrefs.music||Number(audioPrefs.musicVolume)<=0||document.hidden){
+  stopBackgroundMusic();return Promise.resolve();
  }
+ if(musicSource){setMusicVolume();return Promise.resolve()}
+ // Share one in-flight start across settings events, autoplay retries and gestures.
+ if(musicStartPromise)return musicStartPromise;
+ const ctx=audioContextReady();if(!ctx)return Promise.resolve();
+ const generation=musicGeneration;
+ const task=(async()=>{
+  try{
+   if(ctx.state==='suspended')await ctx.resume();
+   if(generation!==musicGeneration||!audioPrefs.master||!audioPrefs.music||Number(audioPrefs.musicVolume)<=0||document.hidden)return;
+   const buffer=await loadAudioBuffer('soundtrack.mp3');
+   // A toggle-off, page hide, or newer start invalidates this request.
+   if(generation!==musicGeneration||!audioPrefs.master||!audioPrefs.music||Number(audioPrefs.musicVolume)<=0||document.hidden)return;
+   if(ctx.state==='suspended')await ctx.resume();
+   if(generation!==musicGeneration||!audioPrefs.master||!audioPrefs.music||Number(audioPrefs.musicVolume)<=0||document.hidden)return;
+   // A source may have been created by another valid path while awaiting resume.
+   if(musicSource)return;
+   const source=ctx.createBufferSource(),gain=ctx.createGain();
+   source.buffer=buffer;source.loop=true;
+   gain.gain.value=Math.max(0,Math.min(1,Number(audioPrefs.musicVolume)/100));
+   source.connect(gain);gain.connect(ctx.destination);
+   source.onended=()=>{if(musicSource===source){musicSource=null;musicGain=null}};
+   musicSource=source;musicGain=gain;
+   source.start(0);audioStatus('Background music is playing.');
+  }catch(error){
+   if(generation===musicGeneration)audioStatus('Background music could not start: '+(error&&error.message?error.message:'browser audio error')+'. Click Test music to retry.');
+  }
+ })().finally(()=>{if(musicStartPromise===task)musicStartPromise=null});
+ musicStartPromise=task;
+ return task;
 }
 function syncBackgroundMusic(){
  if(!audioPrefs.master||!audioPrefs.music||Number(audioPrefs.musicVolume)<=0){stopBackgroundMusic();return}
