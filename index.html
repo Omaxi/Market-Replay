@@ -1103,7 +1103,7 @@ function saveAudioPrefs(){try{localStorage.setItem(AUDIO_KEY,JSON.stringify(audi
 function loadAudioBuffer(name){
  if(audioBuffers[name])return Promise.resolve(audioBuffers[name]);
  if(audioLoads[name])return audioLoads[name];
- audioLoads[name]=fetch(audioAsset(name),{cache:'force-cache'}).then(response=>{
+ audioLoads[name]=fetch(audioAsset(name)+'?v=audio-assets-20261213-2',{cache:'no-store'}).then(response=>{
   if(!response.ok)throw new Error('HTTP '+response.status+' loading '+name);
   return response.arrayBuffer();
  }).then(bytes=>{
